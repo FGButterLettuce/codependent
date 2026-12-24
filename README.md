@@ -1,6 +1,9 @@
-<p align="center"><img src="./assets/codependent/logo.svg" width="96" alt="Codependent logo" /></p>
-
-<h1 align="center">Codependent</h1>
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/codependent/lockup-dark.svg" />
+    <img src="./assets/codependent/lockup-light.svg" width="480" alt="Codependent" />
+  </picture>
+</h1>
 
 <p align="center">A group chat where the other member is a coding agent.</p>
 

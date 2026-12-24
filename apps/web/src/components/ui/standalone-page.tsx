@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { T3Wordmark } from "../T3Wordmark";
+import { CodependentLockup } from "../CodependentLockup";
 
 export function StandalonePage({ children }: { readonly children: ReactNode }) {
   return (
@@ -22,13 +22,14 @@ export function StandalonePageHeader({
 }) {
   return (
     <>
-      <div className="flex items-baseline justify-between gap-3 text-muted-foreground">
-        {/* oxlint-disable-next-line t3code/no-untranslated-copy -- product name */}
-        <span className="flex items-baseline gap-1.5" role="img" aria-label="Codependent">
-          <T3Wordmark className="h-3 w-auto shrink-0 text-foreground" aria-hidden />
-          {/* oxlint-disable-next-line t3code/no-untranslated-copy -- product wordmark */}
-          <span className="text-lg font-medium tracking-tight">Codependent</span>
-        </span>
+      <div className="flex items-center justify-between gap-3 text-muted-foreground">
+        <CodependentLockup
+          underlined
+          role="img"
+          // oxlint-disable-next-line t3code/no-untranslated-copy -- product name
+          aria-label="Codependent"
+          className="h-7 w-auto shrink-0 text-foreground"
+        />
         {context ? <span className="text-sm">{context}</span> : null}
       </div>
       <h1 className="mt-6 text-xl leading-tight font-semibold">{title}</h1>
