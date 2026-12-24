@@ -226,6 +226,32 @@ function SidebarUtilityItem({
   );
 }
 
+/** Inviting is what this app is for, so it has a labelled row instead of one more icon. */
+function SidebarInvitePeople() {
+  const { isMobile, setOpenMobile } = useSidebarMobile();
+  const isOnUtilityPage = useLocation({
+    select: (location) => isSidebarUtilityPage(location.pathname),
+  });
+  if (isOnUtilityPage) return null;
+  return (
+    <SidebarMenu>
+      <SidebarMenuItem>
+        <SidebarMenuButton
+          onClick={() => {
+            if (isMobile) setOpenMobile(false);
+            openPeopleDialog("invite");
+          }}
+        >
+          <UserPlusIcon />
+          <span>
+            <T>Invite people</T>
+          </span>
+        </SidebarMenuButton>
+      </SidebarMenuItem>
+    </SidebarMenu>
+  );
+}
+
 const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
   const navigate = useNavigate();
   const navigateToMainApp = useNavigateToMainApp();
@@ -300,14 +326,6 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
             label={gt`Settings`}
             onClick={handleSettingsClick}
           />
-          <SidebarUtilityItem
-            icon={<UserPlusIcon />}
-            label={gt`Invite people`}
-            onClick={() => {
-              closeMobileSidebar();
-              openPeopleDialog("invite");
-            }}
-          />
           {pullRequestsSupported && !hiddenEntries.includes("pullRequests") ? (
             <SidebarUtilityItem
               icon={<PullRequestGlyph.pullRequest />}
@@ -351,6 +369,7 @@ export const SidebarChromeFooter = memo(function SidebarChromeFooter({
         <SidebarUpdateArchitectureWarning />
       </div>
       <div className={cn(isElectron && "drag-region")}>
+        <SidebarInvitePeople />
         <SidebarUtilityMenu />
       </div>
     </SidebarFooter>
