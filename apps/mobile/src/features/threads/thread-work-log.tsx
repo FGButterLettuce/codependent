@@ -75,7 +75,7 @@ import {
 } from "@t3tools/client-runtime/work-log/command-label";
 
 import { AppText as Text, type AppTextProps } from "../../components/ui/AppText";
-import { ForkMark } from "../../components/ForkMark";
+import { BRAND_LOGO_SOURCE } from "../../components/brandAssets";
 import { BrowserAppIcon } from "./BrowserAppIcon";
 import { useAppActive, useReduceMotionEnabled } from "../../lib/appState";
 import { cn } from "../../lib/cn";
@@ -157,7 +157,11 @@ function WorkLogIcon(props: {
   const colorClassName = props.highlighted ? "accent-foreground" : props.colorClassName;
   if (props.icon === "t3-code") {
     return (
-      <ForkMark height={11} {...(colorClassName ? { colorClassName } : { color: props.color })} />
+      <Image
+        source={BRAND_LOGO_SOURCE}
+        accessibilityIgnoresInvertColors
+        style={{ width: 14, height: 14 }}
+      />
     );
   }
   if (props.icon === "computer") {

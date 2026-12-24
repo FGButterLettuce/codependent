@@ -37,10 +37,10 @@ const ASSETS = {
   appIcon,
   iosIcon: appIcon,
   androidAdaptiveForeground,
-  androidAdaptiveBackgroundColor: "#211A1C",
+  androidAdaptiveBackgroundColor: "#FF493D",
   androidMonochromeIcon: "./assets/android-icon-mark.png",
   androidNotificationIcon: "./assets/android-notification-icon.png",
-  androidNotificationColor: "#E2635D",
+  androidNotificationColor: "#FF493D",
 } as const;
 
 const VARIANT_CONFIG = {
