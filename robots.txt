@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://fgbutterlettuce.github.io/codependent/sitemap.xml
