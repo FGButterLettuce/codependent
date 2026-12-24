@@ -526,6 +526,9 @@ const make = Effect.gen(function* () {
                   role: message.role === "user" ? ("user" as const) : ("assistant" as const),
                   text: message.text.slice(0, 200_000),
                   createdAt: DateTime.formatIso(message.createdAt),
+                  ...(message.role === "user" && message.context?.member !== undefined
+                    ? { member: message.context.member }
+                    : {}),
                 };
                 bytes += Buffer.byteLength(JSON.stringify(imported)) + 1;
                 if (bytes > 4 * 1024 * 1024) break;

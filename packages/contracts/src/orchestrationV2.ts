@@ -1,4 +1,4 @@
-import { OrchestrationMessageContext } from "./composerContext.ts";
+import { MemberMessageAttribution, OrchestrationMessageContext } from "./composerContext.ts";
 import { withRecordIdTable } from "./orchestrationV2IdTable.ts";
 import { withCompactShellWire } from "./orchestrationV2ShellWire.ts";
 import * as DateTime from "effect/DateTime";
@@ -766,6 +766,7 @@ export function withMessageSenderNote(
     readonly scheduledTaskId?: ScheduledTaskId | undefined;
     readonly senderThreadId?: ThreadId | undefined;
     readonly linkedSender?: OrchestrationV2LinkedSender | undefined;
+    readonly context?: { readonly member?: MemberMessageAttribution | undefined } | undefined;
   },
   text: string,
 ): string {
@@ -779,7 +780,9 @@ export function withMessageSenderNote(
           ? `[T3 Code: scheduled task ${JSON.stringify(message.scheduledTaskId)} sent this prompt, not the user typing in this chat.]`
           : agent && message.creationSource === "mcp"
             ? "[T3 Code: this message came through T3 Code's tools, not from the user typing in this chat.]"
-            : undefined;
+            : message.createdBy === "user" && message.context?.member !== undefined
+              ? `[Codependent group chat: ${JSON.stringify(message.context.member.name)} sent this message.]`
+              : undefined;
   if (note === undefined || LEADING_COMMAND.test(text)) return text;
   return text === "" ? note : `${note}\n\n${text}`;
 }
@@ -3999,6 +4002,8 @@ export const OrchestrationV2Command = Schema.Union([
   }),
   Schema.Struct({
     type: Schema.Literal("queued-run.edit"),
+    /** Who made the edit. The server overwrites whatever a client sends. */
+    member: Schema.optional(MemberMessageAttribution),
     modelSelection: Schema.optional(ModelSelection),
     context: Schema.optional(OrchestrationMessageContext),
     commandId: CommandId,

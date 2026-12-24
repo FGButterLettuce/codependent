@@ -1,3 +1,4 @@
+import { contextWithMember } from "../auth/members.ts";
 import { graphemeSegmenter } from "../utils/graphemePrefix.ts";
 
 import type {
@@ -14368,6 +14369,11 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     const editedAttachments =
       command.attachments === undefined ? {} : { attachments: command.attachments };
     const { followsThreadSelection: _followsThreadSelection, ...pinnedMessage } = queuedMessage;
+    // The words are now the editor's, so the message carries the editor's name.
+    const editedContext = contextWithMember(
+      command.context ?? queuedMessage.context,
+      command.member,
+    );
     yield* emitEvent({
       type: "message.updated",
       threadId: command.threadId,
@@ -14379,7 +14385,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         ...(command.modelSelection === undefined ? queuedMessage : pinnedMessage),
         text: command.text,
         ...editedAttachments,
-        ...(command.context ? { context: command.context } : {}),
+        ...(editedContext === undefined ? {} : { context: editedContext }),
         updatedAt: now,
       }),
     });
@@ -14395,7 +14401,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           ...queuedTurnItem,
           text: command.text,
           ...editedAttachments,
-          ...(command.context ? { context: command.context } : {}),
+          ...(editedContext === undefined ? {} : { context: editedContext }),
           updatedAt: now,
         }),
       });

@@ -3,6 +3,7 @@ import * as Schema from "effect/Schema";
 import * as SchemaTransformation from "effect/SchemaTransformation";
 
 import { AuthMcpClientAccess } from "./auth.ts";
+import { MemberMessageAttribution } from "./composerContext.ts";
 import {
   ContextTransferId,
   EnvironmentId,
@@ -782,6 +783,8 @@ export const OrchestratorMcpImportedMessage = Schema.Struct({
   role: Schema.Literals(["user", "assistant"]),
   text: Schema.String.check(Schema.isMaxLength(200_000)),
   createdAt: IsoDateTime,
+  /** The person who sent it. Receivers without group chat drop the field. */
+  member: Schema.optional(MemberMessageAttribution),
 });
 export type OrchestratorMcpImportedMessage = typeof OrchestratorMcpImportedMessage.Type;
 

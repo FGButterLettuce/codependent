@@ -177,6 +177,23 @@ export const AuthAdministrativeClientScopes = [
   AuthRelayConfigureScope,
 ] as const;
 
+/**
+ * What an invited person gets. They can run and steer agents and use the terminal and files, but
+ * not invite or remove people, change provider sign-ins, or update the server from the app.
+ * An agent or shell can still do anything the host's OS user can: this is not a sandbox.
+ */
+export const AuthMemberClientScopes = [
+  AuthOrchestrationReadScope,
+  AuthOrchestrationOperateScope,
+  AuthPreviewOperateScope,
+  AuthDiagnosticsReadScope,
+  AuthTerminalReadScope,
+  AuthTerminalOperateScope,
+  AuthSourceControlWriteScope,
+  AuthFilesystemReadScope,
+  AuthFilesystemWriteScope,
+] as const;
+
 export const AuthTokenExchangeGrantType =
   "urn:ietf:params:oauth:grant-type:token-exchange" as const;
 export const AuthAccessTokenType = "urn:ietf:params:oauth:token-type:access_token" as const;
@@ -513,6 +530,8 @@ export type AuthRevokeConnectDeviceResult = typeof AuthRevokeConnectDeviceResult
 
 const pairingCredentialFields = {
   label: Schema.optionalKey(TrimmedNonEmptyString),
+  /** The person this link is for. Their messages carry this name. */
+  member: Schema.optionalKey(TrimmedNonEmptyString.check(Schema.isMaxLength(40))),
   scopes: Schema.optionalKey(AuthGrantScopes),
 };
 

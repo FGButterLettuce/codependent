@@ -327,10 +327,22 @@ export const GuestMessageAttribution = Schema.Struct({
 });
 export type GuestMessageAttribution = typeof GuestMessageAttribution.Type;
 
+/** Longest name a person in the circle can have. */
+export const MEMBER_NAME_MAX_LENGTH = 40;
+
+/** The person who sent a message. Only the server sets it, from the session that sent it. */
+export const MemberMessageAttribution = Schema.Struct({
+  name: TrimmedNonEmptyString.check(Schema.isMaxLength(MEMBER_NAME_MAX_LENGTH)),
+  /** Set for the person whose machine this is. */
+  host: Schema.optionalKey(Schema.Literal(true)),
+});
+export type MemberMessageAttribution = typeof MemberMessageAttribution.Type;
+
 /** Structured context riding on a user message. Undecodable records are dropped, not fatal. */
 export const OrchestrationMessageContext = Schema.Struct({
   version: Schema.Literal(1),
   guest: Schema.optional(GuestMessageAttribution),
+  member: Schema.optional(MemberMessageAttribution),
   records: Schema.Array(Schema.Unknown)
     .check(
       Schema.isMaxLength(COMPOSER_CONTEXT_MAX_RECORDS),

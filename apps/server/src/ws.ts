@@ -25,6 +25,7 @@ import * as PeerLinks from "./peer/PeerLinks.ts";
 import * as PeerThreadRelay from "./peer/PeerThreadRelay.ts";
 import * as ThreadHandoff from "./peer/handoff/ThreadHandoff.ts";
 
+import * as Config from "effect/Config";
 import * as DateTime from "effect/DateTime";
 import * as Duration from "effect/Duration";
 import * as Base64 from "effect/encoding/Base64";
@@ -300,6 +301,7 @@ import * as DefectReporter from "./observability/DefectReporter.ts";
 import * as EventLoopMonitor from "./observability/EventLoopMonitor.ts";
 import * as BackgroundPolicy from "./background/BackgroundPolicy.ts";
 import * as EnvironmentAuth from "./auth/EnvironmentAuth.ts";
+import { commandWithMember, contextWithMember, memberForSession } from "./auth/members.ts";
 import { requiredScopeForDeviceList, rpcAuthorizationError } from "./auth/RpcAuthorization.ts";
 import * as RpcAuthorization from "./auth/RpcAuthorization.ts";
 import * as RpcInstrumentation from "./observability/RpcInstrumentation.ts";
@@ -3141,6 +3143,28 @@ export const layerOrchestrationReadWsRpc = OrchestrationReadWsRpcGroup.toLayer(
   }),
 );
 
+/** Read per message: the host gets a name as soon as the first person joins. */
+const resolveCurrentMember = Effect.fn("ws.resolveCurrentMember")(function* (
+  session: EnvironmentAuth.AuthenticatedSession,
+) {
+  const sessions = yield* SessionStore.SessionStore;
+  const hostName =
+    (yield* Config.String("CODEPENDENT_NAME").pipe(
+      Config.withDefault(""),
+      Effect.orElseSucceed(() => ""),
+    )) ||
+    (yield* HostProcess.Username) ||
+    "Host";
+  return sessions.listActive().pipe(
+    Effect.map((active) => active.map((entry) => entry.subject)),
+    // A failed read must not lose the message. A member still posts under their own name.
+    Effect.orElseSucceed((): ReadonlyArray<string> => []),
+    Effect.map((activeSubjects) =>
+      memberForSession({ subject: session.subject, activeSubjects, hostName }),
+    ),
+  );
+});
+
 export const layerOrchestrationDispatchWsRpc = (options: {
   readonly currentSession: EnvironmentAuth.AuthenticatedSession;
   readonly clientAnalyticsProps: Readonly<Record<string, unknown>>;
@@ -3158,6 +3182,7 @@ export const layerOrchestrationDispatchWsRpc = (options: {
       >();
       const threadLaunch = yield* ThreadLaunchService.ThreadLaunchService;
       const startup = yield* ServerRuntimeStartup.ServerRuntimeStartup;
+      const currentMember = yield* resolveCurrentMember(currentSession);
       const analytics = yield* AnalyticsService.AnalyticsService;
       const recordClientCommandAnalytics = (command: OrchestrationV2Command) => {
         const usage = commandFeatureUsage(command);
@@ -3200,17 +3225,25 @@ export const layerOrchestrationDispatchWsRpc = (options: {
                 .enqueueCommand(
                   (command.type === "prepared-run.retry"
                     ? threadLaunch.retryPreparation(command)
-                    : ThreadMessageIntake.dispatchCommand(
-                        ThreadManagementService.withCreationProvenance(command, {
-                          createdBy: "user",
-                          creationSource:
-                            ("creationSource" in command ? command.creationSource : undefined) ??
-                            "web",
-                        }),
-                        {
-                          managesProviders:
-                            currentSession.scopes.includes(AuthProvidersManageScope),
-                        },
+                    : currentMember.pipe(
+                        Effect.flatMap((member) =>
+                          ThreadMessageIntake.dispatchCommand(
+                            commandWithMember(
+                              ThreadManagementService.withCreationProvenance(command, {
+                                createdBy: "user",
+                                creationSource:
+                                  ("creationSource" in command
+                                    ? command.creationSource
+                                    : undefined) ?? "web",
+                              }),
+                              member,
+                            ),
+                            {
+                              managesProviders:
+                                currentSession.scopes.includes(AuthProvidersManageScope),
+                            },
+                          ),
+                        ),
                       )
                   ).pipe(
                     Effect.provide(intakeContext),
@@ -3346,6 +3379,7 @@ const layerWsRpc = (
     Layer.effectContext(
       Effect.gen(function* () {
         const currentSessionId = currentSession.sessionId;
+        const currentMember = yield* resolveCurrentMember(currentSession);
         const sql = yield* SqlClient.SqlClient;
         const threadManagement = yield* ThreadManagementService.ThreadManagementService;
         const intakeContext = yield* Effect.context<
@@ -3774,6 +3808,10 @@ const layerWsRpc = (
                         projectId: input.projectId,
                         workspaceStrategy,
                       });
+                      const context = contextWithMember(
+                        input.initialMessage?.context,
+                        yield* currentMember,
+                      );
                       return yield* ThreadMessageIntake.launchThread({
                         ...(projectCheckStartedAt && { projectCheckStartedAt }),
                         commandId: input.commandId,
@@ -3800,9 +3838,7 @@ const layerWsRpc = (
                                   : { messageId: input.initialMessage.messageId }),
                                 text: input.initialMessage.text,
                                 attachments: input.initialMessage.attachments,
-                                ...(input.initialMessage.context === undefined
-                                  ? {}
-                                  : { context: input.initialMessage.context }),
+                                ...(context === undefined ? {} : { context }),
                               },
                             }),
                         createdBy: "user",

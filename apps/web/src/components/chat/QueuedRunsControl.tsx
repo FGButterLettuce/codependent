@@ -62,6 +62,7 @@ import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import type { TimestampFormat } from "@t3tools/contracts/settings";
 import { AssistantCitationChip } from "./AssistantCitationChip";
 import { GuestMessageName } from "./guestMessageStyle";
+import { MemberMessageName } from "./MemberMessageName";
 import { TimelineRowTimestamp } from "./TimelineRowParts";
 import { FoldedMessageHeader, useScheduledTaskTitle } from "./TimelineUserMessageRow";
 import { buildExpandedImagePreview, type ExpandedImagePreview } from "./ExpandedImagePreview";
@@ -645,6 +646,9 @@ function QueuedMessage(props: {
       ) : null}
       {presentation?.guestName === undefined ? null : (
         <GuestMessageName name={presentation.guestName} />
+      )}
+      {presentation?.memberName === undefined ? null : (
+        <MemberMessageName name={presentation.memberName} />
       )}
       {/* Dashed and unfilled: a turn that has not been sent yet. */}
       <div

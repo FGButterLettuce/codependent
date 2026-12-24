@@ -1,5 +1,6 @@
 import {
   EventId,
+  type MemberMessageAttribution,
   MessageId,
   type ThreadId,
   TurnItemId,
@@ -14,6 +15,8 @@ export interface ImportedHistoryMessage {
   readonly role: "user" | "assistant" | "reasoning";
   readonly text: string;
   readonly createdAt: string;
+  /** The person who sent it, when the thread came from a group chat. */
+  readonly member?: MemberMessageAttribution | undefined;
 }
 
 /**
@@ -59,6 +62,12 @@ export function importedMessageEvents(input: {
       turnItemEvent({ ...common, type: "reasoning", text: input.message.text, streaming: false }),
     ];
   }
+  const member = input.message.member;
+  // Whoever hosted the old machine is not the host of this one.
+  const sender =
+    member === undefined
+      ? {}
+      : { context: { version: 1 as const, records: [], member: { name: member.name } } };
   const message: OrchestrationV2ConversationMessage = {
     createdBy: input.message.role === "user" ? "user" : "agent",
     creationSource: "server",
@@ -68,6 +77,7 @@ export function importedMessageEvents(input: {
     nodeId: null,
     role: input.message.role,
     text: input.message.text,
+    ...(input.message.role === "user" ? sender : {}),
     attachments: [],
     streaming: false,
     createdAt: at,
@@ -83,6 +93,7 @@ export function importedMessageEvents(input: {
           messageId,
           inputIntent: "turn_start",
           text: input.message.text,
+          ...sender,
           attachments: [],
         }
       : {

@@ -1,0 +1,36 @@
+#!/bin/sh
+# Runs this checkout's server and CLI. Link it onto your PATH: ln -s "$PWD/bin/codependent" ~/.local/bin/
+set -eu
+self=$0
+while [ -L "$self" ]; do
+  target=$(readlink "$self")
+  case $target in /*) self=$target ;; *) self=$(dirname "$self")/$target ;; esac
+done
+root=$(cd "$(dirname "$self")/.." && pwd -P)
+
+if [ "${1:-}" = build ]; then
+  cd "$root"
+  CI=1 pnpm install --frozen-lockfile --config.engine-strict=false --filter '!@t3tools/mobile*'
+  PATH="$root/node_modules/.bin:$PATH"
+  (cd apps/web && vp build)
+  (cd apps/server && vp pack)
+  exit 0
+fi
+
+# These download and run upstream's official release, not this checkout.
+case "${1:-}" in
+  up|update|install|uninstall|service)
+    echo "'$1' would install the official T3 Code release instead of this fork." >&2
+    echo "Use 'codependent serve' to run it, and 'git pull && codependent build' to update." >&2
+    exit 1 ;;
+esac
+
+if [ ! -f "$root/apps/server/dist/bin.mjs" ] || [ ! -f "$root/apps/web/dist/index.html" ]; then
+  echo "Codependent is not built yet. Run: $root/bin/codependent build" >&2
+  exit 1
+fi
+
+# A terminal inside the official T3 Code app exports its own T3CODE_* settings. Drop them so this
+# fork never acts on that app's server or launcher.
+for name in $(env | sed -n 's/^\(T3CODE_[A-Z0-9_]*\)=.*/\1/p'); do unset "$name"; done
+exec node "$root/apps/server/dist/bin.mjs" "$@"

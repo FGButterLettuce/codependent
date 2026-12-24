@@ -67,6 +67,7 @@ import {
   SnapShotAttachmentDetails,
 } from "./SnapShotAttachmentDetails";
 import { GuestMessageName, guestBubbleClassName } from "./guestMessageStyle";
+import { MemberMessageName } from "./MemberMessageName";
 import { MessageCopyButton } from "./MessageCopyButton";
 import { promptLinkFor } from "../promptLinks/copyPromptLink";
 import { PierreEntryIcon } from "./PierreEntryIcon";
@@ -684,7 +685,8 @@ function UserTimelineRow({
   const userMessage = resolveUserMessagePresentation(row.message);
   const ownerAuthor =
     use(OwnerMessageAuthorContext) ?? gt({ context: "author of the user's own message" })`You`;
-  const author = userMessage.attribution === "t3code" ? "T3 Code" : ownerAuthor;
+  const author =
+    userMessage.attribution === "t3code" ? "T3 Code" : (userMessage.memberName ?? ownerAuthor);
   // Messages from other agents fold to one line so the user's own messages stay easy to find.
   const folded = userMessage.attribution === "agent";
   const [expanded, setExpanded] = useState(false);
@@ -1150,6 +1152,11 @@ function UserTimelineRow({
       {userMessage.guestName !== undefined ? (
         <div aria-hidden>
           <GuestMessageName name={userMessage.guestName} />
+        </div>
+      ) : null}
+      {userMessage.memberName !== undefined && !row.groupedWithPrevious ? (
+        <div aria-hidden>
+          <MemberMessageName name={userMessage.memberName} />
         </div>
       ) : null}
       {(row.message.inputIntent === "steer" ||

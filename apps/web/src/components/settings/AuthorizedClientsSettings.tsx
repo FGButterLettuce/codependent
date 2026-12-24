@@ -11,6 +11,7 @@ import {
   AuthOrchestrationReadScope,
   AuthFilesystemReadScope,
   AuthRelayConfigureScope,
+  AuthMemberClientScopes,
   AuthStandardClientScopes,
   AuthTerminalOperateScope,
   AuthTerminalReadScope,
@@ -20,6 +21,7 @@ import {
   type AuthPairingCredentialResult,
   type AdvertisedEndpoint,
   type EnvironmentId,
+  MEMBER_NAME_MAX_LENGTH,
 } from "@t3tools/contracts";
 import {
   isAtomCommandInterrupted,
@@ -649,6 +651,7 @@ export const AuthorizedClientsHeaderAction = memo(function AuthorizedClientsHead
   const [dialogOpen, setDialogOpen] = useState(false);
   const pairingDialogSessionRef = useRef(0);
   const [pairingLabel, setPairingLabel] = useState("");
+  const [pairingMember, setPairingMember] = useState("");
   const [pairingScopes, setPairingScopes] = useState<ReadonlyArray<AuthGrantScope>>([
     ...AuthStandardClientScopes,
   ]);
@@ -662,6 +665,7 @@ export const AuthorizedClientsHeaderAction = memo(function AuthorizedClientsHead
     if (!open) {
       pairingDialogSessionRef.current += 1;
       setPairingLabel("");
+      setPairingMember("");
       setPairingScopes(
         AuthStandardClientScopes.filter((scope) => delegatableScopes.includes(scope)),
       );
@@ -678,9 +682,14 @@ export const AuthorizedClientsHeaderAction = memo(function AuthorizedClientsHead
     const dialogSession = pairingDialogSessionRef.current;
     setIsCreatingPairingLink(true);
     const trimmedLabel = pairingLabel.trim();
+    const trimmedMember = pairingMember.trim();
     const result = await createPairingCredential({
       environmentId,
-      input: { ...(trimmedLabel ? { label: trimmedLabel } : {}), scopes: selectedScopes },
+      input: {
+        ...(trimmedLabel ? { label: trimmedLabel } : {}),
+        ...(trimmedMember ? { member: trimmedMember } : {}),
+        scopes: selectedScopes,
+      },
     });
     if (result._tag === "Success") {
       onPairingLinkCreated(result.value);
@@ -782,6 +791,34 @@ export const AuthorizedClientsHeaderAction = memo(function AuthorizedClientsHead
                   if (selectedScopes.length > 0) void handleCreatePairingLink();
                 }}
               />
+            </label>
+            <label className="block">
+              <span className="mb-1.5 block text-xs font-medium text-foreground">
+                <T>Person’s name (to invite someone else)</T>
+              </span>
+              <Input
+                value={pairingMember}
+                maxLength={MEMBER_NAME_MAX_LENGTH}
+                onChange={(event) => {
+                  const next = event.target.value;
+                  // Naming a person switches to the scopes a guest of this machine should get.
+                  if ((next.trim() === "") !== (pairingMember.trim() === "")) {
+                    const preset: ReadonlyArray<AuthGrantScope> =
+                      next.trim() === "" ? AuthStandardClientScopes : AuthMemberClientScopes;
+                    setPairingScopes(preset.filter((scope) => delegatableScopes.includes(scope)));
+                  }
+                  setPairingMember(next);
+                }}
+                placeholder={gt`e.g. Priya`}
+                dir="auto"
+                disabled={isCreatingPairingLink}
+              />
+              <span className="mt-1 block text-xs text-warning">
+                <T>
+                  They can see every thread here and run commands on this computer as you. Only
+                  invite people you trust.
+                </T>
+              </span>
             </label>
             <section className="space-y-3">
               <div className="flex items-center justify-between gap-3">

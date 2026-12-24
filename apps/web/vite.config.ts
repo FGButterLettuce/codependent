@@ -378,6 +378,27 @@ function bundledDevStableNamesPlugin(): Plugin {
   };
 }
 
+const FORK_NAME = "Codependent";
+
+// Shows this fork's name wherever upstream copy says "T3 Code". Doing it to the finished bundle
+// leaves the source and its translation catalogs as upstream wrote them, so merges stay small.
+function forkNamePlugin(): Plugin {
+  const rename = (text: string) => text.replaceAll("T3 Code", FORK_NAME);
+  return {
+    name: "codependent:name",
+    apply: "build",
+    enforce: "post",
+    generateBundle(_options, bundle) {
+      for (const [fileName, output] of Object.entries(bundle)) {
+        // License notices must keep the names their authors wrote.
+        if (/licen[sc]e/i.test(fileName)) continue;
+        if (output.type === "chunk") output.code = rename(output.code);
+        else if (typeof output.source === "string") output.source = rename(output.source);
+      }
+    },
+  };
+}
+
 // Stamps index.html's title with the name branding.ts resolves once the app
 // loads, so a tab opens on the right channel instead of flashing another's.
 // Desktop swaps in its injected branding from an inline script in index.html.
@@ -394,7 +415,7 @@ function bootstrapTitlePlugin(): Plugin {
         hostedAppChannel: configuredHostedAppChannel,
         development,
       });
-      const title = formatAppDisplayName({ baseName: "T3 Code", stageLabel });
+      const title = formatAppDisplayName({ baseName: FORK_NAME, stageLabel });
       return html.replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`);
     },
   };
@@ -422,6 +443,7 @@ export default defineConfig(({ command, mode }) => {
     assetsInclude: ["**/*.wasm"],
     plugins: [
       bootstrapTitlePlugin(),
+      forkNamePlugin(),
       devCompressionPlugin(),
       desktopFrontendPlugin(),
       chunkCycleGuardPlugin(),
