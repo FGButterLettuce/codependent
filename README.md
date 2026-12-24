@@ -20,6 +20,11 @@ it to someone else's later.
 **[Download for Mac](https://github.com/FGButterLettuce/codependent/releases/latest)** ·
 [Website](https://fgbutterlettuce.github.io/codependent/)
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./site/app-dark.webp" />
+  <img src="./site/app-light.webp" alt="Sam and Priya in one thread, with a name on each message and the agent answering them both" />
+</picture>
+
 ## Before you invite anyone
 
 **An invite gives that person your computer.** They see every thread in your Codependent, and they
