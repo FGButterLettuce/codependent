@@ -14457,6 +14457,65 @@
   "f52752fa2ecef485": "当前",
   "1def7da6605df6de": "最近会话",
   "8e36744e6d4d7f62": "松开以打开",
+  "9ddbdbdc0c488ccb": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " wants you to check this"
+  ],
+  "8f872ecac1b2f7d9": [
+    "You asked ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "807c592bcad44586": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " asked ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
+  "fa625271dd1e81f6": [
+    "Ask ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "812a47bd0ed3a42c": ["Pick picture ", ["number"]],
+  "3df55ae28b031568": ["Pick picture ", ["number"], ", picked by ", ["names"]],
+  "951073933a07ced5": [
+    "We voted. Picture ",
+    ["number"],
+    " (",
+    ["name"],
+    ") wins, ",
+    ["votes"],
+    " to ",
+    ["others"],
+    ". Go with that one."
+  ],
+  "4d1eddff18a13e99": ["We voted and it's a tie between pictures ", ["numbers"], ". You decide."],
+  "92f8d468850828dd": "The result was not sent",
+  "250ce76fa343e595": "Put it to a vote",
+  "58eca696ed92aa7f": [
+    "Tell ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "37b82ac482fc7afe": "Post the result",
+  "12f8cbad16fec5f2": "Call it off",
+  "444fd20bbc907ccc": [["name"], " wants you to check something"],
+  "01a0a8d3af165a95": "Take a look",
   "aca8a0b2ae64d517": ["Clap for ", ["name"]],
   "bf39a3163e9ef283": [
     {
@@ -14548,6 +14607,28 @@
       "v": "v"
     },
     " away"
+  ],
+  "2681ea0aff601e2c": "While you were out",
+  "c0de91054a9a8cb7": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " new since you left"],
+        "other": [["count"], " new since you left"]
+      }
+    ]
+  ],
+  "438a65b234f8efa4": "Sent a file",
+  "dfcacfcd5f6dbbef": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["files"], " file changed"],
+        "other": [["files"], " files changed"]
+      }
+    ]
   ],
   "bd35e73742a271ea": "Butler",
   "d124b40faef464b3": "Very good. I shall be in the pantry.",

@@ -11,11 +11,13 @@ type EventOf<T extends RoomEvent["type"]> = Extract<RoomEvent, { readonly type: 
 export interface RoomState {
   readonly look: EventOf<"look"> | null;
   readonly live: EventOf<"live"> | null;
+  /** Votes and asks. Null while unknown, and always from a computer that does not have them. */
+  readonly board: EventOf<"board"> | null;
   /** The last entrance or exit of the agent. A new object each time, so the same one can repeat. */
   readonly scene: EventOf<"scene"> | null;
 }
 
-export const EMPTY_ROOM_STATE: RoomState = { look: null, live: null, scene: null };
+export const EMPTY_ROOM_STATE: RoomState = { look: null, live: null, board: null, scene: null };
 
 export const applyRoomEvent = (state: RoomState, event: RoomEvent): RoomState => ({
   ...state,
@@ -29,7 +31,7 @@ export function createRoomEnvironmentAtoms<R, ER>(
     state: createEnvironmentSubscriptionAtomFamily(runtime, {
       label: "environment-data:room",
       subscribe: (_input: null) =>
-        subscribe(WS_METHODS.subscribeRoom, {}).pipe(
+        subscribe(WS_METHODS.subscribeRoom, { board: true }).pipe(
           Stream.mapAccum(
             () => EMPTY_ROOM_STATE,
             (state, event) => {

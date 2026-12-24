@@ -1,5 +1,6 @@
 import type { ProviderMentionSkill } from "@t3tools/client-runtime/providerSkills";
 import { readAloudController } from "../../speech/readAloud";
+import { WhileYouWereOut } from "../room/WhileYouWereOut";
 import { setReadAloudRevealer } from "../../speech/readAloudHighlight";
 import { readAloudSourceAt } from "../../speech/readAloudHighlight";
 import { toastReadAloudError } from "./ReadAloudButton";
@@ -356,6 +357,8 @@ interface MessagesTimelineProps {
   onRevertToTurnCount: (targetTurnCount: number, messageId: MessageId) => void;
   onUseArtifactTemplate?: (template: CodexArtifactTemplate) => void;
   onSendAppMessage?: (text: string) => Promise<void>;
+  /** Opens everything that changed; absent where there is nothing to compare with. */
+  onOpenChanges?: () => void;
   onRunShellCommand?: (command: string) => void;
   isRevertingCheckpoint: boolean;
   onImageExpand: (preview: ExpandedImagePreview) => void;
@@ -479,6 +482,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
   onRevertToTurnCount,
   onUseArtifactTemplate = NOOP_USE_ARTIFACT_TEMPLATE,
   onSendAppMessage,
+  onOpenChanges,
   onRunShellCommand,
   isRevertingCheckpoint,
   onImageExpand,
@@ -1980,6 +1984,29 @@ const ConversationTimeline = memo(function ConversationTimeline({
               ListHeaderComponent={listHeader}
               ListFooterComponent={timelineListFooter}
             />
+            {citationThreadRef && !findActive ? (
+              <WhileYouWereOut
+                key={listIdentityKey}
+                environmentId={citationThreadRef.environmentId}
+                threadId={citationThreadRef.threadId}
+                threadKey={listIdentityKey}
+                entries={timelineEntries}
+                changes={turnDiffSummaries}
+                onOpenChanges={onOpenChanges}
+                onReveal={(messageId) => {
+                  const index = rows.findIndex(
+                    (row) => row.kind === "message" && row.message.id === messageId,
+                  );
+                  if (index === -1) return;
+                  navigateTimeline();
+                  void listRef.current?.scrollToIndex({
+                    index,
+                    animated: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+                    viewOffset: TIMELINE_MINIMAP_TARGET_OFFSET,
+                  });
+                }}
+              />
+            ) : null}
             <TimelineMinimap
               ref={minimapRef}
               items={minimapItems}

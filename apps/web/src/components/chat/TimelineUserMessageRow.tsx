@@ -70,6 +70,7 @@ import { GuestMessageName, guestBubbleClassName } from "./guestMessageStyle";
 import { useSender } from "~/state/room";
 import { colorForName } from "../room/roomColors";
 import { PersonFace } from "../room/Face";
+import { canVoteOnPictures, PictureVoteBar, PicturePick } from "../room/PictureVote";
 import { MessageCopyButton } from "./MessageCopyButton";
 import { promptLinkFor } from "../promptLinks/copyPromptLink";
 import { PierreEntryIcon } from "./PierreEntryIcon";
@@ -950,6 +951,7 @@ function UserTimelineRow({
     );
   };
 
+  const votable = standaloneMedia && canVoteOnPictures(regularImages.length);
   const mediaBlock =
     regularImages.length > 0 || userVideos.length > 0 ? (
       <div
@@ -979,7 +981,7 @@ function UserTimelineRow({
           <div
             key={image.id}
             className={cn(
-              "bg-background/70",
+              "relative bg-background/70",
               image.source?.kind === "snap-shot" && image.previewUrl
                 ? cn(
                     "col-span-2",
@@ -1053,6 +1055,14 @@ function UserTimelineRow({
                 {image.name}
               </div>
             )}
+            {votable ? (
+              <PicturePick
+                environmentId={ctx.activeThreadEnvironmentId}
+                messageId={row.message.id}
+                picture={image.id}
+                index={index}
+              />
+            ) : null}
             {image.previewUrl && image.source?.kind === "snap-shot" ? (
               <SnapShotAttachmentDetails
                 source={image.source}
@@ -1423,6 +1433,15 @@ function UserTimelineRow({
           </div>
         ) : null}
       </div>
+      {votable && ctx.threadRef !== null && ctx.canOperateThread ? (
+        <PictureVoteBar
+          environmentId={ctx.activeThreadEnvironmentId}
+          threadId={ctx.threadRef.threadId}
+          messageId={row.message.id}
+          pictures={regularImages}
+          onTell={ctx.onSendAppMessage}
+        />
+      ) : null}
       <UserMessageProjectedStatus row={row} />
       {note ? (
         <div className="flex w-full max-w-[80%] min-w-0 flex-wrap-reverse items-center justify-end gap-x-2 pe-1">

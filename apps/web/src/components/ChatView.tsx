@@ -1,3 +1,4 @@
+import { useTakeALook } from "./room/RoomAskNotices";
 import { RoomBackdrop, RoomScene } from "./room/RoomStage";
 import { RoomComposerBar } from "./room/RoomComposerBar";
 import {
@@ -2674,6 +2675,8 @@ export default function ChatView(props: ChatViewProps) {
     setTimelineAnchor,
   });
 
+  useTakeALook(activeThreadId, () => scrollToEnd(true));
+
   useFocusComposerOnThreadOpen(
     activeThreadRef,
     workspaceLayoutElement,
@@ -4370,6 +4373,7 @@ export default function ChatView(props: ChatViewProps) {
                   onRevertToTurnCount={onRevertTimelineTurnStable}
                   onUseArtifactTemplate={insertArtifactTemplateStable}
                   onSendAppMessage={sendAppMessageStable}
+                  {...(isGitRepo ? { onOpenChanges: openChangesFromThreadPanelStable } : {})}
                   isRevertingCheckpoint={isRevertingCheckpoint}
                   onImageExpand={onExpandTimelineImageStable}
                   onFileOpen={openFileAttachmentStable}

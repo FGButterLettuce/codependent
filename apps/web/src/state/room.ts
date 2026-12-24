@@ -31,6 +31,7 @@ const part = <K extends keyof RoomState>(key: K) =>
   );
 const lookAtom = part("look");
 const liveAtom = part("live");
+const boardAtom = part("board");
 const sceneAtom = part("scene");
 const NOTHING = Atom.make(null).pipe(Atom.withLabel("room:none"));
 
@@ -38,6 +39,9 @@ export const useRoomLook = (environmentId: EnvironmentId | null | undefined) =>
   useAtomValue(environmentId ? lookAtom(environmentId) : NOTHING);
 export const useRoomLive = (environmentId: EnvironmentId | null | undefined) =>
   useAtomValue(environmentId ? liveAtom(environmentId) : NOTHING);
+/** Votes and asks. Null on a computer whose version does not have them. */
+export const useRoomBoard = (environmentId: EnvironmentId | null | undefined) =>
+  useAtomValue(environmentId ? boardAtom(environmentId) : NOTHING);
 export const useRoomScene = (environmentId: EnvironmentId | null | undefined) =>
   useAtomValue(environmentId ? sceneAtom(environmentId) : NOTHING);
 

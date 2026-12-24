@@ -3217,7 +3217,7 @@ export const layerRoomWsRpc = (session: EnvironmentAuth.AuthenticatedSession) =>
         ),
       );
       return RoomWsRpcGroup.of({
-        [WS_METHODS.subscribeRoom]: () =>
+        [WS_METHODS.subscribeRoom]: ({ board }) =>
           Stream.unwrap(
             Effect.gen(function* () {
               const you = yield* currentPerson;
@@ -3225,7 +3225,7 @@ export const layerRoomWsRpc = (session: EnvironmentAuth.AuthenticatedSession) =>
                 Stream.runForEach(sessions.streamChanges, () => room.peopleChanged),
               );
               yield* room.join(connectionId, you);
-              return room.events(you, everyone);
+              return room.events(you, everyone, board);
             }),
           ),
         [WS_METHODS.roomChange]: (change) =>

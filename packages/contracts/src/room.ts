@@ -1,6 +1,6 @@
 import * as Schema from "effect/Schema";
 
-import { ThreadId, TrimmedNonEmptyString } from "./baseSchemas.ts";
+import { MessageId, RuntimeRequestId, ThreadId, TrimmedNonEmptyString } from "./baseSchemas.ts";
 
 /**
  * The room is what everyone sharing one computer sees around their threads: who is here, how each
@@ -444,6 +444,44 @@ export const RoomPresence = Schema.Struct({
 });
 export type RoomPresence = typeof RoomPresence.Type;
 
+export const ROOM_BALLOT_MIN_PICTURES = 2;
+export const ROOM_BALLOT_MAX_PICTURES = 4;
+const RoomPictureId = TrimmedNonEmptyString.check(Schema.isMaxLength(200));
+
+/** A vote between the pictures of one message. */
+export const RoomBallot = Schema.Struct({
+  threadId: ThreadId,
+  messageId: MessageId,
+  /** Picture ids, in the order the message shows them. */
+  pictures: Schema.Array(RoomPictureId).check(
+    Schema.isMinLength(ROOM_BALLOT_MIN_PICTURES),
+    Schema.isMaxLength(ROOM_BALLOT_MAX_PICTURES),
+  ),
+  /** The picture each person picked, by their key. */
+  picks: Schema.Record(Schema.String, RoomPictureId),
+  /** The agent was told the result, so nobody can change it. */
+  settled: Schema.optionalKey(Schema.Literal(true)),
+});
+export type RoomBallot = typeof RoomBallot.Type;
+
+/** Someone wants one person to look at what the agent asks before it is answered. */
+export const RoomAsk = Schema.Struct({
+  threadId: ThreadId,
+  requestId: RuntimeRequestId,
+  /** Keys of who asked and who is asked. */
+  from: TrimmedNonEmptyString,
+  to: TrimmedNonEmptyString,
+});
+export type RoomAsk = typeof RoomAsk.Type;
+
+/** The pictures with the most picks. More than one is a tie, none means nobody picked. */
+export function roomBallotLeaders(ballot: Pick<RoomBallot, "pictures" | "picks">): string[] {
+  const picks = Object.values(ballot.picks);
+  const count = (picture: string) => picks.filter((pick) => pick === picture).length;
+  const most = Math.max(...ballot.pictures.map(count));
+  return most === 0 ? [] : ballot.pictures.filter((picture) => count(picture) === most);
+}
+
 /** Pictures travel only in `look`, which changes rarely; `live` follows every keystroke pause. */
 export const RoomEvent = Schema.Union([
   Schema.Struct({
@@ -457,6 +495,12 @@ export const RoomEvent = Schema.Union([
     type: Schema.Literal("live"),
     online: Schema.Array(RoomPresence),
     away: Schema.Array(RoomAway),
+  }),
+  /** Sent only to a client that says it knows this event. */
+  Schema.Struct({
+    type: Schema.Literal("board"),
+    ballots: Schema.Array(RoomBallot),
+    asks: Schema.Array(RoomAsk),
   }),
   Schema.Struct({
     type: Schema.Literal("scene"),
@@ -473,6 +517,26 @@ export const RoomChange = Schema.Union([
   Schema.Struct({ type: Schema.Literal("agent"), agent: RoomAgent }),
   Schema.Struct({ type: Schema.Literal("wallpaper"), wallpaper: RoomWallpaper }),
   Schema.Struct({ type: Schema.Literal("away"), threadId: ThreadId, away: Schema.Boolean }),
+  Schema.Struct({
+    type: Schema.Literal("ballot"),
+    threadId: ThreadId,
+    messageId: MessageId,
+    pictures: RoomBallot.fields.pictures,
+    state: Schema.Literals(["open", "settled", "gone"]),
+  }),
+  /** Always the caller's own pick. Null takes it back. */
+  Schema.Struct({
+    type: Schema.Literal("pick"),
+    messageId: MessageId,
+    picture: Schema.NullOr(RoomPictureId),
+  }),
+  /** The caller asks `to`. Null once the request is answered or no longer needs them. */
+  Schema.Struct({
+    type: Schema.Literal("ask"),
+    threadId: ThreadId,
+    requestId: RuntimeRequestId,
+    to: Schema.NullOr(TrimmedNonEmptyString),
+  }),
 ]);
 export type RoomChange = typeof RoomChange.Type;
 

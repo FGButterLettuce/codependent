@@ -1,4 +1,4 @@
-import { ThreadId, withMessageSenderNote } from "@t3tools/contracts";
+import { MessageId, RuntimeRequestId, ThreadId, withMessageSenderNote } from "@t3tools/contracts";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
@@ -108,6 +108,67 @@ it.layer(layerTest)("Room", (it) => {
       expect(helpers).toEqual([{ name: "Gherkin", task: "read it" }]);
       expect(own.agent?.name).toBe("Gherkin");
       expect(helperNames).not.toContain("Gherkin");
+    }),
+  );
+
+  it.effect("counts one pick per person and locks a settled vote", () =>
+    Effect.gen(function* () {
+      const room = yield* Room.Room;
+      const messageId = MessageId.make("pictures");
+      const board = room.events(sam, Effect.succeed([priya]), true).pipe(
+        Stream.take(3),
+        Stream.runCollect,
+        Effect.map((events) => events[2]),
+      );
+      const ballot = {
+        type: "ballot",
+        threadId,
+        messageId,
+        pictures: ["little", "unhinged"],
+      } as const;
+      yield* room.change(sam, { type: "pick", messageId, picture: "little" });
+      yield* room.change(sam, { ...ballot, state: "open" });
+      yield* room.change(sam, { type: "pick", messageId, picture: "little" });
+      yield* room.change(priya, { ...ballot, state: "open" });
+      yield* room.change(sam, { type: "pick", messageId, picture: "unhinged" });
+      yield* room.change(priya, { type: "pick", messageId, picture: "something else" });
+      expect(yield* board).toMatchObject({
+        type: "board",
+        ballots: [{ messageId, picks: { host: "unhinged" } }],
+      });
+      yield* room.change(sam, { ...ballot, state: "settled" });
+      yield* room.change(priya, { type: "pick", messageId, picture: "little" });
+      expect(yield* board).toMatchObject({
+        ballots: [{ picks: { host: "unhinged" }, settled: true }],
+      });
+      yield* room.change(sam, { ...ballot, state: "gone" });
+      expect(yield* board).toMatchObject({ ballots: [] });
+    }),
+  );
+
+  it.effect("keeps one ask per request, and sends none to an older client", () =>
+    Effect.gen(function* () {
+      const room = yield* Room.Room;
+      const requestId = RuntimeRequestId.make("request");
+      yield* room.change(priya, { type: "ask", threadId, requestId, to: "host" });
+      const read = (board: boolean, count: number) =>
+        room
+          .events(sam, Effect.succeed([priya]), board)
+          .pipe(Stream.take(count), Stream.runCollect);
+      expect((yield* read(true, 3))[2]).toMatchObject({
+        asks: [{ requestId, from: "member:priya", to: "host" }],
+      });
+      const older = yield* Effect.forkChild(read(false, 3));
+      yield* Effect.yieldNow;
+      yield* room.change(sam, { type: "ask", threadId, requestId, to: null });
+      yield* room.change(sam, { type: "away", threadId, away: true });
+      expect((yield* Fiber.join(older)).map((event) => event.type)).toEqual([
+        "look",
+        "live",
+        "live",
+      ]);
+      yield* room.change(sam, { type: "away", threadId, away: false });
+      expect((yield* read(true, 3))[2]).toMatchObject({ asks: [] });
     }),
   );
 });

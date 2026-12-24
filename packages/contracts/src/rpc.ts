@@ -2763,7 +2763,8 @@ const WsSubscribeAuthAccessRpc = Rpc.make(WS_METHODS.subscribeAuthAccess, {
 });
 
 const WsSubscribeRoomRpc = Rpc.make(WS_METHODS.subscribeRoom, {
-  payload: Schema.Struct({}),
+  /** An older client leaves `board` out and never gets an event it cannot read. */
+  payload: Schema.Struct({ board: Schema.optionalKey(Schema.Boolean) }),
   success: RoomEvent,
   error: EnvironmentAuthorizationError,
   stream: true,

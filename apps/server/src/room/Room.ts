@@ -4,6 +4,8 @@ import {
   type MemberMessageAttribution,
   RoomAgent,
   type RoomActivity,
+  type RoomAsk,
+  RoomBallot,
   type RoomChange,
   RoomError,
   type RoomEvent,
@@ -33,6 +35,8 @@ import * as ServerConfig from "../config.ts";
 const MISSED_MESSAGES_MAX = 40;
 const MISSED_TEXT_MAX_CHARS = 2_000;
 const HELPERS_MAX = 20;
+const BALLOTS_MAX = 100;
+const ASKS_MAX = 50;
 const HELPER_TASK_MAX_CHARS = 120;
 
 const RoomFile = Schema.Struct({
@@ -47,6 +51,8 @@ const RoomFile = Schema.Struct({
     Schema.String,
     Schema.Array(Schema.Struct({ name: Schema.String, text: Schema.String })),
   ),
+  /** Oldest first. A file from before there were votes has none. */
+  ballots: Schema.optionalKey(Schema.Array(RoomBallot)),
 });
 type RoomFile = typeof RoomFile.Type;
 const RoomFileJson = Schema.fromJsonString(RoomFile);
@@ -70,7 +76,7 @@ interface Presence {
   >;
 }
 
-type RoomSignal = "look" | "live" | Extract<RoomEvent, { readonly type: "scene" }>;
+type RoomSignal = "look" | "live" | "board" | Extract<RoomEvent, { readonly type: "scene" }>;
 
 const without = <T>(record: Readonly<Record<string, T>>, key: string): Record<string, T> =>
   Object.fromEntries(Object.entries(record).filter(([entry]) => entry !== key));
@@ -87,6 +93,8 @@ export class Room extends Context.Service<
     readonly events: <E, R>(
       you: MemberMessageAttribution,
       people: Effect.Effect<ReadonlyArray<MemberMessageAttribution>, E, R>,
+      /** Whether this client knows votes and asks. */
+      board?: boolean,
     ) => Stream.Stream<RoomEvent, E, R>;
     /** Tells everyone to read the list of people again. */
     readonly peopleChanged: Effect.Effect<void>;
@@ -128,6 +136,8 @@ export const make = Effect.gen(function* () {
   const signals = yield* PubSub.unbounded<RoomSignal>();
   const saving = yield* Semaphore.make(1);
   const present = new Map<string, Presence>();
+  // A request does not outlive the server that holds it, so neither does an ask about it.
+  let asks: ReadonlyArray<RoomAsk> = [];
 
   let room: RoomFile = yield* fs.exists(filePath).pipe(
     Effect.flatMap((exists) =>
@@ -227,6 +237,7 @@ export const make = Effect.gen(function* () {
     events: <E, R>(
       you: MemberMessageAttribution,
       people: Effect.Effect<ReadonlyArray<MemberMessageAttribution>, E, R>,
+      board = false,
     ) =>
       Stream.unwrap(
         Effect.gen(function* () {
@@ -234,11 +245,18 @@ export const make = Effect.gen(function* () {
           const read = (value: RoomSignal): Effect.Effect<RoomEvent, E, R> =>
             value === "look"
               ? people.pipe(Effect.map((list) => lookEvent(you, list)))
-              : Effect.sync(() => (value === "live" ? liveEvent() : value));
+              : Effect.sync(() =>
+                  value === "live"
+                    ? liveEvent()
+                    : value === "board"
+                      ? { type: "board", ballots: room.ballots ?? [], asks }
+                      : value,
+                );
           // Pictures are large, so a look that did not change is not sent again.
           let sentLook = "";
-          return Stream.fromIterable<RoomSignal>(["look", "live"]).pipe(
+          return Stream.fromIterable<RoomSignal>(["look", "live", "board"]).pipe(
             Stream.concat(Stream.fromSubscription(changes)),
+            Stream.filter((value) => board || value !== "board"),
             Stream.mapEffect(read),
             Stream.filter((event) => {
               if (event.type !== "look") return true;
@@ -269,6 +287,50 @@ export const make = Effect.gen(function* () {
             threadId,
             by: person.name,
           });
+        }
+        if (change.type === "ask") {
+          const { threadId, requestId, to } = change;
+          const others = asks.filter((ask) => ask.requestId !== requestId);
+          if (to === null && others.length === asks.length) return;
+          asks =
+            to === null
+              ? others
+              : [...others, { threadId, requestId, from: roomPersonKey(person), to }].slice(
+                  -ASKS_MAX,
+                );
+          return yield* signal("board");
+        }
+        if (change.type === "ballot" || change.type === "pick") {
+          yield* save((current) => {
+            const ballots = current.ballots ?? [];
+            const known = ballots.find((ballot) => ballot.messageId === change.messageId);
+            const replace = (next: RoomBallot): RoomFile => ({
+              ...current,
+              ballots: ballots.map((ballot) => (ballot === known ? next : ballot)),
+            });
+            if (change.type === "ballot") {
+              const { threadId, messageId, pictures, state } = change;
+              if (state === "gone") {
+                return known === undefined
+                  ? current
+                  : { ...current, ballots: ballots.filter((ballot) => ballot !== known) };
+              }
+              if (state === "settled") {
+                return known === undefined ? current : replace({ ...known, settled: true });
+              }
+              // Two people can open the same vote at once.
+              if (known !== undefined) return current;
+              const opened = { threadId, messageId, pictures, picks: {} };
+              return { ...current, ballots: [...ballots, opened].slice(-BALLOTS_MAX) };
+            }
+            const { picture } = change;
+            if (known === undefined || known.settled) return current;
+            if (picture !== null && !known.pictures.includes(picture)) return current;
+            const picks = without(known.picks, roomPersonKey(person));
+            if (picture !== null) picks[roomPersonKey(person)] = picture;
+            return replace({ ...known, picks });
+          });
+          return yield* signal("board");
         }
         yield* save((current) =>
           change.type === "look"

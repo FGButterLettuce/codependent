@@ -14,6 +14,7 @@ import { useState } from "react";
 import { useEnvironmentScope } from "../../state/session";
 import { childThreadApprovalsAtom, threadEnvironment } from "../../state/threads";
 import { useAtomCommand } from "../../state/use-atom-command";
+import { AskHost, useAskAnswered } from "../room/AskHost";
 import { ApprovalText } from "./ApprovalText";
 import { ComposerPendingApprovalActions } from "./ComposerPendingApprovalActions";
 import { PushHooksApprovalDetails } from "./PushHooksApprovalDetails";
@@ -26,6 +27,7 @@ function ChildApproval({ entry }: { entry: ChildThreadApproval }) {
   const [responding, setResponding] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { approval } = entry;
+  const askAnswered = useAskAnswered(entry.thread.environmentId, entry.thread.threadId);
   return (
     <section
       aria-label={gt`Approval from ${{ title: entry.title }}`}
@@ -57,6 +59,13 @@ function ChildApproval({ entry }: { entry: ChildThreadApproval }) {
         </p>
       ) : null}
       <div className="mt-2 flex flex-wrap gap-2">
+        {canRespond && approval.responseCapability === "live" ? (
+          <AskHost
+            environmentId={entry.thread.environmentId}
+            threadId={entry.thread.threadId}
+            requestId={approval.requestId}
+          />
+        ) : null}
         <ComposerPendingApprovalActions
           environmentId={entry.thread.environmentId}
           requestId={approval.requestId}
@@ -81,6 +90,7 @@ function ChildApproval({ entry }: { entry: ChildThreadApproval }) {
               );
             }
             setResponding(false);
+            if (result._tag === "Success") askAnswered(requestId);
             return result;
           }}
         />

@@ -10,6 +10,7 @@ import { memo, use } from "react";
 import { type PendingApproval } from "../../session-logic";
 import { InlineButton } from "../ui/button";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
+import { AskHost, useAskAnswered } from "../room/AskHost";
 import { ApprovalText } from "./ApprovalText";
 import { ComposerPendingApprovalActions } from "./ComposerPendingApprovalActions";
 import { PushHooksApprovalDetails } from "./PushHooksApprovalDetails";
@@ -32,8 +33,14 @@ export const TimelinePendingApprovalRow = memo(function TimelinePendingApprovalR
 }: {
   approval: PendingApproval;
 }) {
-  const { respondingRequestIds, canOperateThread, onRespondToApproval, activeThreadEnvironmentId } =
-    use(TimelineRowCtx);
+  const {
+    respondingRequestIds,
+    canOperateThread,
+    onRespondToApproval,
+    activeThreadEnvironmentId,
+    threadRef,
+  } = use(TimelineRowCtx);
+  const askAnswered = useAskAnswered(activeThreadEnvironmentId, threadRef?.threadId ?? null);
   const m = useMessages();
   const presentation = APPROVAL_PRESENTATION[approval.requestKind];
   // T3 Code's own question reads as the app asking: a plain sentence, then what it names.
@@ -101,6 +108,13 @@ export const TimelinePendingApprovalRow = memo(function TimelinePendingApprovalR
       {canRespond ? (
         onRespondToApproval ? (
           <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
+            {threadRef === null || !canOperateThread ? null : (
+              <AskHost
+                environmentId={activeThreadEnvironmentId}
+                threadId={threadRef.threadId}
+                requestId={approval.requestId}
+              />
+            )}
             <ComposerPendingApprovalActions
               environmentId={activeThreadEnvironmentId}
               requestId={approval.requestId}
@@ -108,7 +122,11 @@ export const TimelinePendingApprovalRow = memo(function TimelinePendingApprovalR
               isResponding={respondingRequestIds.includes(approval.requestId)}
               canRespond={canRespond}
               options={approval.options}
-              onRespondToApproval={onRespondToApproval}
+              onRespondToApproval={async (requestId, decision) => {
+                const result = await onRespondToApproval(requestId, decision);
+                askAnswered(requestId);
+                return result;
+              }}
             />
           </div>
         ) : null
