@@ -1,0 +1,54 @@
+# Codependent
+
+> Codependent is a free, open source Mac app that turns a coding agent into a group chat. A few people share one thread with Claude Code or Codex, everyone sees it live, and the thread runs on whichever person's computer you pick.
+
+Unofficial fork based on the T3 Code source code. Not affiliated with, endorsed by, or maintained by T3 Tools, Inc.
+
+- Platform: macOS 13 or later, Apple silicon and Intel. Friends can join from a browser on any system.
+- Price: free, MIT licensed
+- Agents: Claude Code and Codex, using the account signed in on each computer
+- Network: Tailscale, a private network between the computers
+- Download: https://github.com/FGButterLettuce/codependent/releases/latest
+- Source: https://github.com/FGButterLettuce/codependent
+
+## Questions
+
+### What is Codependent?
+
+Codependent is a free, open source Mac app that turns a coding agent into a group chat. A few people share one thread with Claude Code or Codex, everyone sees it live, and the thread runs on whichever person's computer you pick.
+
+### Is it free?
+
+Yes. Codependent is free and MIT licensed. You need your own Claude or ChatGPT plan for the agent, and the thread uses the plan of whoever's computer it's running on. Check that your plan's terms are fine with the way you share it.
+
+### Does it work on Windows or Linux?
+
+The download is only for Macs right now. Someone on Windows or Linux can still join your thread from a browser with the invite link.
+
+### Do I need a server or API keys?
+
+No. Each person runs it on their own computer and uses the Claude Code or Codex they're already signed in to. Tailscale connects the computers, so you don't have to open any ports.
+
+### Why does macOS say it can't check the app?
+
+Because I haven't sent it to Apple to be checked. The code is public if you want to look first. Go to System Settings, then Privacy & Security, scroll down and click Open Anyway. You only do it once per version.
+
+### Can the agent tell who's talking?
+
+Yes. Each invite carries a name, the server puts that name on every message, and the agent sees it.
+
+### How do I move a thread to another computer?
+
+Link both computers first, in Settings under Environments. Then open the thread, press Command K and choose Continue on another machine. Both computers need a copy of the same Git repository.
+
+### How do I update it?
+
+Download the new version from GitHub and drag it over the old one. Your threads stay where they are.
+
+### Is this the same as T3 Code?
+
+It's an unofficial fork of T3 Code with the group chat part added. T3 Tools doesn't make it or support it. You can have both installed, because Codependent keeps its own data and doesn't pick up your T3 Code threads.
+
+## Safety
+
+An invite gives that person your computer. They can see every thread in your Codependent, and they can run commands and read files as you. Only invite people you trust.

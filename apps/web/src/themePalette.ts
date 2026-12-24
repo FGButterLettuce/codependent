@@ -465,8 +465,8 @@ function legacyThemeMode(theme: ThemePreference): ThemeAppearance | null {
 
 // index.css paints the light bubble a step darker than the shared palette mobile uses.
 const STANDARD_WEB_PAINTED_COLORS: Record<ThemeAppearance, Partial<ThemeColors>> = {
-  light: { messageSurface: "#ebebed" },
-  dark: { canvas: "#000000", messageSurface: "#1e1e1e" },
+  light: { messageSurface: "#f8e4e6" },
+  dark: { canvas: "#171113", messageSurface: "#38272c" },
 };
 
 /** The standard theme as index.css paints it, for solves that measure the page. */

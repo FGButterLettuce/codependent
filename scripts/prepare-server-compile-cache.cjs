@@ -20,7 +20,8 @@ module.exports = async ({ appOutDir, electronPlatformName, arch, packager }) => 
     electronPlatformName === "darwin" &&
     process.platform === "darwin" &&
     process.arch === "arm64" &&
-    targetArch === "x64";
+    targetArch === "x64" &&
+    spawnSync("/usr/bin/arch", ["-x86_64", "/usr/bin/true"]).status === 0;
   if (
     electronPlatformName !== process.platform ||
     (targetArch !== process.arch && !runsWithRosetta)

@@ -1,4 +1,5 @@
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
+import { AuthAccessWriteScope } from "@t3tools/contracts";
 import { RefreshIcon } from "~/components/ui/refresh-icon";
 import { useAtomValue } from "@effect/atom-react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
@@ -24,6 +25,7 @@ import {
 import { environmentProjects } from "../../state/projects";
 import { primaryServerConfigAtom, primaryServerWelcomeAtom } from "../../state/server";
 import { allEnvironmentShellsBootstrappedAtom, environmentShell } from "../../state/shell";
+import { useEnvironmentScopeDenied } from "../../state/session";
 import { environmentThreadShells } from "../../state/threads";
 import { Button } from "../ui/button";
 
@@ -152,7 +154,10 @@ export function FirstRunGate({
   // The server's sole cwd-bootstrap project/thread still counts as fresh so npx t3 users see onboarding.
   const serverCwd = serverConfig?.cwd ?? null;
   const primaryEnvironmentId = serverConfig?.environment.environmentId ?? null;
+  // Setup is for the person whose computer this is, not for someone they invited.
+  const isGuest = useEnvironmentScopeDenied(primaryEnvironmentId, AuthAccessWriteScope);
   const workspaceFresh =
+    !isGuest &&
     threadCount <= 1 &&
     isFreshFirstRunWorkspace({
       primaryEnvironmentId,

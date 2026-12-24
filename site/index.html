@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Codependent: a group chat for coding with friends</title>
+    <meta
+      name="description"
+      content="Codependent is a free Mac app where a few people share one thread with a coding agent. Everyone sees it live, and you pick whose computer it runs on."
+    />
+    <link rel="canonical" href="https://fgbutterlettuce.github.io/codependent/" />
+    <link rel="icon" href="favicon.ico" sizes="32x32" />
+    <link rel="icon" href="logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <meta name="theme-color" content="#f7f2f0" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#211a1c" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Codependent" />
+    <meta property="og:title" content="Codependent: a group chat for coding with friends" />
+    <meta
+      property="og:description"
+      content="Share one thread with a coding agent. Everyone sees it live, and you pick whose computer it runs on."
+    />
+    <meta property="og:url" content="https://fgbutterlettuce.github.io/codependent/" />
+    <meta property="og:image" content="https://fgbutterlettuce.github.io/codependent/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Codependent, a group chat for coding with people you trust"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="preload"
+      href="fonts/outfit-latin-600-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://fgbutterlettuce.github.io/codependent/#app",
+            "name": "Codependent",
+            "url": "https://fgbutterlettuce.github.io/codependent/",
+            "description": "Codependent is a free, open source Mac app that turns a coding agent into a group chat. A few people share one thread with Claude Code or Codex, everyone sees it live, and the thread runs on whichever person's computer you pick.",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "macOS 13 or later",
+            "softwareVersion": "0.1.17",
+            "downloadUrl": "https://github.com/FGButterLettuce/codependent/releases/latest",
+            "license": "https://opensource.org/license/mit",
+            "isBasedOn": "https://github.com/pingdotgg/t3code",
+            "image": "https://fgbutterlettuce.github.io/codependent/icon.png",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "author": {
+              "@type": "Person",
+              "name": "FGButterLettuce",
+              "url": "https://github.com/FGButterLettuce"
+            },
+            "sameAs": ["https://github.com/FGButterLettuce/codependent"]
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "What is Codependent?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Codependent is a free, open source Mac app that turns a coding agent into a group chat. A few people share one thread with Claude Code or Codex, everyone sees it live, and the thread runs on whichever person's computer you pick."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is it free?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Codependent is free and MIT licensed. You need your own Claude or ChatGPT plan for the agent, and the thread uses the plan of whoever's computer it's running on. Check that your plan's terms are fine with the way you share it."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does it work on Windows or Linux?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "The download is only for Macs right now. Someone on Windows or Linux can still join your thread from a browser with the invite link."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Do I need a server or API keys?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. Each person runs it on their own computer and uses the Claude Code or Codex they're already signed in to. Tailscale connects the computers, so you don't have to open any ports."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Why does macOS say it can't check the app?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Because I haven't sent it to Apple to be checked. The code is public if you want to look first. Go to System Settings, then Privacy & Security, scroll down and click Open Anyway. You only do it once per version."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can the agent tell who's talking?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Each invite carries a name, the server puts that name on every message, and the agent sees it."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How do I move a thread to another computer?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Link both computers first, in Settings under Environments. Then open the thread, press Command K and choose Continue on another machine. Both computers need a copy of the same Git repository."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How do I update it?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Download the new version from GitHub and drag it over the old one. Your threads stay where they are."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is this the same as T3 Code?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "It's an unofficial fork of T3 Code with the group chat part added. T3 Tools doesn't make it or support it. You can have both installed, because Codependent keeps its own data and doesn't pick up your T3 Code threads."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+    <style>
+      @font-face {
+        font-family: Outfit;
+        src: url(fonts/outfit-latin-400-normal.woff2) format("woff2");
+        font-weight: 400;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: Outfit;
+        src: url(fonts/outfit-latin-600-normal.woff2) format("woff2");
+        font-weight: 600;
+        font-display: swap;
+      }
+      :root {
+        color-scheme: light dark;
+        --bg: #f7f2f0;
+        --card: #fffdfc;
+        --ink: #211a1c;
+        --soft: #65565a;
+        --line: #e6dcd9;
+        --red: #dd5a55;
+        --on-red: #fff;
+        --red-text: #b53f3b;
+        --pink: #f3bcc5;
+        --on-pink: #211a1c;
+        --code: #efe7e4;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #1c1618;
+          --card: #282022;
+          --ink: #f7f2f0;
+          --soft: #bbaaae;
+          --line: #3d3134;
+          --red: #c94f4a;
+          --red-text: #f0918c;
+          --pink: #eda9b5;
+          --code: #33292c;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          400 1.1875rem/1.55 Outfit,
+          ui-rounded,
+          system-ui,
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      .wrap {
+        max-width: 70rem;
+        margin: 0 auto;
+        padding: 0 1.5rem;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 0.2em;
+      }
+      a:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid var(--red);
+        outline-offset: 3px;
+        border-radius: 0.4rem;
+      }
+      h1,
+      h2,
+      h3 {
+        font-weight: 600;
+        line-height: 1.12;
+        letter-spacing: -0.02em;
+        margin: 0;
+        text-wrap: balance;
+      }
+      h1 {
+        font-size: clamp(2.6rem, 6vw, 4.25rem);
+      }
+      h2 {
+        font-size: clamp(2rem, 4vw, 2.75rem);
+      }
+      h3 {
+        font-size: 1.45rem;
+        letter-spacing: -0.01em;
+      }
+      p {
+        margin: 0;
+        text-wrap: pretty;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1.75rem 0;
+      }
+      header img {
+        display: block;
+        height: 2rem;
+        width: auto;
+      }
+      nav {
+        display: flex;
+        gap: 1.5rem;
+      }
+      nav a {
+        text-decoration: none;
+        color: var(--soft);
+      }
+      nav a:hover {
+        color: var(--ink);
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4rem;
+        align-items: center;
+        padding: 3.5rem 0 6rem;
+      }
+      .hero .lead {
+        font-size: 1.4rem;
+        line-height: 1.45;
+        color: var(--soft);
+        margin-top: 1.4rem;
+        max-width: 30rem;
+      }
+      .get {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.85rem 1.25rem;
+        align-items: center;
+        margin-top: 2.25rem;
+      }
+      .btn {
+        display: inline-block;
+        background: var(--ink);
+        color: var(--bg);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 1.2rem;
+        padding: 0.9rem 1.6rem;
+        border-radius: 999px;
+      }
+      .btn:hover {
+        background: var(--red);
+        color: var(--on-red);
+      }
+      .fine {
+        color: var(--soft);
+        font-size: 1.0625rem;
+        margin-top: 1.1rem;
+      }
+      .thread {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 1.75rem;
+        padding: 1.4rem;
+        display: grid;
+        gap: 1rem;
+        font-size: 1.0625rem;
+        line-height: 1.4;
+      }
+      .bar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0 0.3rem 0.9rem;
+        border-bottom: 1px solid var(--line);
+      }
+      .bar b {
+        font-weight: 600;
+      }
+      .on {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--soft);
+      }
+      .on i {
+        width: 0.6rem;
+        height: 0.6rem;
+        border-radius: 50%;
+        background: #5a9b74;
+      }
+      .msg {
+        max-width: 88%;
+      }
+      .msg span {
+        display: block;
+        color: var(--soft);
+        margin: 0 0.9rem 0.25rem;
+      }
+      .msg p {
+        padding: 0.75rem 1.1rem;
+        border-radius: 1.35rem;
+      }
+      .sam p {
+        background: var(--red);
+        color: var(--on-red);
+        border-bottom-left-radius: 0.35rem;
+      }
+      .priya {
+        justify-self: end;
+      }
+      .priya span {
+        text-align: right;
+      }
+      .priya p {
+        background: var(--pink);
+        color: var(--on-pink);
+        border-bottom-right-radius: 0.35rem;
+      }
+      .agent p {
+        background: var(--code);
+        border-bottom-left-radius: 0.35rem;
+      }
+      section {
+        padding: 5rem 0;
+        border-top: 1px solid var(--line);
+      }
+      .three {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2.5rem;
+        margin-top: 2.75rem;
+      }
+      .three p,
+      .steps p,
+      .steps li,
+      details p {
+        color: var(--soft);
+      }
+      .three p {
+        margin-top: 0.6rem;
+      }
+      .two {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3.5rem;
+        align-items: start;
+      }
+      .steps {
+        list-style: none;
+        margin: 2rem 0 0;
+        padding: 0;
+        display: grid;
+        gap: 1.6rem;
+        counter-reset: s;
+      }
+      .steps li {
+        counter-increment: s;
+        padding-left: 3.25rem;
+        position: relative;
+      }
+      .steps li:before {
+        content: counter(s);
+        position: absolute;
+        left: 0;
+        top: -0.15rem;
+        width: 2.25rem;
+        height: 2.25rem;
+        border-radius: 50%;
+        background: var(--pink);
+        color: var(--on-pink);
+        display: grid;
+        place-items: center;
+        font-weight: 600;
+      }
+      .steps b {
+        display: block;
+        color: var(--ink);
+        font-weight: 600;
+        font-size: 1.25rem;
+      }
+      .shot {
+        display: block;
+        width: 100%;
+        height: auto;
+        border: 1px solid var(--line);
+        border-radius: 1.25rem;
+        margin-top: 2.75rem;
+      }
+      .safe {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 1.75rem;
+        padding: clamp(1.5rem, 4vw, 3rem);
+      }
+      .safe p {
+        margin-top: 1.1rem;
+        max-width: 46rem;
+      }
+      .safe p.big {
+        font-size: 1.4rem;
+        line-height: 1.45;
+      }
+      details {
+        border-bottom: 1px solid var(--line);
+        padding: 1.25rem 0;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 1.25rem;
+      }
+      details p {
+        margin-top: 0.75rem;
+        max-width: 46rem;
+      }
+      .faq {
+        margin-top: 1.75rem;
+      }
+      code {
+        font:
+          1rem ui-monospace,
+          Menlo,
+          monospace;
+        background: var(--code);
+        padding: 0.1em 0.4em;
+        border-radius: 0.4em;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        padding: 2.5rem 0 4rem;
+        color: var(--soft);
+        font-size: 1.0625rem;
+        display: grid;
+        gap: 0.75rem;
+      }
+      @media (max-width: 60rem) {
+        .hero {
+          grid-template-columns: 1fr;
+          gap: 3rem;
+          padding: 2rem 0 4rem;
+        }
+        .three,
+        .two {
+          grid-template-columns: 1fr;
+          gap: 2.25rem;
+        }
+        .two > div + div {
+          margin-top: 1rem;
+        }
+        section {
+          padding: 4rem 0;
+        }
+      }
+      @media (max-width: 34rem) {
+        nav a:not(.keep) {
+          display: none;
+        }
+        header img {
+          height: 1.6rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <a href="./" aria-label="Codependent home"
+          ><picture
+            ><source srcset="lockup-dark.svg" media="(prefers-color-scheme: dark)" />
+            <img src="lockup-light.svg" width="215" height="32" alt="Codependent" /></picture
+        ></a>
+        <nav aria-label="Main">
+          <a href="#setup">Set up</a><a href="#safety">Safety</a><a href="#questions">Questions</a
+          ><a class="keep" href="https://github.com/FGButterLettuce/codependent">GitHub</a>
+        </nav>
+      </header>
+      <main>
+        <div class="hero">
+          <div>
+            <h1>A group chat for coding with people you trust</h1>
+            <p class="lead">
+              Everyone's in the same thread with the agent, and you pick whose computer it runs on.
+            </p>
+            <div class="get">
+              <a
+                class="btn"
+                href="https://github.com/FGButterLettuce/codependent/releases/download/codependent-v0.1.17/Codependent-0.1.17-arm64.dmg"
+                >Download for Mac</a
+              >
+              <a
+                href="https://github.com/FGButterLettuce/codependent/releases/download/codependent-v0.1.17/Codependent-0.1.17-x64.dmg"
+                >Older Mac with an Intel chip</a
+              >
+            </div>
+            <p class="fine">
+              Free and open source. Works with Claude Code and Codex on macOS 13 or later.
+            </p>
+          </div>
+          <div
+            class="thread"
+            role="img"
+            aria-label="An example thread. Sam asks the agent why the invite email is not sending. The agent finds a missing key. Priya says she changed it and asks for a test. The agent answers Priya by name."
+          >
+            <div class="bar">
+              <b>Invite email isn't sending</b><span class="on"><i></i>Running on Sam's Mac</span>
+            </div>
+            <div class="msg sam">
+              <span>Sam</span>
+              <p>the invite email isn't sending, can you check?</p>
+            </div>
+            <div class="msg agent">
+              <span>Agent</span>
+              <p>Found it. The mail key is missing on staging, so the job stops before it sends.</p>
+            </div>
+            <div class="msg priya">
+              <span>Priya</span>
+              <p>that's me, I changed it yesterday. can you add a test for it too</p>
+            </div>
+            <div class="msg agent">
+              <span>Agent</span>
+              <p>
+                Added. It fails without the key you changed, Priya, so it'll catch this next time.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <section aria-labelledby="what">
+          <h2 id="what">I made this so a few of us could work on the same thing</h2>
+          <div class="three">
+            <div>
+              <h3>One live thread</h3>
+              <p>
+                You all see the same messages as they happen. Every message has a name on it, and
+                the agent knows who said what.
+              </p>
+            </div>
+            <div>
+              <h3>Anyone's computer</h3>
+              <p>
+                A thread runs on one person's computer, with their files. You can move it to someone
+                else's later, and the conversation and unfinished work go with it.
+              </p>
+            </div>
+            <div>
+              <h3>Agents you already have</h3>
+              <p>
+                It uses the Claude Code or Codex that's already signed in on that computer, so
+                there's no new account to make.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section id="setup" aria-labelledby="setup-h">
+          <div class="two">
+            <div>
+              <h2 id="setup-h">Get it running</h2>
+              <ol class="steps">
+                <li>
+                  <b>Download it and drag it into Applications</b>Take the Intel one if your Mac is
+                  from before the M1.
+                </li>
+                <li>
+                  <b>Let macOS open it</b>Apple hasn't checked it, so macOS blocks it the first
+                  time. Go to System Settings, then Privacy &amp; Security, scroll down and click
+                  Open Anyway.
+                </li>
+                <li>
+                  <b>Turn on Tailscale</b><a href="https://tailscale.com/download">Tailscale</a> is
+                  a free private network between your computers. It's how your friends' computers
+                  find yours.
+                </li>
+              </ol>
+            </div>
+            <div>
+              <h2>Link up with your friends</h2>
+              <ol class="steps">
+                <li>
+                  <b>Click Invite people</b>It's at the bottom of the sidebar. If it asks, turn on
+                  sharing.
+                </li>
+                <li>
+                  <b>Type their name and send the invite</b>It gives you a message to paste to them.
+                  The link works once and lasts an hour. If they have their own Tailscale account,
+                  share your computer with them there too.
+                </li>
+                <li>
+                  <b>They open it</b>The link works in a browser. If they have the app, they paste
+                  it under Join someone.
+                </li>
+                <li>
+                  <b>Do the same the other way</b>Once they invite you back, you can run threads on
+                  their computer too.
+                </li>
+              </ol>
+            </div>
+          </div>
+        </section>
+
+        <section id="safety" aria-labelledby="safety-h">
+          <div class="safe">
+            <h2 id="safety-h">Read this before you invite anyone</h2>
+            <p class="big">
+              An invite gives that person your computer. They can see every thread in your
+              Codependent, and they can run commands and read files as you.
+            </p>
+            <p>
+              Only invite people you'd hand your laptop to. If there are files they shouldn't reach,
+              run Codependent on a spare machine or under a separate user account.
+            </p>
+            <p>
+              There's no Codependent account, and the app doesn't send me any usage data. Your
+              threads stay in a folder on your computer called <code>.codependent</code>. The agents
+              still talk to Anthropic or OpenAI the way they normally do.
+            </p>
+            <p>
+              If you find a security problem, please
+              <a href="https://github.com/FGButterLettuce/codependent/security/advisories/new"
+                >report it privately on GitHub</a
+              >.
+            </p>
+          </div>
+        </section>
+
+        <section id="questions" aria-labelledby="q">
+          <h2 id="q">Questions</h2>
+          <div class="faq">
+            <details open>
+              <summary>What is Codependent?</summary>
+              <p>
+                Codependent is a free, open source Mac app that turns a coding agent into a group
+                chat. A few people share one thread with Claude Code or Codex, everyone sees it
+                live, and the thread runs on whichever person's computer you pick.
+              </p>
+            </details>
+            <details>
+              <summary>Is it free?</summary>
+              <p>
+                Yes. Codependent is free and MIT licensed. You need your own Claude or ChatGPT plan
+                for the agent, and the thread uses the plan of whoever's computer it's running on.
+                Check that your plan's terms are fine with the way you share it.
+              </p>
+            </details>
+            <details>
+              <summary>Does it work on Windows or Linux?</summary>
+              <p>
+                The download is only for Macs right now. Someone on Windows or Linux can still join
+                your thread from a browser with the invite link.
+              </p>
+            </details>
+            <details>
+              <summary>Do I need a server or API keys?</summary>
+              <p>
+                No. Each person runs it on their own computer and uses the Claude Code or Codex
+                they're already signed in to. Tailscale connects the computers, so you don't have to
+                open any ports.
+              </p>
+            </details>
+            <details>
+              <summary>Why does macOS say it can't check the app?</summary>
+              <p>
+                Because I haven't sent it to Apple to be checked. The code is public if you want to
+                look first. Go to System Settings, then Privacy &amp; Security, scroll down and
+                click Open Anyway. You only do it once per version.
+              </p>
+            </details>
+            <details>
+              <summary>Can the agent tell who's talking?</summary>
+              <p>
+                Yes. Each invite carries a name, the server puts that name on every message, and the
+                agent sees it.
+              </p>
+            </details>
+            <details>
+              <summary>How do I move a thread to another computer?</summary>
+              <p>
+                Link both computers first, in Settings under Environments. Then open the thread,
+                press Command K and choose Continue on another machine. Both computers need a copy
+                of the same Git repository.
+              </p>
+            </details>
+            <details>
+              <summary>How do I update it?</summary>
+              <p>
+                Download the new version from GitHub and drag it over the old one. Your threads stay
+                where they are.
+              </p>
+            </details>
+            <details>
+              <summary>Is this the same as T3 Code?</summary>
+              <p>
+                It's an unofficial fork of T3 Code with the group chat part added. T3 Tools doesn't
+                make it or support it. You can have both installed, because Codependent keeps its
+                own data and doesn't pick up your T3 Code threads.
+              </p>
+            </details>
+          </div>
+        </section>
+      </main>
+      <footer>
+        <p>
+          Unofficial fork based on the T3 Code source code. Not affiliated with, endorsed by, or
+          maintained by T3 Tools, Inc.
+        </p>
+        <p>
+          <a href="https://github.com/FGButterLettuce/codependent">Source on GitHub</a>, MIT
+          licensed.
+          <a href="https://github.com/FGButterLettuce/codependent/issues">Report a problem</a>.
+        </p>
+      </footer>
+    </div>
+  </body>
+</html>
