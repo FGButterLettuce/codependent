@@ -1,7 +1,7 @@
 import type { RoomAgentCharacter } from "@t3tools/contracts";
 
-import type { AgentReaction } from "./agentReaction";
-import type { FaceMotion } from "./faceMotion";
+import type { AgentReaction } from "@t3tools/client-runtime/room/agent-reaction";
+import type { FaceMotion } from "@t3tools/client-runtime/room/face-motion";
 
 // Kept as files, so only the faces on screen are fetched.
 const FACES = import.meta.glob<string>("./faces/*/*.webp", {

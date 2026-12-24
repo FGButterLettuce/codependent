@@ -1,3 +1,4 @@
+import { forkText } from "@t3tools/shared/forkName";
 import { initializeGT } from "gt-react-native";
 
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from "./locales";
@@ -21,5 +22,6 @@ const CATALOGS: Readonly<Record<string, () => unknown>> = {
 initializeGT({
   defaultLocale: DEFAULT_LOCALE,
   locales: [...SUPPORTED_LOCALES],
-  loadTranslations: async (locale: string) => CATALOGS[locale]?.() ?? {},
+  loadTranslations: async (locale: string) =>
+    JSON.parse(forkText(JSON.stringify(CATALOGS[locale]?.() ?? {}))),
 });

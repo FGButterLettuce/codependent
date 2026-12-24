@@ -25,6 +25,7 @@ import {
   ProjectId,
   type ProviderInstanceId,
   PullRequestMergeMethod,
+  RoomLook,
   type SidebarProjectGroupingMode,
 } from "@t3tools/contracts";
 import { ToolCallVisibility } from "@t3tools/contracts/settings";
@@ -45,6 +46,7 @@ const encodeJson = Schema.encodeUnknownEffect(Schema.fromJsonString(Schema.Unkno
 
 export { PullRequestListControls, PullRequestSavedView };
 const isThreadSwipePreferences = Schema.is(ThreadSwipePreferences);
+const decodeRoomLook = Schema.decodeUnknownOption(RoomLook);
 const isPullRequestSavedView = Schema.is(PullRequestSavedView);
 
 export const IssueSavedView = Schema.Struct({
@@ -178,6 +180,8 @@ export interface Preferences {
   readonly streamingHapticsEnabled?: boolean;
   /** Unset means on: attached images scale down to 2000px on the longest edge unless turned off. */
   readonly resizeImageAttachments?: boolean;
+  /** Your look in the group chats, so a computer you join next already knows it. */
+  readonly roomLook?: RoomLook;
   /** The client `language` setting: a locale code or "system". Unset means English. */
   readonly language?: string;
   readonly microphones?: ReadonlyArray<MicrophoneEntry>;
@@ -301,6 +305,7 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     reviewDefaultSection?: ReviewDefaultSection;
     streamingHapticsEnabled?: boolean;
     resizeImageAttachments?: boolean;
+    roomLook?: RoomLook;
     language?: string;
     microphones?: ReadonlyArray<MicrophoneEntry>;
     dictationEnabled?: boolean;
@@ -474,6 +479,8 @@ function sanitizePreferences(parsed: Preferences): Preferences {
   if (typeof parsed.resizeImageAttachments === "boolean") {
     preferences.resizeImageAttachments = parsed.resizeImageAttachments;
   }
+  const roomLook = Option.getOrUndefined(decodeRoomLook(parsed.roomLook));
+  if (roomLook !== undefined) preferences.roomLook = roomLook;
   if (typeof parsed.language === "string") preferences.language = parsed.language;
   if (typeof parsed.dictationEnabled === "boolean") {
     preferences.dictationEnabled = parsed.dictationEnabled;

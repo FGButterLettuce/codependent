@@ -5,7 +5,11 @@ import { Atom } from "effect/reactivity";
 import { useEffect, useState } from "react";
 
 import { environmentThreadDetails } from "~/state/threads";
-import { type AgentReaction, isBusyReaction, threadReaction } from "./agentReaction";
+import {
+  type AgentReaction,
+  isBusyReaction,
+  threadReaction,
+} from "@t3tools/client-runtime/room/agent-reaction";
 
 const DONE_MS = 5_000;
 const NO_THREAD = Atom.make(null).pipe(Atom.withLabel("room:no-thread"));

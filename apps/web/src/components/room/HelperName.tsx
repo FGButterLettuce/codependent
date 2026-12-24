@@ -1,7 +1,7 @@
 import { roomHelper } from "@t3tools/contracts";
 
 import { cn } from "~/lib/utils";
-import { statusReaction } from "./agentReaction";
+import { statusReaction } from "@t3tools/client-runtime/room/agent-reaction";
 import { AgentFace } from "./Face";
 
 /** A subagent's name in its own color. */

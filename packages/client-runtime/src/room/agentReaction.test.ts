@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { moodOf, threadReaction } from "./agentReaction";
+import { moodOf, threadReaction } from "./agentReaction.ts";
 
 type Projection = Parameters<typeof threadReaction>[0];
 const thread = (

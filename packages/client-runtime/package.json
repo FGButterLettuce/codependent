@@ -292,6 +292,18 @@
       "types": "./src/state/revisionedQuery.ts",
       "default": "./src/state/revisionedQuery.ts"
     },
+    "./room/agent-reaction": {
+      "types": "./src/room/agentReaction.ts",
+      "default": "./src/room/agentReaction.ts"
+    },
+    "./room/colors": {
+      "types": "./src/room/colors.ts",
+      "default": "./src/room/colors.ts"
+    },
+    "./room/face-motion": {
+      "types": "./src/room/faceMotion.ts",
+      "default": "./src/room/faceMotion.ts"
+    },
     "./state/room": {
       "types": "./src/state/room.ts",
       "default": "./src/state/room.ts"

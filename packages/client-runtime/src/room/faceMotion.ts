@@ -1,4 +1,4 @@
-import type { AgentReaction } from "./agentReaction";
+import type { AgentReaction } from "./agentReaction.ts";
 
 /** A drawing on the character's sheet, and how long it stays up. */
 export type FaceFrame = readonly [index: number, ms: number];
@@ -21,8 +21,8 @@ function idleLoop(motion: FaceMotion, at: AgentReaction, lively: boolean): reado
   if (at === "thinking" || at === "replying") return motion[at];
   if (!lively) return [];
   if (at === "rest") return motion.blink;
-  const back = motion.to[at].toReversed().slice(0, WIGGLE_FRAMES + 1);
-  return [...back, ...back.toReversed().slice(1)];
+  const back = [...motion.to[at]].reverse().slice(0, WIGGLE_FRAMES + 1);
+  return [...back, ...[...back].reverse().slice(1)];
 }
 
 /**
@@ -40,7 +40,7 @@ export function nextMove(
   if (at !== target) {
     return at === "rest"
       ? { frames: motion.to[target as keyof FaceMotion["to"]].slice(1), at: target }
-      : { frames: motion.to[at].toReversed().slice(1), at: "rest" };
+      : { frames: [...motion.to[at]].reverse().slice(1), at: "rest" };
   }
   const [still, ...moves] = idleLoop(motion, at, lively);
   if (still === undefined) return null;
@@ -79,6 +79,7 @@ export function playFace(options: {
     queue = rest;
     if (frame === undefined) return;
     options.show(frame[0]);
+    // oxlint-disable-next-line effecttsgo/global-timers -- drives an animation in the interface
     timer = setTimeout(step, frame[1]);
   };
 

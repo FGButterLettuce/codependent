@@ -73,6 +73,7 @@ import {
   useComposerDraftResetGeneration,
   waitForComposerContextImport,
 } from "../../state/use-composer-drafts";
+import { useRoomActivity } from "../room/useRoomActivity";
 import { appAtomRegistry } from "../../state/atom-registry";
 import {
   getQueuedRunEdit,
@@ -404,6 +405,11 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
     });
   };
   const { onSendMessage, onChangeDraftMessage, onShowUsageLimits } = props;
+  useRoomActivity({
+    environmentId: props.environmentId,
+    threadId: props.isDraft ? null : props.selectedThread.id,
+    text: draftMessage,
+  });
   const refreshProviders = useAtomCommand(serverEnvironment.refreshProviders, {
     reportFailure: false,
   });

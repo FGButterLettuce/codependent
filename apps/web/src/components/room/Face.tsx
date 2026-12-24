@@ -9,8 +9,8 @@ import { useEffect, useRef, useState } from "react";
 import { useMediaQuery } from "~/hooks/useMediaQuery";
 import { cn } from "~/lib/utils";
 import { agentFaceUrl, FACE_SHEET_GRID, loadFaceMotion } from "./agentFaces";
-import { type AgentReaction, isBusyReaction } from "./agentReaction";
-import { playFace } from "./faceMotion";
+import { type AgentReaction, isBusyReaction } from "@t3tools/client-runtime/room/agent-reaction";
+import { playFace } from "@t3tools/client-runtime/room/face-motion";
 import { colorForName } from "./roomColors";
 
 /** A person: their picture, or a speech bubble in their color with their initial. */

@@ -1,4 +1,8 @@
-import { type AgentReaction, moodOf, statusReaction } from "../room/agentReaction";
+import {
+  type AgentReaction,
+  moodOf,
+  statusReaction,
+} from "@t3tools/client-runtime/room/agent-reaction";
 import * as DateTime from "effect/DateTime";
 import { type M, mSource, msg, plural, part } from "gt-react";
 import {

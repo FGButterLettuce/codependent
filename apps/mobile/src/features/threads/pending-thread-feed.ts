@@ -7,6 +7,7 @@ import {
   LIVE_ACTIVITY_ROW_ID,
   type ThreadFeedEntry,
 } from "@t3tools/client-runtime/work-log/thread-feed";
+import { type AgentTurnRow, agentTurnRows, sameAgentTurnRow } from "../room/agentTurns";
 import { scopedThreadKey } from "../../lib/scopedEntities";
 import { threadHasCaughtUpTo } from "@t3tools/client-runtime/state/threads";
 import { resolveUserMessageGrouping } from "@t3tools/client-runtime/user-message";
@@ -73,6 +74,8 @@ export type ThreadFeedRow = PendingThreadFeedEntry | GuestPendingFeedEntry | Pen
 
 export type GroupedThreadFeedRow = ThreadFeedRow & {
   readonly userMessageGrouping: ReturnType<typeof resolveUserMessageGrouping>;
+  /** Where the row sits on the agent's card, or null for what people wrote. */
+  readonly agentTurn: AgentTurnRow | null;
 };
 
 export function createThreadFeedGrouping() {
@@ -91,7 +94,9 @@ export function createThreadFeedGrouping() {
         ? entry.message
         : undefined;
     };
+    const turns = agentTurnRows(feed);
     return feed.map((entry, index) => {
+      const agentTurn = turns[index] ?? null;
       const message = groupingMessage(index);
       const grouping =
         message === undefined
@@ -105,10 +110,11 @@ export function createThreadFeedGrouping() {
       if (
         previous?.userMessageGrouping.groupedWithPrevious === grouping.groupedWithPrevious &&
         previous.userMessageGrouping.groupedWithNext === grouping.groupedWithNext &&
-        previous.userMessageGrouping.continuesSteer === grouping.continuesSteer
+        previous.userMessageGrouping.continuesSteer === grouping.continuesSteer &&
+        sameAgentTurnRow(previous.agentTurn, agentTurn)
       )
         return previous;
-      const row = { ...entry, userMessageGrouping: grouping };
+      const row = { ...entry, userMessageGrouping: grouping, agentTurn };
       rows.set(entry, row);
       return row;
     });

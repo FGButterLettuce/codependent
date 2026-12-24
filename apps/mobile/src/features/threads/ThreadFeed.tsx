@@ -51,6 +51,16 @@ import {
   ThreadHandoffRow,
   ThreadModelSwitchDivider,
 } from "./thread-handoff-row";
+import {
+  AGENT_CARD_PADDING,
+  AgentCardRow,
+  bubbleCorners,
+  type RoomMessages,
+  SENDER_FACE_GUTTER,
+  SenderFace,
+  SenderName,
+  useRoomMessages,
+} from "../room/RoomMessages";
 import { GuestBubbleTint, GuestMessageName } from "./guestMessageStyle";
 import { ThreadGuestPendingMessage, useThreadGuestShare } from "./ThreadGuestShareBar";
 import { LinkRequestCard } from "./LinkRequestCard";
@@ -1302,7 +1312,7 @@ const THREAD_MEDIA_VIEWABILITY_CONFIG = { itemVisiblePercentThreshold: 0 };
 function ThreadFeedScrollView(props: ComponentPropsWithRef<typeof Animated.ScrollView>) {
   return (
     <NativeScrollViewMarker style={{ flex: 1 }}>
-      <Animated.ScrollView {...props} className={cn(props.className, "bg-screen")} />
+      <Animated.ScrollView {...props} />
     </NativeScrollViewMarker>
   );
 }
@@ -2124,6 +2134,8 @@ type AssistantMessageRowProps = {
   readonly threadTitle: string;
   readonly attachments: ReadonlyArray<ChatAttachment>;
   readonly showAssistantMeta: boolean;
+  /** The agent's card already leaves space under its last row. */
+  readonly onCard: boolean;
   readonly failedRun: boolean;
   readonly markdownContentWidth: number;
   readonly markdownStyles: MarkdownStyleSet;
@@ -2166,7 +2178,7 @@ const AssistantMessageRow = memo(function AssistantMessageRow(props: AssistantMe
   const content = (
     <Animated.View
       className={cn(
-        showAssistantMeta && !failedRun ? "mb-5 px-1" : "mb-1 px-1",
+        showAssistantMeta && !failedRun && !props.onCard ? "mb-5 px-1" : "mb-1 px-1",
         hasWideBlock && "w-full",
       )}
       {...(enterAnimated ? { entering: FadeIn.duration(220) } : {})}
@@ -2250,6 +2262,16 @@ const AssistantMessageRow = memo(function AssistantMessageRow(props: AssistantMe
   return <FilePreviewGallery value={gallery}>{content}</FilePreviewGallery>;
 });
 
+function onAgentCard(row: GroupedThreadFeedRow, room: RoomMessages | null, content: ReactNode) {
+  return room !== null && row.agentTurn !== null ? (
+    <AgentCardRow room={room} turn={row.agentTurn}>
+      {content}
+    </AgentCardRow>
+  ) : (
+    content
+  );
+}
+
 function renderFeedEntry(
   info: { item: ThreadFeedRow; index: number },
   props: Pick<
@@ -2268,6 +2290,7 @@ function renderFeedEntry(
   > & {
     /** The fold row of the turn the worktree setup handed off to. */
     readonly setupFoldRowId: string | null;
+    readonly room: RoomMessages | null;
     readonly setupDetailsOpen: boolean;
     readonly onOpenSetupDetails: () => void;
     readonly pendingFoldMessageId: string | null;
@@ -2313,7 +2336,7 @@ function renderFeedEntry(
   },
 ) {
   const entry = info.item;
-  const { markdownStyles, iconSubtleColor, userBubbleColor, m } = props;
+  const { markdownStyles, iconSubtleColor, m } = props;
 
   if (entry.type === "guest-pending") {
     return (
@@ -2623,7 +2646,12 @@ function renderFeedEntry(
     const { message } = entry;
     const isUser = message.role === "user";
     const presentation = resolveUserMessagePresentation(message);
-    const styles = isUser ? markdownStyles.user : markdownStyles.assistant;
+    const sender =
+      isUser && presentation.attribution === null
+        ? (props.room?.sender(presentation.member, entry.pendingMessage !== undefined) ?? null)
+        : null;
+    const userBubbleColor = sender?.bubble ?? props.userBubbleColor;
+    const styles = isUser && sender === null ? markdownStyles.user : markdownStyles.assistant;
     const attachments = message.attachments ?? [];
     const pendingAttachments = entry.pendingMessage?.attachments ?? [];
     const renderedText = isUser
@@ -2709,6 +2737,12 @@ function renderFeedEntry(
     }
     if (isUser) {
       const enterAnimated = isFreshTimestamp(message.createdAt);
+      const theirs = sender !== null && !sender.mine;
+      const startsGroup = !props.userMessageGrouping.groupedWithPrevious;
+      // The agent never heard it.
+      const aside =
+        message.context?.room?.aside === true ||
+        (entry.pendingMessage !== undefined && props.room?.away === true);
       const bubbleContentMaxWidth = props.userBubbleMaxWidth - USER_BUBBLE_HORIZONTAL_PADDING * 2;
       const foldRowId = presentation.attribution === "agent" ? `agent:${message.id}` : null;
       // A linked environment's agent sent it from a thread there.
@@ -2770,9 +2804,14 @@ function renderFeedEntry(
       return (
         <Animated.View
           // A prompt sits close to its own response; the answer's margin separates turns.
-          className={cn("items-end", props.userMessageGrouping.groupedWithNext ? "mb-1" : "mb-2")}
+          className={cn(
+            theirs ? "items-start" : "items-end",
+            props.userMessageGrouping.groupedWithNext ? "mb-1" : "mb-2",
+          )}
+          style={theirs ? { paddingLeft: SENDER_FACE_GUTTER } : undefined}
           {...(enterAnimated ? { entering: FadeInDown.duration(220) } : {})}
         >
+          {theirs && startsGroup ? <SenderFace sender={sender} /> : null}
           {presentation.attribution === "t3code" ? (
             <Text className="mb-1 pr-1 font-t3-medium text-2xs text-foreground-muted opacity-60">
               {m(msg("Sent by T3 Code"))}
@@ -2799,7 +2838,7 @@ function renderFeedEntry(
           ) : null}
           {fileCards ? (
             <View
-              className="items-end"
+              className={theirs ? "items-start" : "items-end"}
               style={{ maxWidth: props.duoColumns ? "85%" : props.userBubbleMaxWidth }}
             >
               {fileCards.map((file) => {
@@ -2831,6 +2870,12 @@ function renderFeedEntry(
               className="min-w-0 rounded-[20px]"
               style={{
                 backgroundColor: voiceOnly ? undefined : userBubbleColor,
+                ...(sender && bubbleCorners(sender, startsGroup)),
+                ...(aside && {
+                  borderWidth: 1.5,
+                  borderStyle: "dashed",
+                  borderColor: sender?.nameColor ?? iconSubtleColor,
+                }),
                 maxWidth: props.duoColumns ? "85%" : props.userBubbleMaxWidth,
                 ...(!bubbleBodyVisible
                   ? null
@@ -2864,6 +2909,7 @@ function renderFeedEntry(
                     voiceOnly ? "gap-2" : cn("gap-2 px-3.5 pb-2.5", foldRowId === null && "pt-2.5")
                   }
                 >
+                  {theirs && startsGroup ? <SenderName sender={sender} /> : null}
                   {pendingBubbleAttachments.map((attachment) =>
                     attachment.type === "image" && attachment.uploadedAttachmentId ? (
                       <MessageAttachmentImage
@@ -2979,7 +3025,12 @@ function renderFeedEntry(
             </View>
           ) : null}
           {bubbleBodyVisible ? (
-            <View className="mt-1 flex-row items-center justify-end gap-1 pr-0.5">
+            <View
+              className={cn(
+                "mt-1 flex-row items-center gap-1",
+                theirs ? "justify-start pl-1" : "justify-end pr-0.5",
+              )}
+            >
               {foldRowId !== null && senderRef ? (
                 <OpenSenderThreadButton
                   environmentId={senderRef.environmentId}
@@ -3068,6 +3119,7 @@ function renderFeedEntry(
         threadTitle={props.threadTitle}
         attachments={attachments}
         showAssistantMeta={showAssistantMeta}
+        onCard={props.room !== null}
         failedRun={Boolean(message.runId && props.failedRunIds.has(message.runId))}
         markdownContentWidth={props.markdownContentWidth}
         markdownStyles={styles}
@@ -3729,8 +3781,14 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
     minimumPadding: horizontalPadding,
   });
   const contentWidth = Math.max(0, usableViewportWidth - contentHorizontalPadding * 2);
+  const room = useRoomMessages(props.environmentId, props.threadId);
+  // What the agent's rows have, inside the card.
+  const agentContentWidth = Math.max(0, contentWidth - (room ? AGENT_CARD_PADDING * 2 : 0));
   const userBubbleMaxWidth = contentWidth * 0.85;
-  const markdownContentWidth = Math.max(0, contentWidth - ASSISTANT_ROW_HORIZONTAL_PADDING * 2);
+  const markdownContentWidth = Math.max(
+    0,
+    agentContentWidth - ASSISTANT_ROW_HORIZONTAL_PADDING * 2,
+  );
   const reviewCommentBubbleWidth = Math.min(Math.max(280, contentWidth * 0.85), contentWidth);
   const barInset = useBarInset();
   const columnTopInset = useContentTopInset();
@@ -3752,7 +3810,7 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
         : { button: 28, icon: 13 },
     [androidButtonSize, androidIconSize],
   );
-  const screenColor = theme["--color-screen"];
+  const screenColor = room?.paper ?? theme["--color-screen"];
   const userBubbleColor = theme["--color-user-bubble"];
   const openSkillInstructions = (path: string) => {
     void Haptics.selectionAsync();
@@ -4386,6 +4444,7 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
     reviewCommentColors,
     themeAppearance,
     userBubbleColor,
+    room,
     viewportWidth,
     contentWidth,
     skills: props.skills,
@@ -4480,7 +4539,10 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
     revealedMessageId,
   );
   const presentedFeed = appendGuestPendingMessages(
-    appendPendingTurn(basePresentedFeed, { zen: props.toolCallVisibility === "zen" }, m),
+    // Nobody answers while the agent is out of the room.
+    room?.away
+      ? basePresentedFeed
+      : appendPendingTurn(basePresentedFeed, { zen: props.toolCallVisibility === "zen" }, m),
     guestShare,
     m,
   );
@@ -5085,7 +5147,9 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
   // Without this, every row above the viewport is assumed to be
   // estimatedItemSize tall, and scrolling up through unmeasured content
   // corrects each row's height as it mounts — the feed visibly jumps.
-  const getFixedItemSize = (entry: ThreadFeedRow) => {
+  const getFixedItemSize = (entry: GroupedThreadFeedRow) => {
+    // The ends of the agent's card add their own space.
+    if (room && (entry.agentTurn?.first || entry.agentTurn?.last)) return undefined;
     if (gapSeamsByRow.has(entry.id)) return undefined;
     if (entry.type === "guest-pending") return undefined;
     if (entry.type === "pending-fold") {
@@ -5094,7 +5158,7 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
         : resolveThreadFeedFixedItemSize("run-fold");
     }
     if (entry.type === "html-render") {
-      return htmlRenderRowHeight(htmlRenderFrameHeight(entry.render, contentWidth));
+      return htmlRenderRowHeight(htmlRenderFrameHeight(entry.render, agentContentWidth));
     }
     if (workRowSizing.fixedRowHeight === undefined) {
       return undefined;
@@ -5241,62 +5305,67 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
               iconColor={iconSubtleColor}
             />
           ) : null}
-          {renderFeedEntry(info, {
-            m,
-            detailRef: props.detailRef,
-            userMessageGrouping: info.item.userMessageGrouping,
-            formatMessageTime,
-            environmentId: props.environmentId,
-            dispatchingMessageId: props.dispatchingMessageId,
-            pendingFoldMessageId,
-            setupFoldRowId,
-            worktreeSetup: props.worktreeSetup,
-            setupDetailsOpen,
-            onOpenSetupDetails: openSetupDetails,
-            onEditPendingMessage: props.onEditPendingMessage,
-            onOpenAgents: props.onOpenAgents,
-            onUseArtifactTemplate: props.onUseArtifactTemplate,
-            onCiteAssistantText: props.onCiteAssistantText,
-            threadId: props.threadId,
-            copiedRowId,
-            expandedWorkRows,
-            workRowSizing,
-            workGroupScrollPositions,
-            terminalAssistantMessageIds,
-            unsettledTurnId,
-            compactionLabelsByEntryId,
-            locale,
-            failedRunIds,
-            onCancelPendingWorkRowCopy: cancelPendingWorkRowCopy,
-            onCopyWorkRow,
-            onToggleWorkGroup,
-            onToggleWorkRow,
-            onToggleToolRow,
-            onToggleUserMessage,
-            onToggleTurnFold,
-            onPressPreview,
-            onPlaybackStart: onInlinePlaybackStart,
-            markdownLinkHandlers,
-            renderMarkdownImage,
-            renderViewedImage,
-            renderReasoning,
-            iconSubtleColor,
-            replyActionSize,
-            screenColor,
-            userBubbleColor,
-            markdownStyles,
-            reviewCommentColors,
-            reviewCommentBubbleWidth,
-            themeAppearance,
-            duoColumns,
-            userBubbleMaxWidth,
-            markdownContentWidth,
-            contentWidth,
-            threadTitle: props.threadTitle,
-            skills: props.skills,
-            workspaceRoot: props.workspaceRoot,
-            workflowOpening,
-          })}
+          {onAgentCard(
+            info.item,
+            room,
+            renderFeedEntry(info, {
+              m,
+              detailRef: props.detailRef,
+              userMessageGrouping: info.item.userMessageGrouping,
+              formatMessageTime,
+              environmentId: props.environmentId,
+              dispatchingMessageId: props.dispatchingMessageId,
+              pendingFoldMessageId,
+              setupFoldRowId,
+              room,
+              worktreeSetup: props.worktreeSetup,
+              setupDetailsOpen,
+              onOpenSetupDetails: openSetupDetails,
+              onEditPendingMessage: props.onEditPendingMessage,
+              onOpenAgents: props.onOpenAgents,
+              onUseArtifactTemplate: props.onUseArtifactTemplate,
+              onCiteAssistantText: props.onCiteAssistantText,
+              threadId: props.threadId,
+              copiedRowId,
+              expandedWorkRows,
+              workRowSizing,
+              workGroupScrollPositions,
+              terminalAssistantMessageIds,
+              unsettledTurnId,
+              compactionLabelsByEntryId,
+              locale,
+              failedRunIds,
+              onCancelPendingWorkRowCopy: cancelPendingWorkRowCopy,
+              onCopyWorkRow,
+              onToggleWorkGroup,
+              onToggleWorkRow,
+              onToggleToolRow,
+              onToggleUserMessage,
+              onToggleTurnFold,
+              onPressPreview,
+              onPlaybackStart: onInlinePlaybackStart,
+              markdownLinkHandlers,
+              renderMarkdownImage,
+              renderViewedImage,
+              renderReasoning,
+              iconSubtleColor,
+              replyActionSize,
+              screenColor,
+              userBubbleColor,
+              markdownStyles,
+              reviewCommentColors,
+              reviewCommentBubbleWidth,
+              themeAppearance,
+              duoColumns,
+              userBubbleMaxWidth,
+              markdownContentWidth,
+              contentWidth: info.item.agentTurn ? agentContentWidth : contentWidth,
+              threadTitle: props.threadTitle,
+              skills: props.skills,
+              workspaceRoot: props.workspaceRoot,
+              workflowOpening,
+            }),
+          )}
           {props.worktreeSetup && info.index === setupAnchorIndex ? (
             <WorktreeSetupCard
               key={props.threadId}

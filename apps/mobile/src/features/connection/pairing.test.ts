@@ -45,6 +45,14 @@ describe("extractPairingUrlFromQrPayload", () => {
 });
 
 describe("parsePairingUrl", () => {
+  it("finds the link in a pasted invite message", () => {
+    expect(
+      parsePairingUrl(
+        "Join me on Codependent\nhttp://mac.tail1234.ts.net:3773/pair#token=ABCD2345 (works once)",
+      ),
+    ).toEqual({ host: "http://mac.tail1234.ts.net:3773", code: "ABCD2345" });
+  });
+
   it("reads hosted pairing links into backend host fields", () => {
     expect(
       parsePairingUrl(

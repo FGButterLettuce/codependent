@@ -147,6 +147,7 @@ export function resolveUserMessagePresentation(message: {
     | {
         readonly guest?: GuestMessageAttribution | undefined;
         readonly member?: MemberMessageAttribution | undefined;
+        readonly room?: { readonly aside?: boolean | undefined } | undefined;
       }
     | undefined;
 }): {
@@ -218,9 +219,10 @@ export function resolveUserMessageGrouping(
     value?.role === "user" && resolveUserMessagePresentation(value).attribution === null;
   const isSteer = (value: GroupableUserMessage | undefined) =>
     value?.inputIntent === "steer" || value?.inputIntent === "promoted_queued_to_steer";
-  // Two people's messages never join into one block.
+  // Two people's messages never join into one block, nor do words the agent did and did not hear.
   const sameSender = (left: GroupableUserMessage | undefined, right: typeof left) =>
-    left?.context?.member?.name === right?.context?.member?.name;
+    left?.context?.member?.name === right?.context?.member?.name &&
+    left?.context?.room?.aside === right?.context?.room?.aside;
   const groupedWithPrevious =
     isOwnMessage(message) && isOwnMessage(previous) && sameSender(message, previous);
   return {

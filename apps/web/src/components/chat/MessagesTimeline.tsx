@@ -98,7 +98,7 @@ import {
 } from "./timelineScrollAnchoring";
 import { AssistantSelectionToolbar } from "./AssistantSelectionToolbar";
 import { useThreadAgent } from "~/state/room";
-import { type AgentReaction, isBusyReaction } from "../room/agentReaction";
+import { type AgentReaction, isBusyReaction } from "@t3tools/client-runtime/room/agent-reaction";
 import { AgentFace } from "../room/Face";
 import { useFinishing } from "../room/useAgentReaction";
 import { AgentName } from "../room/AgentName";

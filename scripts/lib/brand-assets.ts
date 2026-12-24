@@ -4,7 +4,7 @@ export const BRAND_ASSET_PATHS = {
   developmentUniversalIconPng: "assets/dev/blueprint-universal-1024.png",
 
   productionIconComposerProject: "assets/prod/app-icon.icon",
-  productionIosIconPng: "assets/prod/black-ios-1024.png",
+  productionIosIconPng: "assets/codependent/icons/ios-1024.png",
   productionMacIconPng: "assets/codependent/icons/macos-1024.png",
   productionLinuxIconPng: "assets/codependent/icons/universal-1024.png",
   productionWindowsIconIco: "assets/codependent/icons/windows.ico",

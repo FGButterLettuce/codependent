@@ -254,6 +254,10 @@ import { WorkspaceMutationIdProvider } from "./WorkspaceMutationIdProvider";
 import { useThreadHasSubagents, useThreadTurnSubagents } from "./ThreadAgentsSheet";
 import { ComposerQueuedEditBanner } from "./ComposerQueuedEdit";
 import { useThreadQueuedCount } from "./ThreadQueueControl";
+import { RoomComposerBar } from "../room/RoomComposerBar";
+import { RoomScene } from "../room/RoomScene";
+import { RoomWallpaper } from "../room/RoomWallpaper";
+import { useAgentAway, useRoomLook } from "../../state/room";
 import { ThreadGuestShareBar } from "./ThreadGuestShareBar";
 import { ThreadSideChatsRow } from "./ThreadSideChatsRow";
 import { ReadAloudBar } from "../read-aloud/ReadAloudBar";
@@ -1538,6 +1542,17 @@ function ThreadDetailBody(
       : (appAtomRegistry.get(
           environmentThreadDetails.pendingRequestsAtom(props.selectedThreadDetailRef),
         )?.approvals ?? []);
+  const roomLook = useRoomLook(props.environmentId);
+  const agentAway = useAgentAway(props.environmentId, props.selectedThread.id) !== null;
+  const handleClap = async () => {
+    // The clap goes with what is typed, or on its own.
+    if (props.composerDraftKey === null) return;
+    const draft = getComposerDraftSnapshot(props.composerDraftKey);
+    if (draft.text.trim() === "" && draft.attachments.length === 0) {
+      props.onChangeDraftMessage("👏");
+    }
+    await handleSendMessage();
+  };
   const handleSendMessage = async (
     followUp?: ActiveTurnComposerAction,
     stillSendable?: () => boolean,
@@ -1881,6 +1896,7 @@ function ThreadDetailBody(
                 : "absolute inset-0 bg-screen"
             }
           />
+          {roomLook ? <RoomWallpaper wallpaper={roomLook.wallpaper} away={agentAway} /> : null}
           <RenderErrorBoundary
             key={selectedThreadKey}
             resetKeys={[props.threadCwd]}
@@ -2029,6 +2045,12 @@ function ThreadDetailBody(
                       });
                     }}
                   />
+                  {props.draftMode ? null : (
+                    <RoomScene
+                      environmentId={props.environmentId}
+                      threadId={props.selectedThread.id}
+                    />
+                  )}
                   <ComposerPanels
                     className="w-full"
                     style={Platform.OS === "android" ? composerPanelsHeightStyle : undefined}
@@ -2151,6 +2173,13 @@ function ThreadDetailBody(
                         />
                       </Animated.View>
                     ) : null}
+                    {props.draftMode || !props.canOperateThread ? null : (
+                      <RoomComposerBar
+                        environmentId={props.environmentId}
+                        threadId={props.selectedThread.id}
+                        onClap={handleClap}
+                      />
+                    )}
                     <ReadAloudBar
                       environmentId={props.environmentId}
                       threadId={props.selectedThread.id}
@@ -2281,7 +2310,9 @@ function ThreadDetailBody(
                             ? props.activePendingApproval.supportsFeedback
                               ? gt`Send feedback to decline this request`
                               : gt`Send a message to decline and redirect the agent`
-                            : gt`Ask anything`
+                            : agentAway
+                              ? gt({ context: "noun, chat input" })`Message`
+                              : gt`Ask anything`
                         }
                         contentMaxWidth={contentMaxWidth}
                         draftControls={props.draftMode?.controls(draftViewportHeight)}

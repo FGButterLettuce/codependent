@@ -1,7 +1,7 @@
 import { useGT, useMessages } from "gt-react-native";
 import { useAtomValue } from "@effect/atom-react";
 import { useState } from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import {
   threadTitleSnoozes,
@@ -27,11 +27,14 @@ import { useThreadListNow } from "./use-thread-list-now";
 import { useAtomCommand } from "../../state/use-atom-command";
 
 import { AppBar } from "../../components/ui/AppBar";
+import { Toolbar } from "../../components/ui/Toolbar";
 import type { AppBarAction, AppBarMenu, AppBarMenuItem } from "../../components/ui/AppBar.types";
 import {
   useAdaptiveWorkspaceLayout,
   useWorkspacePaneState,
 } from "../layout/AdaptiveWorkspaceLayout";
+import { useRoomLook } from "../../state/room";
+import { RoomFacesButton } from "../room/RoomFacesButton";
 import type { ThreadInspectorMode } from "./thread-inspector-navigation";
 import { useWorkspaceBackNavigation } from "../layout/workspace/useAndroidWorkspaceNavigation";
 import {
@@ -163,6 +166,11 @@ export function ThreadHeader(props: {
       : (gitMenu ?? props.activityMenu);
   const menus = [threadMenu, terminalMenu].filter((menu): menu is AppBarMenu => menu != null);
 
+  const roomKnown = useRoomLook(environmentId) !== null;
+  const faces =
+    roomKnown && props.thread && !props.draft ? (
+      <RoomFacesButton environmentId={environmentId} threadId={props.thread.id} />
+    ) : null;
   const bar = (
     <AppBar
       title={props.title}
@@ -181,6 +189,7 @@ export function ThreadHeader(props: {
       }
       actions={actions}
       menus={menus}
+      trailing={faces && Platform.OS === "ios" ? <Toolbar.Custom>{faces}</Toolbar.Custom> : faces}
       hideBottomBorder
     />
   );

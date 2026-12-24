@@ -1,7 +1,7 @@
 import { ROOM_AGENT_CHARACTERS } from "@t3tools/contracts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
-import { type FaceMotion, nextMove, playFace } from "./faceMotion";
+import { type FaceMotion, nextMove, playFace } from "@t3tools/client-runtime/room/face-motion";
 import motions from "./faces/motion.json";
 
 const into = (still: number) =>

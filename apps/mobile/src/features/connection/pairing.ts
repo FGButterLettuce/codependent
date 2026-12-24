@@ -59,7 +59,8 @@ export function buildPairingUrl(host: string, code: string): string {
 }
 
 export function parsePairingUrl(url: string): { host: string; code: string } {
-  const trimmed = url.trim();
+  // An invite is a message with the link in it.
+  const trimmed = (/https?:\/\/\S+/u.exec(url)?.[0] ?? url).trim();
   if (!trimmed) return { host: "", code: "" };
 
   try {
