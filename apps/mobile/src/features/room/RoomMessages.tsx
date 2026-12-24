@@ -20,7 +20,9 @@ import { useFinishing } from "./useAgentReaction";
 
 /** Space between the edge of the agent's card and what is on it. */
 export const AGENT_CARD_PADDING = 10;
-/** Room on the left for the face beside someone else's messages. */
+/** Everyone's face beside their messages, people and agent alike. */
+const SENDER_FACE_SIZE = 30;
+/** Room on the left for that face. */
 export const SENDER_FACE_GUTTER = 36;
 const CARD_RADIUS = 20;
 const TAIL_RADIUS = 6;
@@ -89,7 +91,12 @@ export const bubbleCorners = (sender: MessageSender, startsGroup: boolean) =>
 export function SenderFace({ sender }: { readonly sender: MessageSender }) {
   return (
     <View className="absolute left-0 top-0">
-      <PersonFace name={sender.name} color={sender.color} picture={sender.picture} size={30} />
+      <PersonFace
+        name={sender.name}
+        color={sender.color}
+        picture={sender.picture}
+        size={SENDER_FACE_SIZE}
+      />
     </View>
   );
 }
@@ -116,6 +123,7 @@ export function AgentCardRow({
     <View
       style={{
         backgroundColor: room.agentBubble,
+        marginLeft: SENDER_FACE_GUTTER,
         paddingHorizontal: AGENT_CARD_PADDING,
         borderCurve: "continuous",
         ...(turn.first && {
@@ -156,11 +164,21 @@ function AgentTurnHeader({
   readonly endedAt: string | undefined;
 }) {
   return (
-    <View className="mb-1.5 flex-row items-center gap-2 px-1">
-      <AgentFace agent={agent} reaction={useFinishing(reaction, endedAt)} size={34} />
-      <Text numberOfLines={1} className="shrink font-t3-bold text-sm" style={{ color: nameColor }}>
+    <>
+      <View className="absolute top-0" style={{ left: -SENDER_FACE_GUTTER }}>
+        <AgentFace
+          agent={agent}
+          reaction={useFinishing(reaction, endedAt)}
+          size={SENDER_FACE_SIZE}
+        />
+      </View>
+      <Text
+        numberOfLines={1}
+        className="mb-1 px-1 font-t3-bold text-xs"
+        style={{ color: nameColor }}
+      >
         {agent.name}
       </Text>
-    </View>
+    </>
   );
 }

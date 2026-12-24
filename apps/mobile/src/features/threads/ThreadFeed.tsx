@@ -3783,7 +3783,10 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
   const contentWidth = Math.max(0, usableViewportWidth - contentHorizontalPadding * 2);
   const room = useRoomMessages(props.environmentId, props.threadId);
   // What the agent's rows have, inside the card.
-  const agentContentWidth = Math.max(0, contentWidth - (room ? AGENT_CARD_PADDING * 2 : 0));
+  const agentContentWidth = Math.max(
+    0,
+    contentWidth - (room ? SENDER_FACE_GUTTER + AGENT_CARD_PADDING * 2 : 0),
+  );
   const userBubbleMaxWidth = contentWidth * 0.85;
   const markdownContentWidth = Math.max(
     0,

@@ -13,7 +13,7 @@ import { type AgentReaction, isBusyReaction } from "@t3tools/client-runtime/room
 import { playFace } from "@t3tools/client-runtime/room/face-motion";
 import { colorForName } from "./roomColors";
 
-/** A person: their picture, or a speech bubble in their color with their initial. */
+/** A person: their picture, or their initial on their color. As wide as an agent's face, so the two line up. */
 export function PersonFace({
   name,
   color,
@@ -41,16 +41,13 @@ export function PersonFace({
         />
       ) : (
         <svg viewBox="0 0 40 40" className="size-full">
-          <path
-            d="M20 2.5a17.2 17.2 0 1 1-8.3 32.3L4 37.5l2.2-7.9A17.2 17.2 0 0 1 20 2.5Z"
-            fill="var(--room-fill)"
-          />
+          <circle cx="20" cy="20" r="20" fill="var(--room-fill)" />
           <text
             x="20"
             y="20"
             dy="0.36em"
             textAnchor="middle"
-            fontSize="18"
+            fontSize="20"
             fontWeight="700"
             fill="var(--room-ink)"
           >

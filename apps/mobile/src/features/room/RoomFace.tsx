@@ -11,14 +11,13 @@ import { Image } from "expo-image";
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
-import Svg, { Path } from "react-native-svg";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { useAppActive, useReduceMotionEnabled } from "../../lib/appState";
 import { FACE_MOTIONS, FACE_SHEET_GRID, FACE_SHEETS, FACE_STILLS } from "./faceAssets";
 import { useRoomPalette } from "./roomPalette";
 
-/** A person: their picture, or a speech bubble in their color with their initial. */
+/** A person: their picture, or their initial on their color. As wide as an agent's face, so the two line up. */
 export function PersonFace({
   name,
   color,
@@ -53,23 +52,18 @@ export function PersonFace({
           }}
         />
       ) : (
-        <>
-          <Svg width={size} height={size} viewBox="0 0 40 40">
-            <Path
-              d="M20 2.5a17.2 17.2 0 1 1-8.3 32.3L4 37.5l2.2-7.9A17.2 17.2 0 0 1 20 2.5Z"
-              fill={fill}
-            />
-          </Svg>
-          <View className="absolute inset-0 items-center justify-center">
-            <Text
-              allowFontScaling={false}
-              className="font-t3-bold"
-              style={{ color: ink, fontSize: size * 0.45, lineHeight: size * 0.58 }}
-            >
-              {initial}
-            </Text>
-          </View>
-        </>
+        <View
+          className="items-center justify-center"
+          style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: fill }}
+        >
+          <Text
+            allowFontScaling={false}
+            className="font-t3-bold"
+            style={{ color: ink, fontSize: size * 0.5, lineHeight: size * 0.64 }}
+          >
+            {initial}
+          </Text>
+        </View>
       )}
     </View>
   );
