@@ -4,6 +4,10 @@ import {
   type OrchestrationMessageContext,
   type OrchestrationV2Command,
 } from "@t3tools/contracts";
+import * as Duration from "effect/Duration";
+
+/** A friend may still have to install things, so an invite outlasts a link for your own device. */
+export const MEMBER_INVITE_TTL = Duration.hours(1);
 
 /**
  * A person's name lives in the subject of the pairing link the host made for them. The session the

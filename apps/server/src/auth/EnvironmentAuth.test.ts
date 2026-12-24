@@ -552,6 +552,20 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodePlatformCrypto.layer))(
       }).pipe(Effect.provide(layerEnvironmentAuth())),
     );
 
+    it.effect("keeps an invite for a person open for an hour", () =>
+      Effect.gen(function* () {
+        const serverAuth = yield* EnvironmentAuth.EnvironmentAuth;
+        const now = yield* DateTime.now;
+        const invite = yield* serverAuth.issuePairingCredential({ member: "Priya" });
+        const device = yield* serverAuth.issuePairingCredential({});
+
+        const minutes = (at: DateTime.Utc) =>
+          Math.round((DateTime.toEpochMillis(at) - DateTime.toEpochMillis(now)) / 60_000);
+        expect(minutes(invite.expiresAt)).toBe(60);
+        expect(minutes(device.expiresAt)).toBe(5);
+      }).pipe(Effect.provide(layerEnvironmentAuth())),
+    );
+
     it.effect(
       "preserves a rejected MCP pairing code for exactly one concurrent lower-access retry",
       () =>

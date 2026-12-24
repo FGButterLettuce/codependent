@@ -47,7 +47,7 @@ import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import * as ServerConfig from "../config.ts";
 import * as EnvironmentAuthPolicy from "./EnvironmentAuthPolicy.ts";
 import * as PairingGrantStore from "./PairingGrantStore.ts";
-import { isMemberSubject, memberSubject } from "./members.ts";
+import { isMemberSubject, MEMBER_INVITE_TTL, memberSubject } from "./members.ts";
 import * as ServerSecretStore from "./ServerSecretStore.ts";
 import * as SessionStore from "./SessionStore.ts";
 import { REUSABLE_DEV_SESSION_EXPIRES_AT, resolveReusableDevAuth } from "./ReusableDevAuth.ts";
@@ -1482,6 +1482,7 @@ export const make = Effect.gen(function* () {
             ? memberSubject(input.member)
             : "one-time-token",
       ...((input?.label ?? input?.member) ? { label: input.label ?? input.member } : {}),
+      ...(input?.member ? { ttl: MEMBER_INVITE_TTL } : {}),
       ...(input?.access && input.purpose !== "peer-link" ? { mcpApproval: input.access } : {}),
     }).pipe(
       Effect.map((issued) => ({

@@ -32,7 +32,7 @@ import { Argument, Command, Flag, GlobalFlag } from "effect/cli";
 import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http";
 
 import * as EnvironmentAuth from "../auth/EnvironmentAuth.ts";
-import { memberSubject, normalizeMemberName } from "../auth/members.ts";
+import { MEMBER_INVITE_TTL, memberSubject, normalizeMemberName } from "../auth/members.ts";
 import * as ServerConfig from "../config.ts";
 import * as ManagedLimits from "../policy/managedLimits.ts";
 import * as ManagedPolicy from "../policy/ManagedPolicy.ts";
@@ -678,7 +678,7 @@ export const inviteCommand = Command.make("invite", {
         ...flags,
         member: Option.some(member),
         // An invite is sent to someone else, so it lasts longer than a scan-now pairing code.
-        ttl: Option.orElseSome(flags.ttl, () => Duration.hours(1)),
+        ttl: Option.orElseSome(flags.ttl, () => MEMBER_INVITE_TTL),
       });
     }),
   ),
