@@ -79,7 +79,11 @@ export function RoomScene({
         </div>
       ) : null}
       <div className="room-scene-agent flex items-end gap-2">
-        <AgentFace agent={agent} className="size-14" />
+        <AgentFace
+          agent={agent}
+          reaction={playing.scene === "returns" ? "amused" : "skeptical"}
+          className="size-14"
+        />
         <div className="mb-4 max-w-72 rounded-2xl rounded-bl-sm border bg-popover px-3 py-2 shadow-md">
           <p className="text-sm font-medium" dir="auto">
             {messages(playing.scene === "returns" ? style.returns : style.leaves)}

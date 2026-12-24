@@ -276,12 +276,19 @@ function SubagentAvatar({
   anyInstanceBadge: boolean;
   status?: OrchestrationV2TurnItem["status"] | undefined;
   plain?: boolean | undefined;
-  helper?: { readonly id: string; readonly title: string } | undefined;
+  helper?:
+    | { readonly id: string; readonly title: string; readonly status?: string | null }
+    | undefined;
 }) {
   if (helper !== undefined) {
     return (
       <span className="relative inline-flex size-6 shrink-0 items-center justify-center">
-        <HelperFace id={helper.id} title={helper.title} className={plain ? "size-5" : "size-6"} />
+        <HelperFace
+          id={helper.id}
+          title={helper.title}
+          status={status ?? helper.status}
+          className={plain ? "size-5" : "size-6"}
+        />
         {status ? (
           <span
             className={cn(
@@ -350,7 +357,9 @@ export function EnvironmentSubagentAvatar({
   status?: OrchestrationV2TurnItem["status"] | undefined;
   plain?: boolean | undefined;
   /** Shows this subagent's own face; the provider is then in its hover card. */
-  helper?: { readonly id: string; readonly title: string } | undefined;
+  helper?:
+    | { readonly id: string; readonly title: string; readonly status?: string | null }
+    | undefined;
 }) {
   const providerEnvironmentId = remote?.environmentId ?? environmentId;
   const providersAtom = providersIgnoringCheckedAtAtom(providerEnvironmentId);
@@ -674,7 +683,7 @@ function SubagentTimelineLink(props: {
         driver={props.driver}
         remote={remote}
         plain
-        helper={{ id: helperId, title: props.title }}
+        helper={{ id: helperId, title: props.title, status: status ?? liveStatus }}
       />
     ),
     label: (

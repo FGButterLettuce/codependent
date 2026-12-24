@@ -2,6 +2,7 @@ import { useAtomValue } from "@effect/atom-react";
 import {
   type EnvironmentId,
   MEMBER_NAME_MAX_LENGTH,
+  ROOM_AGENT_CHARACTER_COLORS,
   ROOM_AGENT_CHARACTERS,
   ROOM_AGENT_STYLES,
   roomAgentCharacter,
@@ -29,7 +30,7 @@ import {
 import { Input } from "../ui/input";
 import { toastManager } from "../ui/toast";
 import { Toggle, ToggleGroup } from "../ui/toggle-group";
-import { AGENT_STYLES, CHARACTER_LABELS } from "./agentStyles";
+import { AGENT_STYLES } from "./agentStyles";
 import { AgentFace, PersonFace } from "./Face";
 import { faceFromFile, wallpaperFromFile } from "./faceImage";
 import { saveOwnLook } from "./ownLook";
@@ -270,6 +271,7 @@ function AgentLook({
   const gt = useGT();
   const messages = useMessages();
   const [agent, setAgent] = useState<RoomAgent>(look.agent);
+  const [hovered, setHovered] = useState<string | null>(null);
   const edit = (next: Partial<RoomAgent>) => setAgent((current) => ({ ...current, ...next }));
   return (
     <>
@@ -293,13 +295,22 @@ function AgentLook({
                 <button
                   key={character}
                   type="button"
-                  aria-label={messages(CHARACTER_LABELS[character])}
+                  aria-label={character}
+                  onPointerEnter={() => setHovered(character)}
+                  onPointerLeave={() => setHovered(null)}
                   aria-pressed={agent.picture === null && roomAgentCharacter(agent) === character}
-                  onClick={() => edit({ character, picture: null })}
+                  onClick={() =>
+                    edit({
+                      character,
+                      color: ROOM_AGENT_CHARACTER_COLORS[character],
+                      picture: null,
+                    })
+                  }
                   className="flex aspect-square cursor-pointer items-center justify-center rounded-xl hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring aria-pressed:bg-accent aria-pressed:ring-2 aria-pressed:ring-inset aria-pressed:ring-foreground/60"
                 >
                   <AgentFace
-                    agent={{ style: agent.style, character, color: agent.color, picture: null }}
+                    agent={{ style: agent.style, character, picture: null }}
+                    reaction={hovered === character ? "amused" : "rest"}
                     className="size-10"
                   />
                 </button>
@@ -327,7 +338,7 @@ function AgentLook({
               ))}
             </div>
           </Field>
-          <Field label={gt`Color`}>
+          <Field label={gt`Name color`}>
             <ColorChoice value={agent.color} onChange={(color) => color && edit({ color })} />
           </Field>
           <Field label={gt`Picture`}>

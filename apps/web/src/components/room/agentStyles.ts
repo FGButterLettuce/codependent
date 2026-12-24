@@ -1,4 +1,4 @@
-import type { RoomAgentCharacter, RoomAgentStyle } from "@t3tools/contracts";
+import type { RoomAgentStyle } from "@t3tools/contracts";
 import { msg } from "gt-react";
 
 type Message = string;
@@ -43,39 +43,4 @@ export const AGENT_STYLES: Record<
     leaves: msg("Stepping out."),
     returns: msg("Back."),
   },
-};
-
-export const CHARACTER_LABELS: Record<RoomAgentCharacter, Message> = {
-  classic: msg("Smiley"),
-  grump: msg("Grump"),
-  star: msg("Starstruck"),
-  derp: msg("Derp"),
-  geek: msg("Geek"),
-  cyclops: msg("Cyclops"),
-  cool: msg("Shades"),
-  sleepy: msg("Sleepy"),
-  butler: msg("Butler"),
-  clown: msg("Clown"),
-  viking: msg("Viking"),
-  ninja: msg("Ninja"),
-  mummy: msg("Mummy"),
-  zombie: msg("Zombie"),
-  alien: msg("Alien"),
-  ghost: msg("Ghost"),
-  robot: msg("Robot"),
-  tv: msg("TV"),
-  box: msg("Cardboard box"),
-  frog: msg("Frog"),
-  cat: msg("Cat"),
-  duck: msg("Duck"),
-  pig: msg("Pig"),
-  panda: msg("Panda"),
-  shark: msg("Shark"),
-  monkey: msg("Monkey"),
-  toast: msg("Toast"),
-  cheese: msg("Cheese"),
-  egg: msg("Fried egg"),
-  burger: msg("Burger"),
-  cactus: msg("Cactus"),
-  melon: msg("Watermelon"),
 };

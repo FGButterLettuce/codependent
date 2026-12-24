@@ -64,61 +64,58 @@ export const ROOM_AGENT_STYLES = ["butler", "intern", "grump", "hype", "plain"] 
 export const RoomAgentStyle = Schema.Literals(ROOM_AGENT_STYLES);
 export type RoomAgentStyle = typeof RoomAgentStyle.Type;
 
-/** What an agent looks like. Its style is how it talks. */
-export const ROOM_AGENT_CHARACTERS = [
-  "classic",
-  "grump",
-  "star",
-  "derp",
-  "geek",
-  "cyclops",
-  "cool",
-  "sleepy",
-  "butler",
-  "clown",
-  "viking",
-  "ninja",
-  "mummy",
-  "zombie",
-  "alien",
-  "ghost",
-  "robot",
-  "tv",
-  "box",
-  "frog",
-  "cat",
-  "duck",
-  "pig",
-  "panda",
-  "shark",
-  "monkey",
-  "toast",
-  "cheese",
-  "egg",
-  "burger",
-  "cactus",
-  "melon",
-] as const;
-export const RoomAgentCharacter = Schema.Literals(ROOM_AGENT_CHARACTERS);
-export type RoomAgentCharacter = typeof RoomAgentCharacter.Type;
+/** What an agent looks like, with the color its name takes. Its style is how it talks. */
+export const ROOM_AGENT_CHARACTER_COLORS = {
+  grit: "amber",
+  peep: "red",
+  huff: "lime",
+  snooze: "teal",
+  chief: "orange",
+  glint: "indigo",
+  scrappy: "orange",
+  drip: "teal",
+  mono: "violet",
+  pop: "pink",
+  smooch: "teal",
+  gloom: "indigo",
+  loop: "pink",
+  slick: "amber",
+  echo: "violet",
+  snip: "teal",
+  yolk: "orange",
+  flint: "sky",
+  pip: "red",
+  brace: "pink",
+  frost: "sky",
+  kettle: "red",
+  dot: "amber",
+  trio: "lime",
+} as const satisfies Record<string, RoomColor>;
+export type RoomAgentCharacter = keyof typeof ROOM_AGENT_CHARACTER_COLORS;
+export const ROOM_AGENT_CHARACTERS = Object.keys(
+  ROOM_AGENT_CHARACTER_COLORS,
+) as ReadonlyArray<RoomAgentCharacter>;
 
 const STYLE_CHARACTER: Record<RoomAgentStyle, RoomAgentCharacter> = {
-  butler: "butler",
-  intern: "geek",
-  grump: "grump",
-  hype: "star",
-  plain: "classic",
+  butler: "chief",
+  intern: "brace",
+  grump: "huff",
+  hype: "yolk",
+  plain: "grit",
 };
 
 /** The look someone picked, or the one that goes with how the agent talks. */
 export const roomAgentCharacter = (
   agent: Pick<RoomAgent, "style" | "character">,
-): RoomAgentCharacter => agent.character ?? STYLE_CHARACTER[agent.style];
+): RoomAgentCharacter =>
+  ROOM_AGENT_CHARACTERS.find((character) => character === agent.character) ??
+  STYLE_CHARACTER[agent.style];
 
 export const RoomAgent = Schema.Struct({
   name: TrimmedNonEmptyString.check(Schema.isMaxLength(ROOM_NAME_MAX_LENGTH)),
   style: RoomAgentStyle,
-  character: Schema.optionalKey(RoomAgentCharacter),
+  /** Any name, so a computer on another version with other characters can still be joined. */
+  character: Schema.optionalKey(Schema.String.check(Schema.isMaxLength(20))),
   color: RoomColor,
   /** Replaces the drawn face. */
   picture: Schema.NullOr(RoomFacePicture),
@@ -128,7 +125,7 @@ export type RoomAgent = typeof RoomAgent.Type;
 export const DEFAULT_ROOM_AGENT: RoomAgent = {
   name: "Jenkins",
   style: "butler",
-  color: "pink",
+  color: "orange",
   picture: null,
 };
 
@@ -392,10 +389,11 @@ export function roomHelper(
   const name = given.name ?? HELPER_NAMES[helperHash(id) % HELPER_NAMES.length]!;
   // Names offered one after another get different characters until all have been used.
   const place = HELPER_NAME_ORDER.indexOf(name);
+  const character = ROOM_AGENT_CHARACTERS[place % ROOM_AGENT_CHARACTERS.length]!;
   return {
     name,
-    character: ROOM_AGENT_CHARACTERS[place % ROOM_AGENT_CHARACTERS.length]!,
-    color: ROOM_COLORS[(place * 3) % ROOM_COLORS.length]!,
+    character,
+    color: ROOM_AGENT_CHARACTER_COLORS[character],
     style: "plain",
     picture: null,
     task: given.task,

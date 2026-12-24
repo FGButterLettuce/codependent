@@ -80,7 +80,7 @@ export function ThreadRelationshipIcon({
   return (
     <span className="relative inline-flex h-4 min-w-4 shrink-0 items-center justify-center">
       {helper !== null ? (
-        <HelperFace id={helper.id} title={helper.title} className="size-5" />
+        <HelperFace id={helper.id} title={helper.title} status={status} className="size-5" />
       ) : driver ? (
         <ProviderInstanceIcon
           driverKind={driver}

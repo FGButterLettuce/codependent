@@ -1,3 +1,4 @@
+import { type AgentReaction, moodOf, statusReaction } from "../room/agentReaction";
 import * as DateTime from "effect/DateTime";
 import { type M, mSource, msg, plural, part } from "gt-react";
 import {
@@ -570,6 +571,9 @@ const LIVE_ACTIVITY_ROW_ID = "live-activity-row";
 export type MessagesTimelineRow = MessagesTimelineRowContent & {
   /** Shows the agent's face and name above this row. */
   startsAgentTurn?: boolean;
+  /** The face it makes there. */
+  agentReaction?: AgentReaction;
+  agentEndedAt?: string | undefined;
   /** A closed work line and the reply right after it share one bubble. */
   joinsReply?: boolean;
   joinsFold?: boolean;
@@ -2949,7 +2953,9 @@ export function deriveMessagesTimelineRows(
   return result.map((unmarked, index) => {
     const row = {
       ...unmarked,
-      ...(startsAgentTurn(result, index) ? { startsAgentTurn: true } : {}),
+      ...(startsAgentTurn(result, index)
+        ? { startsAgentTurn: true, ...turnReaction(result, index) }
+        : {}),
       ...(foldJoinsReply(unmarked, result[index + 1]) ? { joinsReply: true } : {}),
       ...(foldJoinsReply(result[index - 1], unmarked) ? { joinsFold: true } : {}),
     };
@@ -2966,6 +2972,30 @@ export function deriveMessagesTimelineRows(
     if (!groupedWithNext && !groupedWithPrevious) return row;
     return { ...row, groupedWithNext, groupedWithPrevious, continuesSteer };
   });
+}
+
+/** What the agent is doing in the turn that starts at `index`, or how it ended. */
+function turnReaction(
+  rows: ReadonlyArray<MessagesTimelineRow>,
+  index: number,
+): Pick<MessagesTimelineRow, "agentReaction" | "agentEndedAt"> {
+  let working = false;
+  let last: MessagesTimelineRow | undefined;
+  for (let at = index; at < rows.length; at++) {
+    const row = rows[at]!;
+    if (row.kind === "message" && row.message.role === "user") break;
+    if (row.kind === "working") working = true;
+    if (rowIsAgents(row)) last = row;
+  }
+  const reply = last?.kind === "message" ? last : undefined;
+  if (working) return { agentReaction: reply?.message.streaming ? "replying" : "thinking" };
+  const agentEndedAt = reply?.message.updatedAt;
+  const ended = statusReaction(reply?.projectedItem?.item.status);
+  const agentReaction =
+    ended === "error" || ended === "surprised"
+      ? ended
+      : ((reply && moodOf(reply.message.text, "agent")) ?? "rest");
+  return { agentReaction, agentEndedAt };
 }
 
 function foldJoinsReply(
@@ -3352,6 +3382,7 @@ function isRowUnchanged(a: MessagesTimelineRow, b: MessagesTimelineRow): boolean
     a.id !== b.id ||
     a.continuesWorkLog !== b.continuesWorkLog ||
     a.startsAgentTurn !== b.startsAgentTurn ||
+    a.agentReaction !== b.agentReaction ||
     a.joinsReply !== b.joinsReply ||
     a.joinsFold !== b.joinsFold
   ) {

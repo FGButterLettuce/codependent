@@ -29,8 +29,10 @@ describe("roomHelper", () => {
 });
 
 it("reads a room saved before agents had characters", () => {
-  expect(roomAgentCharacter({ style: "grump" })).toBe("grump");
-  expect(roomAgentCharacter({ style: "grump", character: "toast" })).toBe("toast");
+  expect(roomAgentCharacter({ style: "grump" })).toBe("huff");
+  expect(roomAgentCharacter({ style: "grump", character: "yolk" })).toBe("yolk");
+  // One this version does not have.
+  expect(roomAgentCharacter({ style: "grump", character: "toast" })).toBe("huff");
 });
 
 it("offers names nobody in the thread has", () => {

@@ -98,7 +98,9 @@ import {
 } from "./timelineScrollAnchoring";
 import { AssistantSelectionToolbar } from "./AssistantSelectionToolbar";
 import { useThreadAgent } from "~/state/room";
+import type { AgentReaction } from "../room/agentReaction";
 import { AgentFace } from "../room/Face";
+import { useFinishing } from "../room/useAgentReaction";
 import { AgentName } from "../room/AgentName";
 import type { AssistantCitationSourceAnchor } from "~/lib/assistantTextSelection";
 import type { ShortcutMatchContext } from "~/keybindings";
@@ -2209,7 +2211,9 @@ const TimelineRowContent = memo(function TimelineRowContent({ row }: { row: Time
       }
       data-message-role={row.kind === "message" ? row.message.role : undefined}
     >
-      {row.startsAgentTurn ? <AgentTurnFace /> : null}
+      {row.startsAgentTurn ? (
+        <AgentTurnFace reaction={row.agentReaction ?? "rest"} endedAt={row.agentEndedAt} />
+      ) : null}
       {row.startsAgentTurn && !namedInside ? <AgentName className="mb-1 min-h-6" /> : null}
       {isWorkLogRow ? (
         <WorkLogBlock
@@ -2257,11 +2261,18 @@ const TimelineRowContent = memo(function TimelineRowContent({ row }: { row: Time
 });
 
 /** Beside the first thing the agent does or says. Screen readers hear each message's own heading. */
-function AgentTurnFace() {
+function AgentTurnFace({
+  reaction,
+  endedAt,
+}: {
+  readonly reaction: AgentReaction;
+  readonly endedAt: string | undefined;
+}) {
   const { activeThreadEnvironmentId, threadRef } = use(TimelineRowCtx);
   const agent = useThreadAgent(activeThreadEnvironmentId, threadRef?.threadId);
+  const shown = useFinishing(reaction, endedAt);
   return agent === null ? null : (
-    <AgentFace agent={agent} className="absolute start-0 top-0 size-8" />
+    <AgentFace agent={agent} reaction={shown} className="absolute start-0 top-0 size-8" />
   );
 }
 

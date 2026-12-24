@@ -1,7 +1,8 @@
 import { roomAgentCharacter, type RoomAgent, type RoomColor } from "@t3tools/contracts";
 
 import { cn } from "~/lib/utils";
-import { Character } from "./Character";
+import { agentFaceUrl } from "./agentFaces";
+import type { AgentReaction } from "./agentReaction";
 import { colorForName } from "./roomColors";
 
 /** A person: their picture, or a speech bubble in their color with their initial. */
@@ -56,28 +57,26 @@ export function PersonFace({
 /** The agent: always a squircle, so nobody takes it for a person. */
 export function AgentFace({
   agent,
+  reaction = "rest",
   away = false,
   className,
 }: {
-  readonly agent: Pick<RoomAgent, "style" | "character" | "color" | "picture">;
+  readonly agent: Pick<RoomAgent, "style" | "character" | "picture">;
+  readonly reaction?: AgentReaction;
   readonly away?: boolean;
   readonly className?: string;
 }) {
   return (
-    <span
-      aria-hidden
-      data-room-color={agent.color}
+    <img
+      alt=""
+      src={agent.picture ?? agentFaceUrl(roomAgentCharacter(agent), away ? "done" : reaction)}
+      draggable={false}
+      data-reaction={reaction}
       className={cn(
-        "room-squircle relative inline-block size-6 shrink-0 select-none bg-(--room-fill)",
+        "room-squircle inline-block size-6 shrink-0 select-none object-cover",
         away && "opacity-60 grayscale-50",
         className,
       )}
-    >
-      {agent.picture !== null ? (
-        <img alt="" src={agent.picture} draggable={false} className="size-full object-cover" />
-      ) : (
-        <Character character={roomAgentCharacter(agent)} away={away} />
-      )}
-    </span>
+    />
   );
 }

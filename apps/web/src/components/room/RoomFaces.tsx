@@ -11,6 +11,7 @@ import { Popover, PopoverClose, PopoverPopup, PopoverTrigger } from "../ui/popov
 import { AgentFace, PersonFace } from "./Face";
 import { readOwnLook, shouldAskForLook } from "./ownLook";
 import { openRoomDialog } from "./roomDialogStore";
+import { useAgentReaction } from "./useAgentReaction";
 import { useRoomChange } from "./useRoomChange";
 
 const FACES_SHOWN = 4;
@@ -31,6 +32,7 @@ export function RoomFaces({
   const gt = useGT();
   useOwnLook(environmentId);
   const agent = useThreadAgent(environmentId, threadId);
+  const reaction = useAgentReaction(environmentId, threadId);
   if (look === null || agent === null || live === null) return null;
 
   // A subagent's name and face are its own for good.
@@ -76,7 +78,12 @@ export function RoomFaces({
             +{online.length - shown.length}
           </span>
         ) : null}
-        <AgentFace agent={agent} away={away !== null} className="ms-1.5 size-6" />
+        <AgentFace
+          agent={agent}
+          reaction={reaction}
+          away={away !== null}
+          className="ms-1.5 size-6"
+        />
       </PopoverTrigger>
       <PopoverPopup align="end" width="md" padding="none">
         <ul className="p-2">
@@ -121,7 +128,7 @@ export function RoomFaces({
         </ul>
         <div className="border-t p-2">
           <div className="flex items-center gap-2.5 px-2 py-1.5">
-            <AgentFace agent={agent} away={away !== null} className="size-8" />
+            <AgentFace agent={agent} reaction={reaction} away={away !== null} className="size-8" />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium" dir="auto">
                 {agent.name}

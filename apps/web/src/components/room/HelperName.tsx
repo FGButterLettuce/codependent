@@ -1,6 +1,7 @@
 import { roomHelper } from "@t3tools/contracts";
 
 import { cn } from "~/lib/utils";
+import { statusReaction } from "./agentReaction";
 import { AgentFace } from "./Face";
 
 /** A subagent's name in its own color. */
@@ -28,14 +29,21 @@ export function HelperName({
 export function HelperFace({
   id,
   title,
+  status,
   className,
 }: {
   readonly id: string;
   /** Null until it is known. */
   readonly title: string | null;
+  /** Of its run. Left out, the face rests. */
+  readonly status?: string | null | undefined;
   readonly className?: string;
 }) {
   return (
-    <AgentFace agent={roomHelper(id, title)} {...(className === undefined ? {} : { className })} />
+    <AgentFace
+      agent={roomHelper(id, title)}
+      reaction={statusReaction(status)}
+      {...(className === undefined ? {} : { className })}
+    />
   );
 }

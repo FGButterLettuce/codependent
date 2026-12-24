@@ -386,7 +386,9 @@ export default function SideThreadPane(props: {
           onBackToSubagents={props.onBackToSubagents}
           onOpenInMainView={thread !== null ? props.onOpenInMainView : undefined}
           onClose={props.onClose}
-          leading={<HelperFace id={threadId} title={title} className="size-5" />}
+          leading={
+            <HelperFace id={threadId} title={title} status={subagentStatus} className="size-5" />
+          }
           trailing={
             <>
               {subagentStatus !== null ? (
