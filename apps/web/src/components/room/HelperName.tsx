@@ -43,6 +43,7 @@ export function HelperFace({
     <AgentFace
       agent={roomHelper(id, title)}
       reaction={statusReaction(status)}
+      moves={false}
       {...(className === undefined ? {} : { className })}
     />
   );

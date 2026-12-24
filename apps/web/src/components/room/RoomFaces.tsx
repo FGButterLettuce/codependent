@@ -82,6 +82,7 @@ export function RoomFaces({
           agent={agent}
           reaction={reaction}
           away={away !== null}
+          lively
           className="ms-1.5 size-6"
         />
       </PopoverTrigger>

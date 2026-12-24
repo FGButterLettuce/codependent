@@ -81,6 +81,7 @@ export function RoomScene({
       <div className="room-scene-agent flex items-end gap-2">
         <AgentFace
           agent={agent}
+          from="rest"
           reaction={playing.scene === "returns" ? "amused" : "skeptical"}
           className="size-14"
         />

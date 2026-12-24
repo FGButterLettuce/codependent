@@ -278,7 +278,7 @@ function AgentLook({
       <DialogPanel>
         <div className="space-y-5">
           <div className="flex items-center gap-4">
-            <AgentFace agent={agent} className="size-16" />
+            <AgentFace agent={agent} lively className="size-16" />
             <label className="min-w-0 flex-1 space-y-1 text-xs text-muted-foreground">
               <T>Name</T>
               <Input

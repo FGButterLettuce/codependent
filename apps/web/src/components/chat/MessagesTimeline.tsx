@@ -98,7 +98,7 @@ import {
 } from "./timelineScrollAnchoring";
 import { AssistantSelectionToolbar } from "./AssistantSelectionToolbar";
 import { useThreadAgent } from "~/state/room";
-import type { AgentReaction } from "../room/agentReaction";
+import { type AgentReaction, isBusyReaction } from "../room/agentReaction";
 import { AgentFace } from "../room/Face";
 import { useFinishing } from "../room/useAgentReaction";
 import { AgentName } from "../room/AgentName";
@@ -2271,8 +2271,15 @@ function AgentTurnFace({
   const { activeThreadEnvironmentId, threadRef } = use(TimelineRowCtx);
   const agent = useThreadAgent(activeThreadEnvironmentId, threadRef?.threadId);
   const shown = useFinishing(reaction, endedAt);
+  // The row is a new one once the work ends, so its face picks up where the working one left off.
+  const from = isBusyReaction(shown) ? "rest" : shown === "done" ? "replying" : undefined;
   return agent === null ? null : (
-    <AgentFace agent={agent} reaction={shown} className="absolute start-0 top-0 size-8" />
+    <AgentFace
+      agent={agent}
+      reaction={shown}
+      from={from}
+      className="absolute start-0 top-0 size-8"
+    />
   );
 }
 
