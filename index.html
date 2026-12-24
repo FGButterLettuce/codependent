@@ -32,7 +32,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link
       rel="preload"
-      href="fonts/outfit-latin-600-normal.woff2"
+      href="fonts/outfit-latin-800-normal.woff2"
       as="font"
       type="font/woff2"
       crossorigin
@@ -142,379 +142,11 @@
         ]
       }
     </script>
-    <style>
-      @font-face {
-        font-family: Outfit;
-        src: url(fonts/outfit-latin-400-normal.woff2) format("woff2");
-        font-weight: 400;
-        font-display: swap;
-      }
-      @font-face {
-        font-family: Outfit;
-        src: url(fonts/outfit-latin-600-normal.woff2) format("woff2");
-        font-weight: 600;
-        font-display: swap;
-      }
-      :root {
-        color-scheme: light dark;
-        --bg: #f7f2f0;
-        --card: #fffdfc;
-        --ink: #211a1c;
-        --soft: #65565a;
-        --line: #e6dcd9;
-        --red: #dd5a55;
-        --on-red: #fff;
-        --red-text: #b53f3b;
-        --pink: #f3bcc5;
-        --on-pink: #211a1c;
-        --code: #efe7e4;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #1c1618;
-          --card: #282022;
-          --ink: #f7f2f0;
-          --soft: #bbaaae;
-          --line: #3d3134;
-          --red: #c94f4a;
-          --red-text: #f0918c;
-          --pink: #eda9b5;
-          --code: #33292c;
-        }
-      }
-      * {
-        box-sizing: border-box;
-      }
-      html {
-        scroll-behavior: smooth;
-      }
-      @media (prefers-reduced-motion: reduce) {
-        html {
-          scroll-behavior: auto;
-        }
-      }
-      body {
-        margin: 0;
-        background: var(--bg);
-        color: var(--ink);
-        font:
-          400 1.1875rem/1.55 Outfit,
-          ui-rounded,
-          system-ui,
-          sans-serif;
-        -webkit-font-smoothing: antialiased;
-      }
-      .wrap {
-        max-width: 70rem;
-        margin: 0 auto;
-        padding: 0 1.5rem;
-      }
-      a {
-        color: inherit;
-        text-underline-offset: 0.2em;
-      }
-      a:focus-visible,
-      summary:focus-visible {
-        outline: 3px solid var(--red);
-        outline-offset: 3px;
-        border-radius: 0.4rem;
-      }
-      h1,
-      h2,
-      h3 {
-        font-weight: 600;
-        line-height: 1.12;
-        letter-spacing: -0.02em;
-        margin: 0;
-        text-wrap: balance;
-      }
-      h1 {
-        font-size: clamp(2.6rem, 6vw, 4.25rem);
-      }
-      h2 {
-        font-size: clamp(2rem, 4vw, 2.75rem);
-      }
-      h3 {
-        font-size: 1.45rem;
-        letter-spacing: -0.01em;
-      }
-      p {
-        margin: 0;
-        text-wrap: pretty;
-      }
-      header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1rem;
-        padding: 1.75rem 0;
-      }
-      header img {
-        display: block;
-        height: 2rem;
-        width: auto;
-      }
-      nav {
-        display: flex;
-        gap: 1.5rem;
-      }
-      nav a {
-        text-decoration: none;
-        color: var(--soft);
-      }
-      nav a:hover {
-        color: var(--ink);
-      }
-      .hero {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 4rem;
-        align-items: center;
-        padding: 3.5rem 0 6rem;
-      }
-      .hero .lead {
-        font-size: 1.4rem;
-        line-height: 1.45;
-        color: var(--soft);
-        margin-top: 1.4rem;
-        max-width: 30rem;
-      }
-      .get {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.85rem 1.25rem;
-        align-items: center;
-        margin-top: 2.25rem;
-      }
-      .btn {
-        display: inline-block;
-        background: var(--ink);
-        color: var(--bg);
-        text-decoration: none;
-        font-weight: 600;
-        font-size: 1.2rem;
-        padding: 0.9rem 1.6rem;
-        border-radius: 999px;
-      }
-      .btn:hover {
-        background: var(--red);
-        color: var(--on-red);
-      }
-      .fine {
-        color: var(--soft);
-        font-size: 1.0625rem;
-        margin-top: 1.1rem;
-      }
-      .thread {
-        background: var(--card);
-        border: 1px solid var(--line);
-        border-radius: 1.75rem;
-        padding: 1.4rem;
-        display: grid;
-        gap: 1rem;
-        font-size: 1.0625rem;
-        line-height: 1.4;
-      }
-      .bar {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        align-items: center;
-        gap: 0.6rem;
-        padding: 0 0.3rem 0.9rem;
-        border-bottom: 1px solid var(--line);
-      }
-      .bar b {
-        font-weight: 600;
-      }
-      .on {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.5rem;
-        color: var(--soft);
-      }
-      .on i {
-        width: 0.6rem;
-        height: 0.6rem;
-        border-radius: 50%;
-        background: #5a9b74;
-      }
-      .msg {
-        max-width: 88%;
-      }
-      .msg span {
-        display: block;
-        color: var(--soft);
-        margin: 0 0.9rem 0.25rem;
-      }
-      .msg p {
-        padding: 0.75rem 1.1rem;
-        border-radius: 1.35rem;
-      }
-      .sam p {
-        background: var(--red);
-        color: var(--on-red);
-        border-bottom-left-radius: 0.35rem;
-      }
-      .priya {
-        justify-self: end;
-      }
-      .priya span {
-        text-align: right;
-      }
-      .priya p {
-        background: var(--pink);
-        color: var(--on-pink);
-        border-bottom-right-radius: 0.35rem;
-      }
-      .agent p {
-        background: var(--code);
-        border-bottom-left-radius: 0.35rem;
-      }
-      section {
-        padding: 5rem 0;
-        border-top: 1px solid var(--line);
-      }
-      .three {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 2.5rem;
-        margin-top: 2.75rem;
-      }
-      .three p,
-      .steps p,
-      .steps li,
-      details p {
-        color: var(--soft);
-      }
-      .three p {
-        margin-top: 0.6rem;
-      }
-      .two {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 3.5rem;
-        align-items: start;
-      }
-      .steps {
-        list-style: none;
-        margin: 2rem 0 0;
-        padding: 0;
-        display: grid;
-        gap: 1.6rem;
-        counter-reset: s;
-      }
-      .steps li {
-        counter-increment: s;
-        padding-left: 3.25rem;
-        position: relative;
-      }
-      .steps li:before {
-        content: counter(s);
-        position: absolute;
-        left: 0;
-        top: -0.15rem;
-        width: 2.25rem;
-        height: 2.25rem;
-        border-radius: 50%;
-        background: var(--pink);
-        color: var(--on-pink);
-        display: grid;
-        place-items: center;
-        font-weight: 600;
-      }
-      .steps b {
-        display: block;
-        color: var(--ink);
-        font-weight: 600;
-        font-size: 1.25rem;
-      }
-      .shot {
-        display: block;
-        width: 100%;
-        height: auto;
-        border: 1px solid var(--line);
-        border-radius: 1.25rem;
-        margin-top: 2.75rem;
-      }
-      .safe {
-        background: var(--card);
-        border: 1px solid var(--line);
-        border-radius: 1.75rem;
-        padding: clamp(1.5rem, 4vw, 3rem);
-      }
-      .safe p {
-        margin-top: 1.1rem;
-        max-width: 46rem;
-      }
-      .safe p.big {
-        font-size: 1.4rem;
-        line-height: 1.45;
-      }
-      details {
-        border-bottom: 1px solid var(--line);
-        padding: 1.25rem 0;
-      }
-      summary {
-        cursor: pointer;
-        font-weight: 600;
-        font-size: 1.25rem;
-      }
-      details p {
-        margin-top: 0.75rem;
-        max-width: 46rem;
-      }
-      .faq {
-        margin-top: 1.75rem;
-      }
-      code {
-        font:
-          1rem ui-monospace,
-          Menlo,
-          monospace;
-        background: var(--code);
-        padding: 0.1em 0.4em;
-        border-radius: 0.4em;
-      }
-      footer {
-        border-top: 1px solid var(--line);
-        padding: 2.5rem 0 4rem;
-        color: var(--soft);
-        font-size: 1.0625rem;
-        display: grid;
-        gap: 0.75rem;
-      }
-      @media (max-width: 60rem) {
-        .hero {
-          grid-template-columns: 1fr;
-          gap: 3rem;
-          padding: 2rem 0 4rem;
-        }
-        .three,
-        .two {
-          grid-template-columns: 1fr;
-          gap: 2.25rem;
-        }
-        .two > div + div {
-          margin-top: 1rem;
-        }
-        section {
-          padding: 4rem 0;
-        }
-      }
-      @media (max-width: 34rem) {
-        nav a:not(.keep) {
-          display: none;
-        }
-        header img {
-          height: 1.6rem;
-        }
-      }
-    </style>
+    <link rel="stylesheet" href="style.css">
+    <script defer src="demo.js"></script>
   </head>
   <body>
-    <div class="wrap">
-      <header>
+    <header>
         <a href="./" aria-label="Codependent home"
           ><picture
             ><source srcset="lockup-dark.svg" media="(prefers-color-scheme: dark)" />
@@ -522,86 +154,39 @@
         ></a>
         <nav aria-label="Main">
           <a href="#setup">Set up</a><a href="#safety">Safety</a><a href="#questions">Questions</a
-          ><a class="keep" href="https://github.com/FGButterLettuce/codependent">GitHub</a>
+          ><a class="keep" href="https://github.com/FGButterLettuce/codependent">GitHub ↗</a>
         </nav>
       </header>
       <main>
-        <div class="hero">
-          <div>
-            <h1>A group chat for coding with people you trust</h1>
-            <p class="lead">
-              Everyone's in the same thread with the agent, and you pick whose computer it runs on.
-            </p>
-            <div class="get">
-              <a
-                class="btn"
-                href="https://github.com/FGButterLettuce/codependent/releases/download/codependent-v0.1.17/Codependent-0.1.17-arm64.dmg"
-                >Download for Mac</a
-              >
-              <a
-                href="https://github.com/FGButterLettuce/codependent/releases/download/codependent-v0.1.17/Codependent-0.1.17-x64.dmg"
-                >Older Mac with an Intel chip</a
-              >
-            </div>
-            <p class="fine">
-              Free and open source. Works with Claude Code and Codex on macOS 13 or later.
-            </p>
-          </div>
-          <div
-            class="thread"
-            role="img"
-            aria-label="An example thread. Sam asks the agent why the invite email is not sending. The agent finds a missing key. Priya says she changed it and asks for a test. The agent answers Priya by name."
-          >
-            <div class="bar">
-              <b>Invite email isn't sending</b><span class="on"><i></i>Running on Sam's Mac</span>
-            </div>
-            <div class="msg sam">
-              <span>Sam</span>
-              <p>the invite email isn't sending, can you check?</p>
-            </div>
-            <div class="msg agent">
-              <span>Agent</span>
-              <p>Found it. The mail key is missing on staging, so the job stops before it sends.</p>
-            </div>
-            <div class="msg priya">
-              <span>Priya</span>
-              <p>that's me, I changed it yesterday. can you add a test for it too</p>
-            </div>
-            <div class="msg agent">
-              <span>Agent</span>
-              <p>
-                Added. It fails without the key you changed, Priya, so it'll catch this next time.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <section aria-labelledby="what">
-          <h2 id="what">I made this so a few of us could work on the same thing</h2>
-          <div class="three">
-            <div>
-              <h3>One live thread</h3>
-              <p>
-                You all see the same messages as they happen. Every message has a name on it, and
-                the agent knows who said what.
-              </p>
-            </div>
-            <div>
-              <h3>Anyone's computer</h3>
-              <p>
-                A thread runs on one person's computer, with their files. You can move it to someone
-                else's later, and the conversation and unfinished work go with it.
-              </p>
-            </div>
-            <div>
-              <h3>Agents you already have</h3>
-              <p>
-                It uses the Claude Code or Codex that's already signed in on that computer, so
-                there's no new account to make.
-              </p>
-            </div>
-          </div>
-          <picture
+    <div class="hero">
+      <span class="float"><img src="faces/grit.webp" alt="" width="128" height="128"></span><span class="float"><img src="faces/mono.webp" alt="" width="128" height="128"></span><span class="float"><img src="faces/snooze.webp" alt="" width="128" height="128"></span><span class="float"><img src="faces/peep.webp" alt="" width="128" height="128"></span><span class="float"><img src="faces/loop.webp" alt="" width="128" height="128"></span><span class="float"><img src="faces/snip.webp" alt="" width="128" height="128"></span>
+      <h1>A group chat for<br> coding with <em>friends</em></h1>
+      <p>Share one live thread with Claude Code or Codex.<br> You pick whose computer it runs on.</p>
+      <a class="download" href="https://github.com/FGButterLettuce/codependent/releases/download/codependent-v0.1.17/Codependent-0.1.17-arm64.dmg"><svg width="21" height="24" viewBox="0 0 24 26" aria-hidden="true" fill="currentColor"><path d="M16.8 0c.2 2.9-2.1 5.8-5 5.8C11.6 3 14 .2 16.8 0ZM21 8.9c-4.6 3-3.5 8.3.7 10-1.1 3-3.5 6.8-5.7 6.7-1.6 0-2.6-1-4.3-1-1.9 0-3 1-4.3 1C4.2 25.6.5 18.7.5 13.9c0-4.6 2.9-7.6 6.5-7.6 1.8 0 3.4 1.1 4.7 1.1C13 7.4 14.8 6.2 17 6.2c1.7 0 3.1.8 4 2.7Z"/></svg>Download for Mac</a>
+      <div class="fine">Apple silicon <span>·</span> macOS 13+ <span>·</span> <a href="https://github.com/FGButterLettuce/codependent/releases/download/codependent-v0.1.17/Codependent-0.1.17-x64.dmg">Intel download</a></div>
+    </div>
+    <section class="demo" aria-label="Scripted group chat demo">
+      <div class="bar"><span class="dots" aria-hidden="true"></span><strong>Confetti on build</strong><small>Scripted demo</small><span class="host"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M1 20h22"/></svg>Sam’s Mac</span></div>
+      <div class="wall">
+        <div class="msg sam"><i>S</i><p><b>Sam</b>can we get confetti when the build passes?</p></div>
+        <div class="msg priya"><i>P</i><p><b>Priya</b>straight out of the terminal please</p></div>
+        <div class="msg agent"><img src="faces/huff.webp" width="66" height="66" alt="Walter’s face"><p aria-live="polite"><b>Walter</b><span id="reply">Done. Run the build, Sam.</span></p></div>
+      </div>
+      <div class="controls" hidden>
+        <button id="build"><svg width="13" height="14" viewBox="0 0 13 14" fill="currentColor" aria-hidden="true"><path d="M1 0 13 7 1 14Z"/></svg>Run build</button>
+        <button id="clap">👏 Clap</button>
+        <button id="away">Shoo Walter</button>
+        <button id="pick" aria-expanded="false" aria-controls="picker"><img width="26" height="26" alt="" src="faces/huff.webp">Change face</button>
+        <div id="picker" role="group" aria-label="Walter’s face" hidden></div>
+      </div>
+    </section>
+    <aside><a href="#safety"><svg width="19" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 1 2 4Q1 15 10 19Q19 15 18 4Z"/><path d="M10 6v5m0 2v1.7"/></svg>An invite gives that person your computer. <u>Read this first</u> ↗</a></aside>
+    <section class="about" aria-labelledby="what">
+    <div><h2 id="what">I made this so a few of us could work on the same thing</h2>
+    <p>Codependent is free and open source. Your friends can join from a browser. Everyone has a name and a picture, and the agent knows who said what.</p>
+    <p>Give your agent a name, a colour and one of 24 faces. You can clap for it or send it away while you talk.</p>
+    <p>The thread uses the files and the Claude or ChatGPT plan on the computer you pick. Move it to a friend’s computer and the conversation and unfinished work go with it.</p></div>
+    <picture
             ><source srcset="app-dark.webp" media="(prefers-color-scheme: dark)" />
             <img
               class="shot"
@@ -611,6 +196,31 @@
               loading="lazy"
               alt="The Codependent app. Sam and Priya are in one thread about an invite email with an agent called Walter. Everyone has their own color and picture, and Walter answers them both by name."
           /></picture>
+        </section>
+
+        <section id="safety" aria-labelledby="safety-h">
+          <div class="safe">
+            <h2 id="safety-h">Read this before you invite anyone</h2>
+            <p class="big">
+              An invite gives that person your computer. They can see every thread in your
+              Codependent, and they can run commands and read files as you.
+            </p>
+            <p>
+              Only invite people you'd hand your laptop to. If there are files they shouldn't reach,
+              run Codependent on a spare machine or under a separate user account.
+            </p>
+            <p>
+              There's no Codependent account, and the app doesn't send me any usage data. Your
+              threads stay in a folder on your computer called <code>.codependent</code>. The agents
+              still talk to Anthropic or OpenAI the way they normally do.
+            </p>
+            <p>
+              If you find a security problem, please
+              <a href="https://github.com/FGButterLettuce/codependent/security/advisories/new"
+                >report it privately on GitHub</a
+              >.
+            </p>
+          </div>
         </section>
 
         <section id="setup" aria-labelledby="setup-h">
@@ -656,31 +266,6 @@
                 </li>
               </ol>
             </div>
-          </div>
-        </section>
-
-        <section id="safety" aria-labelledby="safety-h">
-          <div class="safe">
-            <h2 id="safety-h">Read this before you invite anyone</h2>
-            <p class="big">
-              An invite gives that person your computer. They can see every thread in your
-              Codependent, and they can run commands and read files as you.
-            </p>
-            <p>
-              Only invite people you'd hand your laptop to. If there are files they shouldn't reach,
-              run Codependent on a spare machine or under a separate user account.
-            </p>
-            <p>
-              There's no Codependent account, and the app doesn't send me any usage data. Your
-              threads stay in a folder on your computer called <code>.codependent</code>. The agents
-              still talk to Anthropic or OpenAI the way they normally do.
-            </p>
-            <p>
-              If you find a security problem, please
-              <a href="https://github.com/FGButterLettuce/codependent/security/advisories/new"
-                >report it privately on GitHub</a
-              >.
-            </p>
           </div>
         </section>
 
@@ -761,8 +346,7 @@
       </main>
       <footer>
         <p>
-          Unofficial fork based on the T3 Code source code. Not affiliated with, endorsed by, or
-          maintained by T3 Tools, Inc.
+          Unofficial fork based on the T3 Code source code. Not affiliated with, endorsed by, or maintained by T3 Tools, Inc.
         </p>
         <p>
           <a href="https://github.com/FGButterLettuce/codependent">Source on GitHub</a>, MIT
@@ -770,6 +354,5 @@
           <a href="https://github.com/FGButterLettuce/codependent/issues">Report a problem</a>.
         </p>
       </footer>
-    </div>
   </body>
 </html>
