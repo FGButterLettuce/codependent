@@ -2992,30 +2992,30 @@ code {
   --room-name-dark: var(--color-pink-300);
 }
 [data-room-color] {
-  --room-bubble: color-mix(in oklab, var(--room-fill) 34%, var(--color-white));
+  --room-bubble: color-mix(in oklab, var(--room-fill) 44%, var(--color-white));
 }
 .dark [data-room-color],
 .dark[data-room-color] {
   --room-name: var(--room-name-dark);
-  --room-bubble: color-mix(in oklab, var(--room-fill) 40%, #1b1718);
+  --room-bubble: color-mix(in oklab, var(--room-fill) 34%, #1b1718);
 }
 
 .room-wallpaper {
-  --room-paper: #efe7dd;
+  --room-paper: oklch(0.906 0.016 75);
   --room-line: #6b4b3a;
   background-color: var(--room-paper);
   transition: background-color 700ms ease;
 }
 .room-wallpaper[data-room-color] {
-  --room-paper: color-mix(in oklab, var(--room-fill) 18%, #fbf8f4);
+  --room-paper: color-mix(in oklab, var(--room-fill) 24%, oklch(0.956 0.008 350));
   --room-line: color-mix(in oklab, var(--room-ink) 75%, var(--room-fill));
 }
 .dark .room-wallpaper {
-  --room-paper: #181013;
+  --room-paper: oklch(0.129 0.013 355);
   --room-line: #ffd9cf;
 }
 .dark .room-wallpaper[data-room-color] {
-  --room-paper: color-mix(in oklab, var(--room-fill) 12%, #140f12);
+  --room-paper: color-mix(in oklab, var(--room-fill) 20%, oklch(0.119 0.008 350));
   --room-line: color-mix(in oklab, var(--room-fill) 45%, white);
 }
 .room-wallpaper-ink {
@@ -3029,7 +3029,19 @@ code {
   opacity: 0.1;
 }
 .dark .room-wallpaper-ink[data-shown] {
-  opacity: 0.06;
+  opacity: 0.07;
+}
+/* The drawings step back behind the messages and keep their strength at the sides. */
+.room-wallpaper-fade {
+  --room-half-column: calc(var(--chat-content-max-width) / 2);
+  opacity: 0.4;
+  background-image: linear-gradient(
+    to right,
+    transparent max(0%, 50% - var(--room-half-column) - 4rem),
+    var(--room-paper) max(0%, 50% - var(--room-half-column))
+      min(100%, 50% + var(--room-half-column)),
+    transparent min(100%, 50% + var(--room-half-column) + 4rem)
+  );
 }
 /* Names and work lines sit straight on the picture, so it fades behind the messages only. */
 .room-wallpaper-veil {
@@ -3044,10 +3056,27 @@ code {
 }
 /* Solid, so the drawings never run under words. */
 .room-agent-bubble {
-  background-color: #fffdfb;
+  background-color: #fff;
 }
 .dark .room-agent-bubble {
-  background-color: #2b2226;
+  background-color: oklch(0.341 0.012 350);
+}
+.room-agent-bubble .chat-markdown {
+  color: var(--foreground);
+}
+/* Names, times and work lines sit on the wallpaper, so they need more than the usual gray. */
+[data-timeline-root] {
+  --text-sm: 0.9375rem;
+  --text-xs: 0.8125rem;
+  --room-small-text: oklch(0.394 0.018 0);
+  --contrast-muted-foreground: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--room-small-text) var(--appearance-contrast-base), var(--background)),
+    var(--appearance-contrast-target) var(--appearance-contrast-boost)
+  );
+}
+.dark [data-timeline-root] {
+  --room-small-text: oklch(0.838 0.018 0);
 }
 /* After hours: the agent left, someone dimmed the lights. Night whatever the color or theme. */
 .room-wallpaper[data-room-away],

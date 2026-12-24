@@ -33,6 +33,7 @@ export function Wallpaper({
         <>
           <Doodles drawing={doodles} shown={!away} />
           <Doodles drawing={nightDoodles} shown={away} />
+          <div className="room-wallpaper-fade absolute inset-0" />
         </>
       ) : null}
     </div>
