@@ -3074,6 +3074,7 @@ code {
     color-mix(in oklab, var(--room-small-text) var(--appearance-contrast-base), var(--background)),
     var(--appearance-contrast-target) var(--appearance-contrast-boost)
   );
+  --contrast-secondary-label: var(--contrast-muted-foreground);
 }
 .dark [data-timeline-root] {
   --room-small-text: oklch(0.838 0.018 0);
