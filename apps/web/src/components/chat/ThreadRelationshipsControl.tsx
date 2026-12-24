@@ -382,7 +382,7 @@ function RemoteSubagentRow(props: {
             // The task's own driver here is only a "remote" label.
             driver={props.provider?.driver}
             provider={props.provider}
-            helperId={childRef.threadId}
+            helper={{ id: childRef.threadId, title }}
             anyInstanceBadge={props.anyInstanceBadge}
             fallbackIcon={BotIcon}
             status={status}
@@ -1036,7 +1036,7 @@ export function ThreadRelationshipsPanel(props: {
           driver={isSubagent && !isParent ? providerDriver : undefined}
           provider={provider}
           providerEntries={providerEntries}
-          helperId={helperId}
+          helper={helperId === null ? null : { id: helperId, title: threadTitle }}
           fallbackIcon={RelationshipIcon}
           status={rowStatus}
         />

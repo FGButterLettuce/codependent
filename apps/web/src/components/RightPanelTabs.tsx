@@ -841,6 +841,7 @@ function sideChatTabState(shell: EnvironmentThreadShell | null) {
 const NO_THREAD_SHELL = Atom.make<EnvironmentThreadShell | null>(null);
 const selectIsSubagentTab = (shell: EnvironmentThreadShell | null) =>
   shell !== null && shell.lineage.sideChat !== true;
+const selectTabTitle = (shell: EnvironmentThreadShell | null) => shell?.title ?? null;
 const selectSideChatTabTitle = (shell: EnvironmentThreadShell | null) =>
   shell === null
     ? null
@@ -858,10 +859,11 @@ function SideChatTabIcon(props: { environmentId: EnvironmentId | null; threadId:
         );
   const state = useAtomValue(shellAtom, sideChatTabState);
   const isSubagent = useAtomValue(shellAtom, selectIsSubagentTab);
+  const title = useAtomValue(shellAtom, selectTabTitle);
   return (
     <>
       {isSubagent ? (
-        <HelperFace id={props.threadId} className="size-3.5" />
+        <HelperFace id={props.threadId} title={title} className="size-3.5" />
       ) : (
         <MessagesSquare className="size-3 shrink-0" />
       )}

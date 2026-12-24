@@ -394,7 +394,7 @@ function RemoteSubagentRow(props: {
             driver={provider?.driver}
             remote={remoteChild}
             status={row.status}
-            helperId={remoteChild.threadId}
+            helper={{ id: remoteChild.threadId, title }}
           />
         }
         helperId={remoteChild.threadId}
@@ -564,7 +564,7 @@ function SubagentRowItem(props: {
                       providerInstanceId={providerInstanceId}
                       driver={driver}
                       status={member.status}
-                      helperId={memberThreadId ?? member.id}
+                      helper={{ id: memberThreadId ?? member.id, title: member.title }}
                     />
                   ) : null
                 }
@@ -647,7 +647,7 @@ function SubagentRowItem(props: {
               providerInstanceId={providerInstanceId}
               driver={driver}
               status={status}
-              helperId={helperId}
+              helper={helperId === undefined ? undefined : { id: helperId, title }}
             />
           ) : (
             <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-border/70 bg-muted">

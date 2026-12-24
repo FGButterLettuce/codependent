@@ -2,7 +2,9 @@ import { useAtomValue } from "@effect/atom-react";
 import {
   type EnvironmentId,
   MEMBER_NAME_MAX_LENGTH,
+  ROOM_AGENT_CHARACTERS,
   ROOM_AGENT_STYLES,
+  roomAgentCharacter,
   ROOM_COLORS,
   type RoomAgent,
   type RoomColor,
@@ -27,7 +29,7 @@ import {
 import { Input } from "../ui/input";
 import { toastManager } from "../ui/toast";
 import { Toggle, ToggleGroup } from "../ui/toggle-group";
-import { AGENT_STYLES } from "./agentStyles";
+import { AGENT_STYLES, CHARACTER_LABELS } from "./agentStyles";
 import { AgentFace, PersonFace } from "./Face";
 import { faceFromFile, wallpaperFromFile } from "./faceImage";
 import { saveOwnLook } from "./ownLook";
@@ -285,12 +287,32 @@ function AgentLook({
               />
             </label>
           </div>
-          <Field label={gt`Personality`}>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {ROOM_AGENT_STYLES.map((style) => (
+          <Field label={gt`Look`}>
+            <div className="grid grid-cols-6 gap-1.5 sm:grid-cols-8">
+              {ROOM_AGENT_CHARACTERS.map((character) => (
                 <button
-                  key={style}
+                  key={character}
                   type="button"
+                  aria-label={messages(CHARACTER_LABELS[character])}
+                  aria-pressed={agent.picture === null && roomAgentCharacter(agent) === character}
+                  onClick={() => edit({ character, picture: null })}
+                  className="flex aspect-square cursor-pointer items-center justify-center rounded-xl hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring aria-pressed:bg-accent aria-pressed:ring-2 aria-pressed:ring-inset aria-pressed:ring-foreground/60"
+                >
+                  <AgentFace
+                    agent={{ style: agent.style, character, color: agent.color, picture: null }}
+                    className="size-10"
+                  />
+                </button>
+              ))}
+            </div>
+          </Field>
+          <Field label={gt`Personality`}>
+            <div className="flex flex-wrap gap-2">
+              {ROOM_AGENT_STYLES.map((style) => (
+                <Button
+                  key={style}
+                  size="sm"
+                  variant={agent.style === style ? "default" : "outline"}
                   aria-pressed={agent.style === style}
                   onClick={() =>
                     edit({
@@ -299,16 +321,9 @@ function AgentLook({
                       ...(OFFERED_NAMES.has(agent.name) ? { name: AGENT_STYLES[style].name } : {}),
                     })
                   }
-                  className="flex cursor-pointer items-center gap-2.5 rounded-lg border p-2 text-start hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring aria-pressed:border-foreground/50 aria-pressed:bg-accent"
                 >
-                  <AgentFace
-                    agent={{ style, color: agent.color, picture: null }}
-                    className="size-9"
-                  />
-                  <span className="min-w-0 text-sm font-medium">
-                    {messages(AGENT_STYLES[style].label)}
-                  </span>
-                </button>
+                  {messages(AGENT_STYLES[style].label)}
+                </Button>
               ))}
             </div>
           </Field>

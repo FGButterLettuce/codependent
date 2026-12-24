@@ -69,7 +69,7 @@ import {
 import { GuestMessageName, guestBubbleClassName } from "./guestMessageStyle";
 import { useSender } from "~/state/room";
 import { colorForName } from "../room/roomColors";
-import { MemberMessageName } from "./MemberMessageName";
+import { PersonFace } from "../room/Face";
 import { MessageCopyButton } from "./MessageCopyButton";
 import { promptLinkFor } from "../promptLinks/copyPromptLink";
 import { PierreEntryIcon } from "./PierreEntryIcon";
@@ -1136,7 +1136,7 @@ function UserTimelineRow({
     !folded || expanded ? (
       <div
         className={cn(
-          "flex",
+          "-mb-3 flex",
           fromOther ? "justify-start" : "justify-end",
           note ? "max-w-full shrink-0" : "w-full max-w-[80%] pe-1",
           floatActions && "@min-[37rem]:hidden",
@@ -1146,11 +1146,29 @@ function UserTimelineRow({
         {messageActions}
       </div>
     ) : null;
+  // Someone else's face goes beside their first message and their name inside it.
+  const newSender = fromOther && !row.groupedWithPrevious ? userMessage.member : undefined;
+  const nameInBubble =
+    !folded && !standaloneMedia && !fileCardsOnly && !filesAboveText && !audioOnly;
+  const senderName =
+    newSender === undefined ? null : (
+      <p
+        aria-hidden
+        dir="auto"
+        className={cn(
+          "text-xs font-semibold",
+          nameInBubble ? "mb-0.5 text-(--room-bubble-name)" : "text-(--room-name)",
+        )}
+      >
+        {newSender.name}
+      </p>
+    );
   return (
     <div
       className={cn(
-        "group @container flex flex-col gap-1",
+        "group @container relative flex flex-col gap-1",
         fromOther ? "items-start" : "items-end",
+        fromOther && userMessage.member !== undefined && "ps-9",
       )}
       data-user-message-attribution={folded ? "agent" : undefined}
       data-room-color={senderColor}
@@ -1169,14 +1187,15 @@ function UserTimelineRow({
           <GuestMessageName name={userMessage.guestName} />
         </div>
       ) : null}
-      {userMessage.member !== undefined && !row.groupedWithPrevious ? (
-        <div aria-hidden>
-          <MemberMessageName
-            environmentId={ctx.activeThreadEnvironmentId}
-            member={userMessage.member}
-          />
-        </div>
-      ) : null}
+      {newSender === undefined ? null : (
+        <PersonFace
+          name={newSender.name}
+          color={senderColor}
+          picture={sender.person?.picture}
+          className="absolute start-0 top-0 size-7"
+        />
+      )}
+      {nameInBubble ? null : senderName}
       {(row.message.inputIntent === "steer" ||
         row.message.inputIntent === "promoted_queued_to_steer") &&
       !row.continuesSteer ? (
@@ -1219,11 +1238,12 @@ function UserTimelineRow({
                 !audioOnly &&
                 (senderColor === undefined ? "bg-message" : "bg-(--room-bubble)"),
           aside && !mediaOnly && !fileCardsOnly && "outline-1 outline-dashed outline-foreground/25",
-          !folded && !mediaOnly && !fileCardsOnly && !audioOnly && "p-3",
+          !folded && !mediaOnly && !fileCardsOnly && !audioOnly && "px-3.5 py-2.5",
           folded && expanded && "w-full",
         )}
         data-user-message-bubble=""
       >
+        {nameInBubble ? senderName : null}
         {/* Outside the fold so a collapsed message still has a heading to navigate to. */}
         {mediaAboveText || filesAboveText ? null : (
           <MessageAuthorHeading>

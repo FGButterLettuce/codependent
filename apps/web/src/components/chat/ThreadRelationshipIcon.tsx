@@ -58,7 +58,7 @@ export function ThreadRelationshipIcon({
   provider,
   providerEntries = [],
   anyInstanceBadge = hasInstanceBadge(providerEntries),
-  helperId = null,
+  helper = null,
   status,
   fallbackIcon: FallbackIcon = BotIcon,
 }: {
@@ -68,7 +68,7 @@ export function ThreadRelationshipIcon({
   /** For rows that can't take `providerEntries` but sit in the same list as rows that do. */
   anyInstanceBadge?: boolean;
   /** Shows this subagent's own face; the provider is then in its hover card. */
-  helperId?: string | null;
+  helper?: { readonly id: string; readonly title: string } | null;
   status: string | null;
   fallbackIcon?: LucideIcon;
 }) {
@@ -79,8 +79,8 @@ export function ThreadRelationshipIcon({
   const showInstanceBadge = entry !== undefined && shouldShowInstanceBadge(entry, providerEntries);
   return (
     <span className="relative inline-flex h-4 min-w-4 shrink-0 items-center justify-center">
-      {helperId !== null ? (
-        <HelperFace id={helperId} className="size-4" />
+      {helper !== null ? (
+        <HelperFace id={helper.id} title={helper.title} className="size-5" />
       ) : driver ? (
         <ProviderInstanceIcon
           driverKind={driver}

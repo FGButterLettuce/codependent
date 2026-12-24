@@ -570,6 +570,9 @@ const LIVE_ACTIVITY_ROW_ID = "live-activity-row";
 export type MessagesTimelineRow = MessagesTimelineRowContent & {
   /** Shows the agent's face and name above this row. */
   startsAgentTurn?: boolean;
+  /** A closed work line and the reply right after it share one bubble. */
+  joinsReply?: boolean;
+  joinsFold?: boolean;
   readonly continuesWorkLog?: boolean;
   readonly historyEndOrdinal?: number | undefined;
 };
@@ -2944,7 +2947,12 @@ export function deriveMessagesTimelineRows(
     attachCreatedThreadSummaries(nextRows, timelineEntries, collapsedFoldMemberIds),
   );
   return result.map((unmarked, index) => {
-    const row = startsAgentTurn(result, index) ? { ...unmarked, startsAgentTurn: true } : unmarked;
+    const row = {
+      ...unmarked,
+      ...(startsAgentTurn(result, index) ? { startsAgentTurn: true } : {}),
+      ...(foldJoinsReply(unmarked, result[index + 1]) ? { joinsReply: true } : {}),
+      ...(foldJoinsReply(result[index - 1], unmarked) ? { joinsFold: true } : {}),
+    };
     if (timelineRowIsWorkLog(row) && timelineRowIsWorkLog(result[index + 1])) {
       return { ...row, continuesWorkLog: true };
     }
@@ -2958,6 +2966,18 @@ export function deriveMessagesTimelineRows(
     if (!groupedWithNext && !groupedWithPrevious) return row;
     return { ...row, groupedWithNext, groupedWithPrevious, continuesSteer };
   });
+}
+
+function foldJoinsReply(
+  fold: MessagesTimelineRow | undefined,
+  reply: MessagesTimelineRow | undefined,
+): boolean {
+  return (
+    fold?.kind === "turn-fold" &&
+    !fold.expanded &&
+    reply?.kind === "message" &&
+    reply.message.role === "assistant"
+  );
 }
 
 /** The first thing the agent does or says after a person spoke. */
@@ -3331,7 +3351,9 @@ function isRowUnchanged(a: MessagesTimelineRow, b: MessagesTimelineRow): boolean
     a.kind !== b.kind ||
     a.id !== b.id ||
     a.continuesWorkLog !== b.continuesWorkLog ||
-    a.startsAgentTurn !== b.startsAgentTurn
+    a.startsAgentTurn !== b.startsAgentTurn ||
+    a.joinsReply !== b.joinsReply ||
+    a.joinsFold !== b.joinsFold
   ) {
     return false;
   }

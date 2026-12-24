@@ -64,9 +64,53 @@ export const ROOM_AGENT_STYLES = ["butler", "intern", "grump", "hype", "plain"] 
 export const RoomAgentStyle = Schema.Literals(ROOM_AGENT_STYLES);
 export type RoomAgentStyle = typeof RoomAgentStyle.Type;
 
+/** What an agent looks like. Its style is how it talks. */
+export const ROOM_AGENT_CHARACTERS = [
+  "butler",
+  "propeller",
+  "grump",
+  "party",
+  "buddy",
+  "toast",
+  "frog",
+  "duck",
+  "bucket",
+  "cactus",
+  "chef",
+  "fishbowl",
+  "cheese",
+  "viking",
+  "banana",
+  "box",
+  "snorkel",
+  "wizard",
+  "cone",
+  "tv",
+  "egg",
+  "burger",
+  "ghost",
+  "shark",
+] as const;
+export const RoomAgentCharacter = Schema.Literals(ROOM_AGENT_CHARACTERS);
+export type RoomAgentCharacter = typeof RoomAgentCharacter.Type;
+
+const STYLE_CHARACTER: Record<RoomAgentStyle, RoomAgentCharacter> = {
+  butler: "butler",
+  intern: "propeller",
+  grump: "grump",
+  hype: "party",
+  plain: "buddy",
+};
+
+/** The look someone picked, or the one that goes with how the agent talks. */
+export const roomAgentCharacter = (
+  agent: Pick<RoomAgent, "style" | "character">,
+): RoomAgentCharacter => agent.character ?? STYLE_CHARACTER[agent.style];
+
 export const RoomAgent = Schema.Struct({
   name: TrimmedNonEmptyString.check(Schema.isMaxLength(ROOM_NAME_MAX_LENGTH)),
   style: RoomAgentStyle,
+  character: Schema.optionalKey(RoomAgentCharacter),
   color: RoomColor,
   /** Replaces the drawn face. */
   picture: Schema.NullOr(RoomFacePicture),
@@ -274,7 +318,10 @@ const HELPER_NAMES = [
   "Zucchini",
 ] as const;
 const SPARE_HELPER_NAMES = 8;
-const HELPER_STYLES = ["intern", "grump", "hype", "plain"] as const;
+// A step that shares no factor with the length visits every name, and not in alphabetical order.
+const HELPER_NAME_ORDER: ReadonlyArray<string> = HELPER_NAMES.map(
+  (_, index) => HELPER_NAMES[(index * 83) % HELPER_NAMES.length]!,
+);
 
 /** What names a subagent everywhere: its own thread once it has one. */
 export const roomHelperId = (subagent: {
@@ -303,13 +350,13 @@ export function subagentDisplayTitle(title: string): string {
   return words || displayTitle;
 }
 
-/** Splits "Waffle: read the tests" into the name the agent gave and the task. */
+/** Splits "Waffle: read the tests", or "Waffle · read the tests", into the name the agent gave and the task. */
 function splitHelperTitle(title: string | null | undefined): {
   readonly name: string | null;
   readonly task: string;
 } {
   const shown = subagentDisplayTitle(title ?? "").trim();
-  const match = /^([A-Za-z]+)(?:\s*:\s*(.*))?$/su.exec(shown);
+  const match = /^([A-Za-z]+)(?:\s*[:·]\s*(.*))?$/su.exec(shown);
   const name = match === null ? undefined : HELPER_NAME_BY_WORD.get(match[1]!.toLowerCase());
   return name === undefined ? { name: null, task: shown } : { name, task: match![2] ?? "" };
 }
@@ -327,25 +374,21 @@ function helperHash(id: string): number {
 
 /**
  * A subagent's name, face and task. The agent names it at the start of its title; one it did not
- * name gets a name from its id. Either way everyone sees the same one for good.
+ * name gets a name from its id. The face belongs to the name, so everyone sees the same one.
  */
 export function roomHelper(
   id: string,
   title?: string | null,
-): RoomAgent & { readonly task: string } {
-  let hash = helperHash(id);
-  const pick = <T>(from: ReadonlyArray<T>): T => {
-    const choice = from[hash % from.length]!;
-    hash = Math.floor(hash / from.length);
-    return choice;
-  };
+): RoomAgent & { readonly character: RoomAgentCharacter; readonly task: string } {
   const given = splitHelperTitle(title);
-  // Always picked, so the face stays the same whether or not the title is known yet.
-  const fallback = pick(HELPER_NAMES);
+  const name = given.name ?? HELPER_NAMES[helperHash(id) % HELPER_NAMES.length]!;
+  // Names offered one after another get different characters until all have been used.
+  const place = HELPER_NAME_ORDER.indexOf(name);
   return {
-    name: given.name ?? fallback,
-    color: pick(ROOM_COLORS),
-    style: pick(HELPER_STYLES),
+    name,
+    character: ROOM_AGENT_CHARACTERS[place % ROOM_AGENT_CHARACTERS.length]!,
+    color: ROOM_COLORS[(place * 3) % ROOM_COLORS.length]!,
+    style: "plain",
     picture: null,
     task: given.task,
   };
@@ -359,12 +402,8 @@ export function roomHelperTitle(id: string, title: string | null | undefined): s
 
 /** Names the agent can give the next subagents of a thread. */
 export function spareHelperNames(threadId: string, taken: ReadonlyArray<string>): string[] {
-  const start = helperHash(`${threadId}:${taken.length}`) % HELPER_NAMES.length;
-  // A step that shares no factor with the length visits every name, and not in alphabetical order.
-  return Array.from(
-    { length: HELPER_NAMES.length },
-    (_, index) => HELPER_NAMES[(start + index * 83) % HELPER_NAMES.length]!,
-  )
+  const start = helperHash(threadId) % HELPER_NAME_ORDER.length;
+  return [...HELPER_NAME_ORDER.slice(start), ...HELPER_NAME_ORDER.slice(0, start)]
     .filter((name) => !taken.includes(name))
     .slice(0, SPARE_HELPER_NAMES);
 }

@@ -161,7 +161,7 @@ function WorkflowMemberRow(props: {
             providerInstanceId={props.providerInstanceId}
             driver={props.driver}
             status={member.status}
-            helperId={threadId ?? member.id}
+            helper={{ id: threadId ?? member.id, title: member.title }}
           />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-xs font-medium text-foreground">

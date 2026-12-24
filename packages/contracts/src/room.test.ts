@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { roomHelper, roomHelperTitle, spareHelperNames } from "./room.ts";
+import { roomAgentCharacter, roomHelper, roomHelperTitle, spareHelperNames } from "./room.ts";
 
 describe("roomHelper", () => {
   it("takes the name the agent gave from the start of a title", () => {
@@ -22,14 +22,27 @@ describe("roomHelper", () => {
     expect(roomHelper("a", "fix: read the tests").task).toBe("fix: read the tests");
   });
 
-  it("keeps the face when the agent gives a name", () => {
-    const { color, style } = roomHelper("a");
-    expect(roomHelper("a", "Waffle: read the tests")).toMatchObject({ color, style });
+  it("ties the face to the name", () => {
+    const { character, color } = roomHelper("a", "Waffle: read the tests");
+    expect(roomHelper("b", "Waffle · write the docs")).toMatchObject({ character, color });
   });
+});
+
+it("reads a room saved before agents had characters", () => {
+  expect(roomAgentCharacter({ style: "grump" })).toBe("grump");
+  expect(roomAgentCharacter({ style: "grump", character: "toast" })).toBe("toast");
 });
 
 it("offers names nobody in the thread has", () => {
   const first = spareHelperNames("thread", []);
   expect(new Set(first).size).toBe(8);
   expect(spareHelperNames("thread", first)).not.toEqual(expect.arrayContaining([first[0]]));
+});
+
+it("gives subagents of one thread different characters", () => {
+  for (let thread = 0; thread < 200; thread++) {
+    const names = [...spareHelperNames(`thread-${thread}`, [])];
+    names.push(...spareHelperNames(`thread-${thread}`, names));
+    expect(new Set(names.map((name) => roomHelper("a", name).character)).size).toBe(16);
+  }
 });

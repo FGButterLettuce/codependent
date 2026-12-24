@@ -477,11 +477,15 @@ describe("deriveMessagesTimelineRows", () => {
     const rows = deriveMessagesTimelineRows({ ...input, timelineEntries });
 
     expect(rows.map((row) => row.id)).toEqual(["turn-fold:turn-1", "assistant-final-entry"]);
+    // A closed work line shares the reply's bubble; an open one stands alone.
+    expect(rows[0]?.joinsReply).toBe(true);
+    expect(rows[1]?.joinsFold).toBe(true);
     const expanded = deriveMessagesTimelineRows({
       ...input,
       timelineEntries,
       expandedRunIds: new Set([runId]),
     });
+    expect(expanded.some((row) => row.joinsReply || row.joinsFold)).toBe(false);
     expect(
       expanded.some(
         (row) =>

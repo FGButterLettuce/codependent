@@ -27,10 +27,15 @@ export function HelperName({
 
 export function HelperFace({
   id,
+  title,
   className,
 }: {
   readonly id: string;
+  /** Null until it is known. */
+  readonly title: string | null;
   readonly className?: string;
 }) {
-  return <AgentFace agent={roomHelper(id)} {...(className === undefined ? {} : { className })} />;
+  return (
+    <AgentFace agent={roomHelper(id, title)} {...(className === undefined ? {} : { className })} />
+  );
 }

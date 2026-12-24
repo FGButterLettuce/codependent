@@ -99,6 +99,7 @@ import {
 import { AssistantSelectionToolbar } from "./AssistantSelectionToolbar";
 import { useThreadAgent } from "~/state/room";
 import { AgentFace } from "../room/Face";
+import { AgentName } from "../room/AgentName";
 import type { AssistantCitationSourceAnchor } from "~/lib/assistantTextSelection";
 import type { ShortcutMatchContext } from "~/keybindings";
 import { type AssistantCitationRequest } from "./AssistantCitationSource";
@@ -2162,13 +2163,24 @@ const TimelineRowContent = memo(function TimelineRowContent({ row }: { row: Time
     (row.kind === "work-toggle" || row.kind === "work-live" || row.kind === "thinking") &&
     row.expanded === true;
 
+  // Bubbles carry the name themselves. Work without one gets it on the line above.
+  const namedInside =
+    row.kind === "message" ||
+    row.kind === "turn-fold" ||
+    row.kind === "working" ||
+    row.kind === "sent-message";
+  const fromPerson = row.kind === "message" && row.message.role === "user";
+
   return (
     <div
       className={cn(
+        !fromPerson && row.kind !== "worktree-setup" && "relative ps-9",
         isWorkLogRow || isWorkLogEvent
           ? undefined
           : row.kind === "turn-fold" || row.kind === "working"
-            ? "pb-1.5"
+            ? row.kind === "turn-fold" && row.joinsReply
+              ? undefined
+              : "pb-1.5"
             : row.kind === "message" && row.groupedWithNext
               ? "pb-1"
               : (row.kind === "message" &&
@@ -2197,7 +2209,8 @@ const TimelineRowContent = memo(function TimelineRowContent({ row }: { row: Time
       }
       data-message-role={row.kind === "message" ? row.message.role : undefined}
     >
-      {row.startsAgentTurn ? <AgentTurnHeading /> : null}
+      {row.startsAgentTurn ? <AgentTurnFace /> : null}
+      {row.startsAgentTurn && !namedInside ? <AgentName className="mb-1 min-h-6" /> : null}
       {isWorkLogRow ? (
         <WorkLogBlock
           continues={row.continuesWorkLog}
@@ -2243,20 +2256,12 @@ const TimelineRowContent = memo(function TimelineRowContent({ row }: { row: Time
   );
 });
 
-/** Who is answering. Screen readers hear it from each message's own heading. */
-function AgentTurnHeading() {
+/** Beside the first thing the agent does or says. Screen readers hear each message's own heading. */
+function AgentTurnFace() {
   const { activeThreadEnvironmentId, threadRef } = use(TimelineRowCtx);
   const agent = useThreadAgent(activeThreadEnvironmentId, threadRef?.threadId);
-  if (agent === null) return null;
-  return (
-    <p
-      aria-hidden
-      data-room-color={agent.color}
-      className="mb-1 flex items-center gap-1.5 px-1 text-xs font-medium text-(--room-name)"
-    >
-      <AgentFace agent={agent} className="size-6" />
-      <span dir="auto">{agent.name}</span>
-    </p>
+  return agent === null ? null : (
+    <AgentFace agent={agent} className="absolute start-0 top-0.5 size-7" />
   );
 }
 
@@ -2425,8 +2430,14 @@ function TurnFoldTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "turn-
   );
 
   return (
-    <div className="group/timeline-row border-b border-border/60 pb-2 pe-0.5 pt-1">
-      <div className="relative flex items-center gap-1">
+    <div
+      className={cn(
+        "group/timeline-row room-agent-bubble rounded-2xl px-3.5 py-1.5",
+        row.joinsReply ? "rounded-b-none pb-0" : "w-fit max-w-full",
+      )}
+    >
+      <div className="relative flex min-h-6 items-center gap-1">
+        {row.startsAgentTurn ? <AgentName /> : null}
         <WorkDisclosure
           expanded={row.expanded}
           loading={loading}

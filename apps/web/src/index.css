@@ -3002,13 +3002,20 @@ code {
   --room-name: var(--color-pink-700);
   --room-name-dark: var(--color-pink-300);
 }
+.room-squircle {
+  --room-squircle: url("./components/room/squircle.svg");
+  -webkit-mask: var(--room-squircle) center / 100% 100% no-repeat;
+  mask: var(--room-squircle) center / 100% 100% no-repeat;
+}
 [data-room-color] {
   --room-bubble: color-mix(in oklab, var(--room-fill) 44%, var(--color-white));
+  --room-bubble-name: color-mix(in oklab, var(--room-name) 55%, var(--room-ink));
 }
 .dark [data-room-color],
 .dark[data-room-color] {
   --room-name: var(--room-name-dark);
   --room-bubble: color-mix(in oklab, var(--room-fill) 34%, #1b1718);
+  --room-bubble-name: var(--room-name);
 }
 
 /* A wallpaper color reaches the whole app, the way a theme does. Every surface of the current theme
