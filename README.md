@@ -22,7 +22,7 @@ it to someone else's later.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./site/app-dark.webp" />
-  <img src="./site/app-light.webp" alt="Sam and Priya in one thread, with a name on each message and the agent answering them both" />
+  <img src="./site/app-light.webp" alt="Sam and Priya in one thread with an agent called Walter, who answers them both by name" />
 </picture>
 
 ## Before you invite anyone
