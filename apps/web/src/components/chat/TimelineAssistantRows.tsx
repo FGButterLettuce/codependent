@@ -63,7 +63,7 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
       <div className="relative min-w-0 py-0.5">
         <AgentAuthorHeading />
         <div
-          className="w-fit max-w-full rounded-2xl rounded-tl-md bg-background/90 px-3.5 py-2.5"
+          className="w-fit max-w-full room-agent-bubble rounded-2xl rounded-tl-md px-3.5 py-2.5"
           data-thread-find-text="true"
           ref={readAloudHighlightRoot(readAloudId)}
           onMouseMove={(event) => hoverReadAloudWord(readAloudId, event.nativeEvent)}

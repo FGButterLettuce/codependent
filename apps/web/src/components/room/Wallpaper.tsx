@@ -1,9 +1,10 @@
 import type { RoomWallpaper } from "@t3tools/contracts";
 
 import { cn } from "~/lib/utils";
-import { doodleMask } from "./wallpaperPatterns";
+import doodles from "./doodles.svg?url";
+import nightDoodles from "./nightDoodles.svg?url";
 
-/** Fills its positioned parent. While the agent is away the lights go down. */
+/** Fills its positioned parent. While the agent is away the lights go down and the night drawing shows. */
 export function Wallpaper({
   wallpaper,
   away = false,
@@ -14,7 +15,6 @@ export function Wallpaper({
   readonly className?: string;
 }) {
   const { pattern, color, picture } = wallpaper;
-  const mask = pattern === "doodles" ? doodleMask() : null;
   return (
     <div
       aria-hidden
@@ -29,17 +29,24 @@ export function Wallpaper({
         <img alt="" src={picture} className="absolute inset-0 size-full object-cover" />
       ) : null}
       {pattern === "picture" ? <div className="room-wallpaper-veil absolute inset-0" /> : null}
-      {mask !== null ? (
-        <div
-          className="room-wallpaper-ink absolute inset-0"
-          style={{
-            maskImage: mask.image,
-            maskSize: `${mask.size}px`,
-            WebkitMaskImage: mask.image,
-            WebkitMaskSize: `${mask.size}px`,
-          }}
-        />
+      {pattern === "doodles" ? (
+        <>
+          <Doodles drawing={doodles} shown={!away} />
+          <Doodles drawing={nightDoodles} shown={away} />
+        </>
       ) : null}
     </div>
+  );
+}
+
+/** Black line art used as a mask, so the theme decides its color. */
+function Doodles({ drawing, shown }: { readonly drawing: string; readonly shown: boolean }) {
+  const image = `url("${drawing}")`;
+  return (
+    <div
+      data-shown={shown ? "" : undefined}
+      className="room-wallpaper-ink absolute inset-0"
+      style={{ maskImage: image, WebkitMaskImage: image }}
+    />
   );
 }

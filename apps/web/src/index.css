@@ -2992,29 +2992,44 @@ code {
   --room-name-dark: var(--color-pink-300);
 }
 [data-room-color] {
-  --room-bubble: color-mix(in oklab, var(--room-fill) 26%, var(--color-white));
+  --room-bubble: color-mix(in oklab, var(--room-fill) 34%, var(--color-white));
 }
 .dark [data-room-color],
 .dark[data-room-color] {
   --room-name: var(--room-name-dark);
-  --room-bubble: color-mix(in oklab, var(--room-fill) 24%, #1b1718);
+  --room-bubble: color-mix(in oklab, var(--room-fill) 40%, #1b1718);
 }
 
 .room-wallpaper {
-  --room-tint: var(--room-fill, #d98f93);
-  background-color: color-mix(in oklab, var(--room-tint) 7%, var(--background));
+  --room-paper: #efe7dd;
+  --room-line: #6b4b3a;
+  background-color: var(--room-paper);
   transition: background-color 700ms ease;
 }
+.room-wallpaper[data-room-color] {
+  --room-paper: color-mix(in oklab, var(--room-fill) 18%, #fbf8f4);
+  --room-line: color-mix(in oklab, var(--room-ink) 75%, var(--room-fill));
+}
 .dark .room-wallpaper {
-  background-color: color-mix(in oklab, var(--room-tint) 5%, var(--background));
+  --room-paper: #181013;
+  --room-line: #ffd9cf;
+}
+.dark .room-wallpaper[data-room-color] {
+  --room-paper: color-mix(in oklab, var(--room-fill) 12%, #140f12);
+  --room-line: color-mix(in oklab, var(--room-fill) 45%, white);
 }
 .room-wallpaper-ink {
-  background-color: color-mix(in oklab, var(--room-tint) 70%, var(--foreground));
-  opacity: 0.1;
+  background-color: var(--room-line);
+  mask-size: 800px;
+  -webkit-mask-size: 800px;
+  opacity: 0;
   transition: opacity 700ms ease;
 }
-.dark .room-wallpaper-ink {
-  opacity: 0.07;
+.room-wallpaper-ink[data-shown] {
+  opacity: 0.17;
+}
+.dark .room-wallpaper-ink[data-shown] {
+  opacity: 0.11;
 }
 /* Names and work lines sit straight on the picture, so it fades behind the messages only. */
 .room-wallpaper-veil {
@@ -3027,26 +3042,26 @@ code {
     var(--room-veil)
   );
 }
-/* After hours: the agent left, someone dimmed the lights. */
-.room-wallpaper[data-room-away] {
-  background-color: color-mix(in oklab, var(--color-indigo-400) 26%, var(--background));
-  background-image: radial-gradient(
-    120% 70% at 50% 100%,
-    color-mix(in oklab, var(--color-amber-400) 34%, transparent),
-    transparent 70%
-  );
+/* Solid, so the drawings never run under words. */
+.room-agent-bubble {
+  background-color: #fffdfb;
 }
-.dark .room-wallpaper[data-room-away] {
-  background-color: color-mix(in oklab, var(--color-indigo-500) 17%, var(--background));
-  background-image: radial-gradient(
-    120% 70% at 50% 100%,
-    color-mix(in oklab, var(--color-amber-600) 24%, transparent),
-    transparent 70%
-  );
+.dark .room-agent-bubble {
+  background-color: #2b2226;
 }
-.room-wallpaper[data-room-away] .room-wallpaper-ink {
-  background-color: color-mix(in oklab, var(--color-indigo-400) 60%, var(--foreground));
-  opacity: 0.13;
+/* After hours: the agent left, someone dimmed the lights. Night whatever the color or theme. */
+.room-wallpaper[data-room-away],
+.room-wallpaper[data-room-away][data-room-color] {
+  --room-paper: #cfcdf2;
+  --room-line: #2b2769;
+}
+.dark .room-wallpaper[data-room-away],
+.dark .room-wallpaper[data-room-away][data-room-color] {
+  --room-paper: #1b1a3d;
+  --room-line: #c9c6ff;
+}
+.dark .room-wallpaper[data-room-away] .room-wallpaper-ink[data-shown] {
+  opacity: 0.16;
 }
 .room-wallpaper[data-room-away] .room-wallpaper-veil {
   background-color: color-mix(in oklab, var(--color-indigo-950) 30%, transparent);
