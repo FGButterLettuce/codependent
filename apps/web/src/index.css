@@ -3026,10 +3026,10 @@ code {
   transition: opacity 700ms ease;
 }
 .room-wallpaper-ink[data-shown] {
-  opacity: 0.17;
+  opacity: 0.1;
 }
 .dark .room-wallpaper-ink[data-shown] {
-  opacity: 0.11;
+  opacity: 0.06;
 }
 /* Names and work lines sit straight on the picture, so it fades behind the messages only. */
 .room-wallpaper-veil {
@@ -3061,7 +3061,7 @@ code {
   --room-line: #c9c6ff;
 }
 .dark .room-wallpaper[data-room-away] .room-wallpaper-ink[data-shown] {
-  opacity: 0.16;
+  opacity: 0.09;
 }
 .room-wallpaper[data-room-away] .room-wallpaper-veil {
   background-color: color-mix(in oklab, var(--color-indigo-950) 30%, transparent);
