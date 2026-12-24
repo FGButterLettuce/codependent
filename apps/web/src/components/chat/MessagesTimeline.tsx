@@ -2174,7 +2174,7 @@ const TimelineRowContent = memo(function TimelineRowContent({ row }: { row: Time
   return (
     <div
       className={cn(
-        !fromPerson && row.kind !== "worktree-setup" && "relative ps-9",
+        !fromPerson && row.kind !== "worktree-setup" && "relative ps-10",
         isWorkLogRow || isWorkLogEvent
           ? undefined
           : row.kind === "turn-fold" || row.kind === "working"
@@ -2261,7 +2261,7 @@ function AgentTurnFace() {
   const { activeThreadEnvironmentId, threadRef } = use(TimelineRowCtx);
   const agent = useThreadAgent(activeThreadEnvironmentId, threadRef?.threadId);
   return agent === null ? null : (
-    <AgentFace agent={agent} className="absolute start-0 top-0.5 size-7" />
+    <AgentFace agent={agent} className="absolute start-0 top-0 size-8" />
   );
 }
 

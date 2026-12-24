@@ -1168,7 +1168,7 @@ function UserTimelineRow({
       className={cn(
         "group @container relative flex flex-col gap-1",
         fromOther ? "items-start" : "items-end",
-        fromOther && userMessage.member !== undefined && "ps-9",
+        fromOther && userMessage.member !== undefined && "ps-10",
       )}
       data-user-message-attribution={folded ? "agent" : undefined}
       data-room-color={senderColor}
@@ -1192,7 +1192,7 @@ function UserTimelineRow({
           name={newSender.name}
           color={senderColor}
           picture={sender.person?.picture}
-          className="absolute start-0 top-0 size-7"
+          className="absolute start-0 top-0 size-8"
         />
       )}
       {nameInBubble ? null : senderName}
