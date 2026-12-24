@@ -1,12 +1,10 @@
+import { FORK_REPOSITORY } from "@t3tools/shared/forkName";
 import { T } from "gt-react";
 import { cn } from "~/lib/utils";
 
 import { CommandBlock } from "./CommandBlock";
 
-/**
- * Setup steps for another computer: install `t3`, then run `command`. Both installers are shown
- * because the browser showing this is often not the computer being set up.
- */
+/** Setup steps for another computer: install Codependent there, then run `command`. */
 export function InstallT3Commands({
   command,
   className,
@@ -16,21 +14,20 @@ export function InstallT3Commands({
 }) {
   return (
     <div className={cn("space-y-2", className)}>
-      <p className="text-xs text-muted-foreground">macOS, Linux</p>
-      <CommandBlock command="curl -fsSL https://t3.codes/install.sh | sh" />
-      <p className="text-xs text-muted-foreground">Windows (PowerShell)</p>
-      <CommandBlock command="irm https://t3.codes/install.ps1 | iex" />
+      <p className="text-xs text-muted-foreground">
+        <a
+          className="underline underline-offset-2 hover:text-foreground"
+          href={`https://github.com/${FORK_REPOSITORY}/releases/latest`}
+          target="_blank"
+          rel="noreferrer noopener"
+        >
+          github.com/{FORK_REPOSITORY}
+        </a>
+      </p>
       <p className="text-xs text-muted-foreground">
         <T>Then</T>
       </p>
       <CommandBlock command={command} />
-      <p className="text-xs text-muted-foreground">
-        <T>
-          Skip the install if you already have <code className="font-mono">t3</code>. If{" "}
-          <code className="font-mono">t3</code> is not found after installing, add the folder the
-          installer names to your PATH.
-        </T>
-      </p>
     </div>
   );
 }

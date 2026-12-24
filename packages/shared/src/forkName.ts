@@ -27,7 +27,9 @@ const LINKS: ReadonlyArray<readonly [RegExp, string]> = [
   [/https:\/\/(?:nightly\.)?app\.t3\.codes/g, "https://app.codependent.invalid"],
   [/app\.t3\.codes/g, "the hosted app"],
   [/https:\/\/registry\.npmjs\.org\/t3\//g, "https://npm.codependent.invalid/"],
-  [/https:\/\/t3\.codes(?:\/(?:docs[\w/-]*|install\.\w+|mobile))?(?![\w.])/g, FORK_SITE],
+  // Never a script to pipe into a shell: this fork is installed from its releases.
+  [/https:\/\/t3\.codes\/install\.\w+/g, `${REPOSITORY_URL}/releases`],
+  [/https:\/\/t3\.codes(?:\/(?:docs[\w/-]*|mobile))?(?![\w.])/g, FORK_SITE],
   [/noreply@t3\.codes/g, "noreply@codependent.invalid"],
 ];
 

@@ -13,11 +13,37 @@ import * as ElectronApp from "../electron/ElectronApp.ts";
  */
 export { onLocaleChange } from "gt-i18n";
 
-/** GT finds a translation by a hash of upstream's words, so this fork's name goes in afterwards. */
+/**
+ * GT finds a translation by a hash of upstream's words, so this fork's name goes in afterwards.
+ * Inserted values stay as they are: a permission prompt must name the exact site or folder.
+ */
 export const m: typeof resolveMessage = ((...input: Parameters<typeof resolveMessage>) => {
-  const message: unknown = resolveMessage(...input);
-  return typeof message === "string" ? forkText(message) : message;
+  const [message, ...rest] = input;
+  const inserted: string[] = [];
+  const resolved: unknown = resolveMessage(withPlaceholders(message, inserted), ...rest);
+  return typeof resolved === "string"
+    ? forkText(resolved).replace(PLACEHOLDER, (_, index: string) => inserted[Number(index)] ?? "")
+    : resolved;
 }) as typeof resolveMessage;
+
+// Private-use characters, which no message or translation contains.
+const PLACEHOLDER = /\uE000(\d+)\uE001/g;
+
+function withPlaceholders<Message>(message: Message, inserted: string[]): Message {
+  if (typeof message !== "object" || message === null || !("values" in message)) return message;
+  const { values } = message;
+  if (typeof values !== "object" || values === null) return message;
+  return {
+    ...message,
+    values: Object.fromEntries(
+      Object.entries(values).map(([name, value]) =>
+        typeof value === "string"
+          ? [name, `\uE000${inserted.push(value) - 1}\uE001`]
+          : [name, value],
+      ),
+    ),
+  };
+}
 
 const DEFAULT_LOCALE = "en";
 

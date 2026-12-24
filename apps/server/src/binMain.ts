@@ -1,5 +1,8 @@
 import { enableCliCompileCache } from "./cliCompileCache.ts";
 
+// These would download, replace or run the official release instead of this fork.
+const OFFICIAL_RELEASE_COMMANDS = new Set(["up", "update", "install", "uninstall", "service"]);
+
 // Packaged builds load this graph with require(esm): top-level await anywhere in it breaks them.
 // ACP agents spawn `acp-mcp-bridge` per session and `acp-mcp-call` per tool call, so those fast
 // paths dispatch before the full CLI module graph (seconds of evaluation) loads.
@@ -66,6 +69,11 @@ export async function runCliCommand() {
       import("@t3tools/provider-cursor/server/worker"),
     ]);
     await runCursorSdkWorker(NodeServices.layer);
+  } else if (OFFICIAL_RELEASE_COMMANDS.has(command ?? "")) {
+    process.stderr.write(
+      `codependent has no "${command}" command. New versions are at https://github.com/FGButterLettuce/codependent/releases.\n`,
+    );
+    process.exitCode = 1;
   } else {
     enableCliCompileCache();
     // Windows desktop launches without stdin; attach before reading, except on fast paths using pipes.
