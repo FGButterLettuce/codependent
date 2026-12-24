@@ -1,14 +1,20 @@
-<h1 align="center">
+<p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/codependent/lockup-dark.svg" />
-    <img src="./assets/codependent/lockup-light.svg" width="480" alt="Codependent" />
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/github/hello-dark.svg" />
+    <img src="./assets/github/hello-light.svg" width="880" alt="Codependent, with four of the agent faces reacting around the logo" />
   </picture>
-</h1>
+</p>
 
-<p align="center">A group chat for coding with people you trust.</p>
+<p align="center"><strong>A group chat for coding with friends.</strong> Share one live thread with Claude Code or Codex.</p>
 
-> Unofficial fork based on the T3 Code source code. Not affiliated with, endorsed by, or maintained
-> by T3 Tools, Inc. Please don't report problems with this fork to them.
+<picture>
+  <source media="(max-width: 640px)" srcset="./assets/github/chat-small.svg" />
+  <img src="./assets/github/chat.svg" width="880" alt="The thread moves from Priya’s Mac to Sam’s and back. Sam asks Walter to add confetti to the build. Priya says only if it passes. Walter wishes she’d said that sooner. The friends clap for Walter, shoo him away and talk on their own." />
+</picture>
+
+<p align="center"><strong><a href="https://github.com/FGButterLettuce/codependent/releases/latest">Download for Mac</a></strong> · <a href="https://fgbutterlettuce.github.io/codependent/">Website</a></p>
+
+> Unofficial fork based on the T3 Code source code. Not affiliated with, endorsed by, or maintained by T3 Tools, Inc. Please don't report problems with this fork to them.
 
 I made this so I can work on coding tasks with a few people I trust, all in one chat. T3 Code
 already existed, so I forked it and added the group chat part.
@@ -17,13 +23,10 @@ Everyone runs it on their own computer and links up with the others. You all see
 live, and the agent knows who said what. You pick whose computer a thread runs on, and you can move
 it to someone else's later.
 
-**[Download for Mac](https://github.com/FGButterLettuce/codependent/releases/latest)** ·
-[Website](https://fgbutterlettuce.github.io/codependent/)
+Everyone gets a colour and a picture. You can give the agent a name, a colour and one of 24 animated
+faces. You can clap for it or send it away so you can talk.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./site/app-dark.webp" />
-  <img src="./site/app-light.webp" alt="Sam and Priya in one thread with an agent called Walter, who answers them both by name" />
-</picture>
+![All 24 agent faces taking turns reacting, from Grit’s grin to Trio’s three eyes](./assets/github/cast.svg)
 
 ## Before you invite anyone
 
@@ -72,8 +75,8 @@ someone, change the passwords and keys that account could reach.
 
 ## Choose the computer
 
-- **New thread:** pick the computer under the message box.
-- **Running thread:** press Command K and choose **Continue on another machine**. The conversation,
+- For a **new thread**, pick the computer under the message box.
+- For a **running thread**, press Command K and choose **Continue on another machine**. The conversation,
   the names and your uncommitted work go with it. Both computers need a copy of the same Git
   repository, and they have to be linked first.
 
@@ -108,14 +111,14 @@ ln -s "$PWD/bin/codependent" ~/.local/bin/codependent
 CODEPENDENT_NAME=Sam codependent serve --tailscale-serve --tailscale-serve-port 8444
 ```
 
-Then invite people from the terminal:
+Then invite people from the terminal.
 
 ```sh
 codependent invite Priya --tailscale --tailscale-serve-port 8444
 ```
 
 The Mac app and this version both use `~/.codependent`, so run one or the other. To make the `.dmg`
-you also need Rust:
+you also need Rust.
 
 ```sh
 node scripts/build-desktop-artifact.ts --platform mac --target dmg --arch arm64
