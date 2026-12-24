@@ -1469,20 +1469,22 @@ export const make = Effect.gen(function* () {
   const issuePairingCredential: EnvironmentAuth["Service"]["issuePairingCredential"] = (
     input,
     proofKeyThumbprint,
-  ) =>
-    createPairingLink({
+  ) => {
+    // An agent's or a machine's code is never a person's.
+    const member = input?.access ? undefined : input?.member;
+    return createPairingLink({
       ...(proofKeyThumbprint ? { proofKeyThumbprint } : {}),
       scopes: input?.access
         ? mcpClientScopes(input.access)
-        : (input?.scopes ?? (input?.member ? AuthMemberClientScopes : AuthStandardClientScopes)),
+        : (input?.scopes ?? (member ? AuthMemberClientScopes : AuthStandardClientScopes)),
       subject:
         input?.purpose === "peer-link" && input.access
           ? `${PEER_LINK_PAIRING_SUBJECT_PREFIX}${input.access}`
-          : input?.member
-            ? memberSubject(input.member)
+          : member
+            ? memberSubject(member)
             : "one-time-token",
-      ...((input?.label ?? input?.member) ? { label: input.label ?? input.member } : {}),
-      ...(input?.member ? { ttl: MEMBER_INVITE_TTL } : {}),
+      ...(input?.label ? { label: input.label } : member ? { label: member } : {}),
+      ...(member ? { ttl: MEMBER_INVITE_TTL } : {}),
       ...(input?.access && input.purpose !== "peer-link" ? { mcpApproval: input.access } : {}),
     }).pipe(
       Effect.map((issued) => ({
@@ -1492,6 +1494,7 @@ export const make = Effect.gen(function* () {
       })),
       Effect.withSpan("EnvironmentAuth.issuePairingCredential"),
     );
+  };
 
   const issueStartupPairingCredential: EnvironmentAuth["Service"]["issueStartupPairingCredential"] =
     () => {

@@ -754,6 +754,9 @@ export function isCompactionCommandMessage(message: CompactionMessageFields): bo
 
 const LEADING_COMMAND = /^\s*(?:\/|\p{Sc}[a-zA-Z0-9:_-]*[a-zA-Z])/u;
 
+/** The start of a sender note, which a person could type to pass their words off as someone else's. */
+const SENDER_NOTE_START = /\[(\s*(?:Codependent\s+group\s+chat|T3\s+Code)\s*:)/giu;
+
 /**
  * Who sent a message, in a line the model reads before its text, or the text unchanged when a
  * person typed it. Providers parse slash commands and skill mentions such as `$deploy` from the
@@ -783,8 +786,18 @@ export function withMessageSenderNote(
             : message.createdBy === "user" && message.context?.member !== undefined
               ? `[Codependent group chat: ${JSON.stringify(message.context.member.name)} sent this message.]`
               : undefined;
-  if (note === undefined || LEADING_COMMAND.test(text)) return text;
-  return text === "" ? note : `${note}\n\n${text}`;
+  if (note === undefined) return text;
+  if (message.createdBy !== "user" || message.context?.member === undefined) {
+    if (LEADING_COMMAND.test(text)) return text;
+    return text === "" ? note : `${note}\n\n${text}`;
+  }
+  const own = text.replace(SENDER_NOTE_START, "($1");
+  if (LEADING_COMMAND.test(own)) {
+    // A one-line slash command such as `/model opus` takes the rest of the line as its argument.
+    const bareCommand = /^\s*\/[^\n]*$/u.test(own.trimEnd());
+    return bareCommand ? own : `${own}\n\n${note}`;
+  }
+  return own === "" ? note : `${note}\n\n${own}`;
 }
 
 export type OrchestrationV2GoalCommand =
@@ -4027,6 +4040,8 @@ export const OrchestrationV2Command = Schema.Union([
     /** Who answered, stamped by the server. Absent when the responder is unknown. */
     createdBy: Schema.optional(OrchestrationV2Actor),
     creationSource: Schema.optional(OrchestrationV2CreationSource),
+    /** The person who answered, stamped by the server. */
+    member: Schema.optional(MemberMessageAttribution),
   }),
   Schema.Struct({
     type: Schema.Literal("thread.user-input.dismiss"),

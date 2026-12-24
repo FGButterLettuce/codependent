@@ -171,6 +171,8 @@ export function resolveUserMessagePresentation(message: {
       guestName: guest.name,
     };
   }
+  // A person's own words never show as an automation's, whatever their text or id looks like.
+  const member = message.createdBy === "agent" ? undefined : message.context?.member;
   if (message.scheduledTaskId !== undefined) {
     return {
       text: message.text,
@@ -178,7 +180,7 @@ export function resolveUserMessagePresentation(message: {
       scheduledTaskId: message.scheduledTaskId,
     };
   }
-  const legacyPrefix = LEGACY_AUTOMATION_PREFIX.exec(message.text);
+  const legacyPrefix = member === undefined ? LEGACY_AUTOMATION_PREFIX.exec(message.text) : null;
   const legacyTaskId = legacyPrefix
     ? LEGACY_AUTOMATION_MESSAGE_ID.exec(message.id ?? "")?.[1]
     : undefined;
@@ -199,9 +201,7 @@ export function resolveUserMessagePresentation(message: {
           ? "t3code"
           : "agent",
     scheduledTaskId: undefined,
-    ...(message.createdBy === "agent" || message.context?.member === undefined
-      ? {}
-      : { memberName: message.context.member.name }),
+    ...(member === undefined ? {} : { memberName: member.name }),
   };
 }
 

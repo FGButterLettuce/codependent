@@ -1,8 +1,12 @@
 # Security policy
 
-Report security vulnerabilities affecting T3 Code or T3 Tools-operated infrastructure to
-[security@t3.codes](mailto:security@t3.codes). Please do not disclose them publicly until we have had
-a reasonable opportunity to investigate and remediate them.
+Codependent is an unofficial fork of T3 Code. Please don't send reports about it to T3 Tools.
 
-See the [full security policy](https://t3.codes/security-policy) for reporting details, scope,
-and safe harbor terms for good-faith research.
+Report a vulnerability privately: open this repository's **Security** tab and choose **Report a
+vulnerability**. Please don't open a public issue until it is fixed.
+
+An invited person can run commands as the host's user account. That is how it works, not a
+vulnerability; see "Before you invite anyone" in the [README](../README.md).
+
+If the problem is also in T3 Code itself, follow
+[their security policy](https://t3.codes/security-policy).

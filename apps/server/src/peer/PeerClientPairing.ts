@@ -1,9 +1,7 @@
 import {
   type AuthEnvironmentScope,
   type AuthSessionId,
-  AuthStandardClientScopes,
   EnvironmentHttpApi,
-  managedCapabilityDenial,
   type PeerLinkClientPairingCredential,
   type PeerLinkClientPairingInput,
   type PeerLinkClientPairingRequest,
@@ -13,7 +11,6 @@ import {
 } from "@t3tools/contracts";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
-import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
@@ -23,12 +20,7 @@ import * as HttpApi from "effect/http-api/HttpApi";
 import * as HttpApiClient from "effect/http-api/HttpApiClient";
 
 import * as EnvironmentAuth from "../auth/EnvironmentAuth.ts";
-import * as ServerSettings from "../serverSettings.ts";
 import * as PeerLinks from "./PeerLinks.ts";
-
-/** Long enough for the client to reach the linked environment and redeem it, and no longer. */
-const CLIENT_PAIRING_TTL = Duration.minutes(3);
-const CLIENT_LABEL_MAX_LENGTH = 80;
 
 const ClientPairingApi = HttpApi.make(EnvironmentHttpApi.identifier)
   .add(EnvironmentHttpApi.groups.peerLink)
@@ -85,71 +77,21 @@ export class PeerClientPairing extends Context.Service<
   }
 >()("t3/peer/PeerClientPairing") {}
 
-const makeIssuer = Effect.gen(function* () {
-  const auth = yield* EnvironmentAuth.EnvironmentAuth;
-  const serverSettings = yield* ServerSettings.ServerSettingsService;
-  const maxRuntimeMode = serverSettings.managedPolicy?.limits?.maxRuntimeMode;
-  const disabled = managedCapabilityDenial(serverSettings.managedPolicy, "linkedEnvironments");
-
-  const issue: PeerClientPairingIssuer["Service"]["issue"] = Effect.fn(
-    "PeerClientPairingIssuer.issue",
-  )(function* (caller, request) {
-    if (disabled !== undefined) {
-      return yield* new PeerClientPairingRefused({ reason: "disabled", message: disabled });
-    }
-    // A full-access link's agents already run as this machine's user and could run
-    // `t3 auth pairing create` themselves, so minting here adds no power. Any lower link would
-    // gain more than it holds, and so would one an administrator's ceiling holds below full access.
-    if (
-      !caller.peerLink ||
-      caller.access !== "full-access" ||
-      (maxRuntimeMode !== undefined && maxRuntimeMode !== "full-access")
-    ) {
-      return yield* new PeerClientPairingRefused({
-        reason: "not_a_full_access_link",
-        message: "Only a full-access link may pair a client here.",
-      });
-    }
-    const via = caller.label.startsWith(PeerLinks.LINK_CLIENT_NAME_PREFIX)
-      ? caller.label.slice(PeerLinks.LINK_CLIENT_NAME_PREFIX.length)
-      : caller.label;
-    const refusedByPolicy = (error: { readonly message: string }) =>
-      Effect.fail(new PeerClientPairingRefused({ reason: "policy", message: error.message }));
-    if (request.link !== undefined) {
-      // A link pairing code, as this machine's own Sharing & access would mint: the full-access
-      // caller could mint it by running the CLI here, so no access level is more than it holds.
-      const issued = yield* auth
-        .issuePairingCredential({
-          access: request.link.access,
-          purpose: "peer-link",
-          label: `Link · via ${via}`,
-        })
-        .pipe(Effect.catchTags({ ManagedPolicyRefusedError: refusedByPolicy }));
-      return { credential: issued.credential, expiresAt: issued.expiresAt };
-    }
-    // Never more than the client holds where it asked, nor more than a pairing code grants.
-    const scopes = AuthStandardClientScopes.filter((scope) => request.scopes.includes(scope));
-    if (scopes.length === 0) {
-      return yield* new PeerClientPairingRefused({
-        reason: "no_scopes",
-        message: "The client holds no access a pairing could carry.",
-      });
-    }
-    const clientLabel = Array.from(request.clientLabel).slice(0, CLIENT_LABEL_MAX_LENGTH).join("");
-    const issued = yield* auth
-      .createPairingLink({
-        scopes,
-        ttl: CLIENT_PAIRING_TTL,
-        label: `${clientLabel} · via ${via}`,
-      })
-      .pipe(Effect.catchTags({ ManagedPolicyRefusedError: refusedByPolicy }));
-    return { credential: issued.credential, expiresAt: issued.expiresAt };
-  });
-
-  return PeerClientPairingIssuer.of({ issue });
+/**
+ * Always refuses. The link may belong to a friend's machine, and a pairing minted for it would post
+ * as this machine's host and outlive that friend's own access. Whoever owns this machine invites
+ * people by name instead.
+ */
+const makeIssuer = PeerClientPairingIssuer.of({
+  issue: Effect.fn("PeerClientPairingIssuer.issue")(function* () {
+    return yield* new PeerClientPairingRefused({
+      reason: "disabled",
+      message: "Ask the person who owns this machine for an invite.",
+    });
+  }),
 });
 
-export const layerIssuer = Layer.effect(PeerClientPairingIssuer, makeIssuer);
+export const layerIssuer = Layer.succeed(PeerClientPairingIssuer, makeIssuer);
 
 const make = Effect.gen(function* () {
   const links = yield* PeerLinks.PeerLinks;

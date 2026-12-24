@@ -531,7 +531,13 @@ export type AuthRevokeConnectDeviceResult = typeof AuthRevokeConnectDeviceResult
 const pairingCredentialFields = {
   label: Schema.optionalKey(TrimmedNonEmptyString),
   /** The person this link is for. Their messages carry this name. */
-  member: Schema.optionalKey(TrimmedNonEmptyString.check(Schema.isMaxLength(40))),
+  member: Schema.optionalKey(
+    TrimmedNonEmptyString.check(
+      Schema.isMaxLength(40),
+      // At least one character people can see.
+      Schema.isPattern(/(?!\p{Default_Ignorable_Code_Point})[\p{L}\p{N}\p{P}\p{S}]/u),
+    ),
+  ),
   scopes: Schema.optionalKey(AuthGrantScopes),
 };
 

@@ -1,7 +1,11 @@
 # Security
 
-Report vulnerabilities to [security@t3.codes](mailto:security@t3.codes). The
-[security policy](.github/SECURITY.md) covers disclosure and safe harbor.
+Codependent is an unofficial fork of T3 Code. Report vulnerabilities in it privately, as the
+[security policy](.github/SECURITY.md) describes, not to T3 Tools.
+
+The fork adds one kind of principal: a **member**, a person the host invited by name. A member's
+session gets the scopes in `AuthMemberClientScopes`. That includes terminals and agents, so treat a
+member as someone with a shell as the server's OS user.
 
 The rest of this file is for agents and maintainers auditing T3 Code or triaging
 reports. It defines who is trusted with what, which boundaries a real finding

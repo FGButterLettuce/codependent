@@ -28,7 +28,7 @@ a spare box or VM that holds only the shared projects.
 You need Node 26, pnpm, Git, and at least one signed-in agent such as Claude Code or Codex.
 
 ```sh
-git clone <this repository> codependent && cd codependent
+git clone --depth 1 https://github.com/FGButterLettuce/codependent.git && cd codependent
 ./bin/codependent build
 ln -s "$PWD/bin/codependent" ~/.local/bin/codependent
 ```
@@ -59,7 +59,16 @@ T3 Code.
 
 Someone with several devices needs one invite per device. Use the same name each time.
 
-To remove a person, revoke their sessions in **Settings → Sharing & access**. Do it for every device.
+### Remove someone
+
+1. In **Settings → Sharing & access**, revoke each of their devices and any unused invite.
+2. In **Settings → Environments**, unlink their machines. A link is separate from an invite.
+3. Delete scheduled tasks and webhooks they made. Those keep running after the person is gone.
+4. Stop sharing the machine with them in Tailscale.
+
+They could run commands as you, so nothing in the app can prove they left nothing behind. If you
+stop trusting someone, treat everything that account could reach as seen, and change its passwords
+and keys.
 
 ## Choose the computer
 
@@ -73,10 +82,14 @@ terms allow the way you share it.
 
 ## Differences from upstream
 
-- People have names, set by the host's invite. A client cannot pick the name it posts under.
+- People have names, set by the host's invite, and the server puts them on messages. Names in a thread
+  that moved here are what the other machine reported.
+- A linked machine cannot get its owner into the app. People join by invite only.
 - Its own data folder, port, service name, name and logo.
 - No analytics, and no in-app updates: those would install the official release over this fork.
-- `up`, `update`, `install` and `service` are refused for the same reason.
+- The `up`, `update`, `install`, `uninstall`, `service`, `feedback` and `triage` commands
+  are gone. They install the official release or report to the T3 team.
+- It still downloads upstream's public list of AI models from GitHub.
 
 The web app is the supported client. The desktop and mobile apps are unchanged upstream code: they
 still carry upstream branding, and mobile does not show names. Don't distribute builds of them.

@@ -18,7 +18,7 @@ export const MEMBER_SUBJECT_PREFIX = "codependent-member:";
 /** One printable line: the name is shown to people and written into the agent's prompt. */
 export const normalizeMemberName = (name: string): string =>
   name
-    .replace(/[\p{C}\p{Zl}\p{Zp}]+/gu, " ")
+    .replace(/[\p{C}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}]+/gu, " ")
     .replace(/\s+/gu, " ")
     .trim()
     .slice(0, MEMBER_NAME_MAX_LENGTH)
@@ -57,17 +57,33 @@ export function contextWithMember(
   return member === undefined ? rest : { ...rest, member };
 }
 
-/** Stamps the sender on every client command that carries a person's words. */
+/**
+ * Stamps the sender on every client command that carries a person's words, and drops the fields
+ * only the server may set, which would show those words as an agent's or a scheduled task's.
+ */
 export function commandWithMember(
   command: OrchestrationV2Command,
   member: MemberMessageAttribution | undefined,
 ): OrchestrationV2Command {
   if (command.type === "message.dispatch") {
-    const { context: sent, ...rest } = command;
+    const {
+      context: sent,
+      scheduledTaskId: _scheduledTaskId,
+      senderThreadId: _senderThreadId,
+      linkedSender: _linkedSender,
+      notification: _notification,
+      delegatedCompletion: _delegatedCompletion,
+      idleCompaction: _idleCompaction,
+      ...rest
+    } = command;
     const context = contextWithMember(sent, member);
     return context === undefined ? rest : { ...rest, context };
   }
-  if (command.type === "queued-run.edit") {
+  if (command.type === "thread.metadata.update") {
+    const { continuation: _continuation, ...rest } = command;
+    return rest;
+  }
+  if (command.type === "queued-run.edit" || command.type === "runtime-request.respond") {
     const { member: _claimed, ...rest } = command;
     return member === undefined ? rest : { ...rest, member };
   }

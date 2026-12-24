@@ -199,7 +199,7 @@ function makeSubcommandEntries(
     {
       name: "invite",
       description:
-        "Invite someone you trust to work in this machine's threads under their own name.",
+        "Invite someone you trust to this machine's threads. They can run agents and commands as you.",
       load: () => import("./cli/pair.ts").then((m) => m.inviteCommand),
     },
     {
@@ -337,6 +337,17 @@ function makeSubcommandEntries(
   ];
 }
 
+// These download and run upstream's official release, or send reports to the T3 team.
+const UPSTREAM_ONLY_COMMANDS = new Set([
+  "up",
+  "update",
+  "install",
+  "uninstall",
+  "service",
+  "feedback",
+  "triage",
+]);
+
 function isLazyDescriptor(
   entry: CliSubcommand | LazySubcommandDescriptor,
 ): entry is LazySubcommandDescriptor {
@@ -358,7 +369,9 @@ async function buildCli({
   readonly cloudEnabled?: boolean;
   readonly args?: ReadonlyArray<string>;
 } = {}) {
-  const entries = makeSubcommandEntries(cloudEnabled);
+  const entries = makeSubcommandEntries(cloudEnabled).filter(
+    (entry) => !UPSTREAM_ONLY_COMMANDS.has(entry.name),
+  );
   const selection = args === undefined ? "all" : subcommandsToLoad(args);
 
   const subcommands: ReadonlyArray<CliSubcommand> = await Promise.all(

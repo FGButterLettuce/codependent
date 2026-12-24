@@ -13410,6 +13410,8 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
                 creationSource: command.creationSource ?? "server",
               }
             : undefined;
+      const replyContext = contextWithMember(undefined, command.member);
+      const replySender = replyContext === undefined ? {} : { context: replyContext };
       if (userReply !== undefined) {
         const { messageId } = userReply;
         // Record the reply for every client without dispatching a prompt to the parent agent.
@@ -13430,6 +13432,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
             streaming: false,
             createdBy: userReply.createdBy,
             creationSource: userReply.creationSource,
+            ...replySender,
             createdAt: now,
             updatedAt: now,
           },
@@ -13469,6 +13472,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
             attachments: [],
             createdBy: userReply.createdBy,
             creationSource: userReply.creationSource,
+            ...replySender,
           },
         });
       }
@@ -13588,6 +13592,9 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           createdBy: "user" as const,
           creationSource: "server" as const,
           ...(answerModel === undefined ? {} : { modelSelection: answerModel }),
+          ...(command.member === undefined
+            ? {}
+            : { context: { version: 1 as const, records: [], member: command.member } }),
           dispatchMode,
         };
         yield* dispatchMessage(answer, events, effects);
@@ -14369,6 +14376,23 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     const editedAttachments =
       command.attachments === undefined ? {} : { attachments: command.attachments };
     const { followsThreadSelection: _followsThreadSelection, ...pinnedMessage } = queuedMessage;
+    // Nor do they stay an agent's or a scheduled task's once a person rewrites them.
+    const asEditor = <
+      T extends
+        | typeof queuedMessage
+        | Extract<OrchestrationV2TurnItem, { readonly type: "user_message" }>,
+    >(
+      edited: T,
+    ): T => {
+      if (command.member === undefined) return edited;
+      const {
+        scheduledTaskId: _scheduledTaskId,
+        senderThreadId: _senderThreadId,
+        linkedSender: _linkedSender,
+        ...rest
+      } = edited;
+      return { ...rest, createdBy: "user", creationSource: "web" } as T;
+    };
     // The words are now the editor's, so the message carries the editor's name.
     const editedContext = contextWithMember(
       command.context ?? queuedMessage.context,
@@ -14382,7 +14406,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       providerInstanceId: queuedRun.providerInstanceId,
       occurredAt: now,
       payload: withoutGuestAttribution({
-        ...(command.modelSelection === undefined ? queuedMessage : pinnedMessage),
+        ...asEditor(command.modelSelection === undefined ? queuedMessage : pinnedMessage),
         text: command.text,
         ...editedAttachments,
         ...(editedContext === undefined ? {} : { context: editedContext }),
@@ -14398,7 +14422,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         providerInstanceId: queuedRun.providerInstanceId,
         occurredAt: now,
         payload: withoutGuestAttribution({
-          ...queuedTurnItem,
+          ...asEditor(queuedTurnItem),
           text: command.text,
           ...editedAttachments,
           ...(editedContext === undefined ? {} : { context: editedContext }),

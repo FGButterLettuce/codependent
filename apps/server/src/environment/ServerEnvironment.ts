@@ -317,8 +317,6 @@ export const make = Effect.gen(function* () {
       mcpModeLimitHeader: true,
       linkFence: true,
       linkThreadStream: true,
-      linkClientPairing: true,
-      linkPairingForLink: true,
       threadImport: true,
       runScopedThreadWait: true,
       mcpApprovalCodes: true,

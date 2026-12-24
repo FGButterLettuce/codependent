@@ -4,11 +4,7 @@ import {
   AuthAccessWriteScope,
   type AuthEnvironmentScope,
   type AuthMcpClientAccess,
-  AuthOrchestrationOperateScope,
-  AuthOrchestrationReadScope,
-  AuthRelayConfigureScope,
   AuthStandardClientScopes,
-  AuthTerminalOperateScope,
   type ExecutionEnvironmentDescriptor,
   ProviderInstanceId,
   ThreadId,
@@ -22,7 +18,6 @@ import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import * as HttpBody from "effect/http/HttpBody";
 import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
-import * as TestClock from "effect/testing/TestClock";
 import { Toolkit } from "effect/ai";
 
 import * as EnvironmentAuth from "../auth/EnvironmentAuth.ts";
@@ -76,8 +71,6 @@ const makeLaptop = Effect.gen(function* () {
   };
 });
 
-const metadata = { deviceType: "mobile" as const };
-
 /** Asks the box's route directly, as anything holding `bearer` could, and answers its status. */
 const askBox = (b: ServedPeer, bearer: string | undefined, headers: Record<string, string> = {}) =>
   HttpClient.execute(
@@ -101,61 +94,24 @@ const askBox = (b: ServedPeer, bearer: string | undefined, headers: Record<strin
 const linkTokenOf = (a: Effect.Success<typeof makeLaptop>) =>
   a.links.resolve(box.environmentId).pipe(Effect.map((resolved) => resolved.token));
 
-it.effect(
-  "a full-access link gets a client one pairing, with no more than the client holds here",
-  () =>
-    Effect.scoped(
-      Effect.gen(function* () {
-        const b = yield* serveBox();
-        const a = yield* makeLaptop;
-        yield* linkTo(a.links, b, "full-access");
-        // Holds less than a pairing code grants, and one scope no pairing code grants.
-        const held = [
-          AuthOrchestrationReadScope,
-          AuthOrchestrationOperateScope,
-          AuthAccessWriteScope,
-          AuthRelayConfigureScope,
-        ];
-        const phone = yield* a.client(held);
+it.effect("not even a full-access link can pair a client, which would post as the host", () =>
+  Effect.scoped(
+    Effect.gen(function* () {
+      const b = yield* serveBox();
+      const a = yield* makeLaptop;
+      yield* linkTo(a.links, b, "full-access");
+      const phone = yield* a.client(AuthStandardClientScopes);
 
-        const result = yield* a.pairing.request({ environmentId: box.environmentId }, phone);
-        if (result.type !== "credential") return yield* Effect.die(result);
-        expect(result).toMatchObject({
-          environmentId: box.environmentId,
-          label: "Box",
-          urls: [b.url],
-        });
-        // The box's Connections says where the pairing came from, and can revoke it.
-        expect(yield* b.auth.listPairingLinks()).toMatchObject([{ label: "Phone · via Laptop" }]);
-
-        const session = yield* b.auth.exchangeBootstrapCredentialForAccessToken(
-          result.credential,
-          undefined,
-          metadata,
-        );
-        expect(new Set(session.scope.split(" "))).toEqual(
-          new Set([
-            AuthOrchestrationReadScope,
-            AuthOrchestrationOperateScope,
-            AuthAccessWriteScope,
-          ]),
-        );
-        expect(session.scope).not.toContain(AuthTerminalOperateScope);
-        const again = yield* b.auth
-          .exchangeBootstrapCredentialForAccessToken(result.credential, undefined, metadata)
-          .pipe(Effect.flip);
-        expect(again._tag).toBe("ServerAuthInvalidCredentialError");
-
-        // One the client never redeems is gone within minutes.
-        const unused = yield* a.pairing.request({ environmentId: box.environmentId }, phone);
-        if (unused.type !== "credential") return yield* Effect.die(unused);
-        yield* TestClock.adjust("3 minutes");
-        const late = yield* b.auth
-          .exchangeBootstrapCredentialForAccessToken(unused.credential, undefined, metadata)
-          .pipe(Effect.flip);
-        expect(late._tag).toBe("ServerAuthInvalidCredentialError");
-      }),
-    ).pipe(Effect.provide(NodeHttpServer.layerTest)),
+      const refused = { type: "unsupported", reason: "refused" };
+      const environmentId = box.environmentId;
+      expect(yield* a.pairing.request({ environmentId }, phone)).toMatchObject(refused);
+      expect(
+        yield* a.pairing.requestForLink({ environmentId, access: "full-access" }, phone),
+      ).toMatchObject(refused);
+      expect(yield* askBox(b, yield* linkTokenOf(a))).toBe(403);
+      expect(yield* b.auth.listPairingLinks()).toEqual([]);
+    }),
+  ).pipe(Effect.provide(NodeHttpServer.layerTest)),
 );
 
 it.effect.each(["auto"] as const)(
@@ -183,7 +139,7 @@ it.effect.each(["auto"] as const)(
     ).pipe(Effect.provide(NodeHttpServer.layerTest)),
 );
 
-it.effect("only a full-access link's own session reaches the box's pairing route", () =>
+it.effect("nothing gets a pairing from the box's pairing route", () =>
   Effect.scoped(
     Effect.gen(function* () {
       const b = yield* serveBox();
@@ -224,8 +180,6 @@ it.effect("only a full-access link's own session reaches the box's pairing route
       // A page in a browser never holds a link's token.
       expect(yield* askBox(b, linkToken, { origin: "https://example.com" })).toBe(403);
       expect(yield* b.auth.listPairingLinks()).toEqual([]);
-
-      expect(yield* askBox(b, linkToken)).toBe(200);
     }),
   ).pipe(Effect.provide(NodeHttpServer.layerTest)),
 );

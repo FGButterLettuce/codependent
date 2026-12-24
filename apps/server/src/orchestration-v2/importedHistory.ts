@@ -10,6 +10,8 @@ import {
 } from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
 
+import { normalizeMemberName } from "../auth/members.ts";
+
 /** One message of a conversation that happened before its thread ran here. */
 export interface ImportedHistoryMessage {
   readonly role: "user" | "assistant" | "reasoning";
@@ -62,12 +64,11 @@ export function importedMessageEvents(input: {
       turnItemEvent({ ...common, type: "reasoning", text: input.message.text, streaming: false }),
     ];
   }
-  const member = input.message.member;
+  // The other machine's word for who wrote this; only tidied here, not checked.
+  const name = normalizeMemberName(input.message.member?.name ?? "");
   // Whoever hosted the old machine is not the host of this one.
   const sender =
-    member === undefined
-      ? {}
-      : { context: { version: 1 as const, records: [], member: { name: member.name } } };
+    name === "" ? {} : { context: { version: 1 as const, records: [], member: { name } } };
   const message: OrchestrationV2ConversationMessage = {
     createdBy: input.message.role === "user" ? "user" : "agent",
     creationSource: "server",
