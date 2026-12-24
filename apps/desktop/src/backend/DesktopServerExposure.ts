@@ -27,7 +27,10 @@ import * as DesktopManagedPolicy from "../app/DesktopManagedPolicy.ts";
 import * as DesktopAppSettings from "../settings/DesktopAppSettings.ts";
 import * as DesktopConfig from "../app/DesktopConfig.ts";
 import * as DesktopNetworkInterfaces from "./DesktopNetworkInterfaces.ts";
-import { resolveTailscaleAdvertisedEndpoints } from "./tailscaleEndpointProvider.ts";
+import {
+  hostRunsTailscale,
+  resolveTailscaleAdvertisedEndpoints,
+} from "./tailscaleEndpointProvider.ts";
 
 const TAILSCALE_STATUS_CACHE_TTL = Duration.seconds(60);
 
@@ -616,10 +619,10 @@ export const make = Effect.gen(function* () {
       customHttpsEndpointUrls: config.desktopHttpsEndpointUrls,
     });
 
-    // Spawning Mac App Store Tailscale can prompt for TCC access even when exposure is disabled.
-    if (state.mode !== "network-accessible" && !state.tailscaleServeEnabled) {
-      return coreEndpoints;
-    }
+    const shared = state.mode === "network-accessible" || state.tailscaleServeEnabled;
+    // Spawning Mac App Store Tailscale can prompt for TCC access even when exposure is disabled, so
+    // ask it only where its network is up, to offer turning sharing on.
+    if (!shared && !hostRunsTailscale(currentNetworkInterfaces)) return coreEndpoints;
 
     const tailscaleEndpoints = yield* resolveTailscaleAdvertisedEndpoints({
       port: state.port,
@@ -634,7 +637,13 @@ export const make = Effect.gen(function* () {
       Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, childProcessSpawner),
       Effect.provideService(HttpClient.HttpClient, httpClient),
     );
-    return [...coreEndpoints, ...tailscaleEndpoints];
+    return [
+      ...coreEndpoints,
+      // Unshared, this server listens on loopback only, so its tailnet IP opens nothing.
+      ...(shared
+        ? tailscaleEndpoints
+        : tailscaleEndpoints.filter((endpoint) => endpoint.status === "unavailable")),
+    ];
   }).pipe(Effect.withSpan("desktop.serverExposure.getAdvertisedEndpoints"));
 
   return DesktopServerExposure.of({

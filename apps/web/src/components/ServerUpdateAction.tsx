@@ -381,8 +381,7 @@ export function ServerUpdateAction({
     return <CrossTrackNote />;
   }
 
-  const manualCommand =
-    selfUpdate === null ? manualServerUpdateCommand(targetVersion, installation) : null;
+  const manualCommand = selfUpdate === null ? manualServerUpdateCommand() : null;
   const actionLabel =
     manualCommand !== null
       ? updatesInstall

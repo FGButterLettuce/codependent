@@ -5,6 +5,7 @@ import type { DesktopBridge } from "@t3tools/contracts";
 import { defaultInclude, defineConfig } from "vite-plus";
 import { Rolldown } from "vite-plus/pack";
 
+import { forkNamePlugin } from "../../scripts/lib/fork-name.ts";
 import { isDesktopRuntimeExternalDependency } from "../../scripts/lib/desktop-external-packages.ts";
 import { loadRepoEnv } from "../../scripts/lib/public-config.ts";
 
@@ -33,6 +34,10 @@ const publicConfigDefine = {
   __T3CODE_BUILD_CLERK_PUBLISHABLE_KEY__: JSON.stringify(clerkPublishableKey ?? ""),
   __T3CODE_BUILD_CONNECT_CONFIG__: JSON.stringify(connectConfig),
 };
+
+// Development pairs this app with a server run from source, which keeps upstream's names. The app
+// looks its own translations up while running, so `m` renames those instead.
+const renameFork = shouldLaunchElectronAfterPack ? [] : [forkNamePlugin({ keepMessages: true })];
 
 const PAGE_WORLD_MODULE = /[\\/]src[\\/]preview[\\/]PageWorld\.ts$/;
 
@@ -111,6 +116,7 @@ export default defineConfig({
       },
       outputOptions: { codeSplitting: false },
       entry: ["src/main.ts"],
+      plugins: renameFork,
       clean: true,
       deps: {
         alwaysBundle: (id) => !id.startsWith("node:") && !isMainProcessExternal(id),
@@ -133,6 +139,7 @@ export default defineConfig({
         "src/snapShot/RegionSnapShotWorker.ts",
         "src/snapShot/SnapShotAccessibilityWorker.ts",
       ],
+      plugins: renameFork,
       clean: false,
       deps: {
         alwaysBundle: (id) => !id.startsWith("node:") && !isMainProcessExternal(id),
@@ -148,6 +155,7 @@ export default defineConfig({
       sourcemap: true,
       outExtensions: () => ({ js: ".cjs" }),
       entry: ["src/boot.ts", "src/compileCache.ts", "src/serverCompileCache.ts"],
+      plugins: renameFork,
       clean: false,
       deps: {
         neverBundle: (id) => id === "./main.cjs" || id === "./compileCache.cjs",
@@ -161,6 +169,7 @@ export default defineConfig({
       outExtensions: () => ({ js: ".cjs" }),
       define: publicConfigDefine,
       entry: ["src/preload.ts"],
+      plugins: renameFork,
       deps: {
         // Sandboxed preloads cannot resolve imports inside ASAR; bundle Clerk's bridge.
         alwaysBundle: (id) => id === "@clerk/electron" || id.startsWith("@clerk/electron/"),
@@ -173,7 +182,7 @@ export default defineConfig({
       sourcemap: true,
       outExtensions: () => ({ js: ".cjs" }),
       entry: ["src/preview-pick-preload.ts"],
-      plugins: [pageWorldFunction()],
+      plugins: [pageWorldFunction(), ...renameFork],
       deps: {
         alwaysBundle: (id) => id === "@t3tools/shared/keybindingMatching",
       },
@@ -185,6 +194,7 @@ export default defineConfig({
       sourcemap: true,
       outExtensions: () => ({ js: ".cjs" }),
       entry: ["src/preview-pip-preload.ts"],
+      plugins: renameFork,
     },
     {
       // Sandboxed preloads must be self-contained, without shared runtime chunks.
@@ -194,6 +204,7 @@ export default defineConfig({
       sourcemap: true,
       outExtensions: () => ({ js: ".cjs" }),
       entry: ["src/mac-permission-preload.ts"],
+      plugins: renameFork,
     },
   ],
   test: {

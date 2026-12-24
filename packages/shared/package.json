@@ -454,6 +454,7 @@
       "types": "./src/imageDimensions.ts",
       "import": "./src/imageDimensions.ts"
     },
+    "./forkName": "./src/forkName.ts",
     "./fileTreeIcons": {
       "types": "./src/fileTreeIcons.ts",
       "import": "./src/fileTreeIcons.ts"

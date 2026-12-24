@@ -69,6 +69,8 @@ import {
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 const SSH_PROTOCOL_NAME = "SSH";
+// Setting a machine up over SSH downloads upstream's release onto it, so this fork does not offer it.
+const OFFERS_SSH: boolean = false;
 const EMPTY_DISCOVERED_SSH_HOSTS: ReadonlyArray<DesktopDiscoveredSshHost> = [];
 // known_hosts can list one host on several ports. Its own bracketed form keeps an IPv6
 // host's port separate from the address; no portless known_hosts entry has that form.
@@ -712,7 +714,7 @@ export function AddEnvironmentDialog({
                 description: gt`Enter a backend host and pairing code.`,
                 icon: <ChevronsLeftRightEllipsisIcon aria-hidden className="size-4" />,
               })}
-              {desktopBridge
+              {desktopBridge && OFFERS_SSH
                 ? renderConnectionModeCard({
                     mode: "ssh",
                     title: SSH_PROTOCOL_NAME,

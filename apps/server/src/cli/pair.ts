@@ -14,7 +14,7 @@ import { buildPairingAppLink } from "@t3tools/shared/remote";
 import * as OtelEnvironment from "@t3tools/shared/otelEnvironment";
 import {
   buildTailscaleHttpsBaseUrl,
-  DEFAULT_TAILSCALE_SERVE_PORT,
+  FORK_TAILSCALE_SERVE_PORT,
   ensureTailscaleServe,
   readTailscaleServeRootHolder,
   readTailscaleStatus,
@@ -380,7 +380,7 @@ const makePairServerConfig = Effect.fn(function* (input: {
     autoBootstrapProjectFromCwd: false,
     logWebSocketEvents: false,
     tailscaleServeEnabled: false,
-    tailscaleServePort: DEFAULT_TAILSCALE_SERVE_PORT,
+    tailscaleServePort: FORK_TAILSCALE_SERVE_PORT,
   });
 });
 
@@ -534,7 +534,7 @@ const tailscaleFlag = Flag.Boolean("tailscale").pipe(
 const tailscaleServePortFlag = Flag.Int("tailscale-serve-port").pipe(
   Flag.withSchema(PortSchema),
   Flag.withDescription("HTTPS port for Tailscale Serve when --tailscale is enabled."),
-  Flag.withDefault(DEFAULT_TAILSCALE_SERVE_PORT),
+  Flag.withDefault(FORK_TAILSCALE_SERVE_PORT),
 );
 
 const runPair = Effect.fn("pair.run")(function* (flags: {
@@ -564,7 +564,7 @@ const runPair = Effect.fn("pair.run")(function* (flags: {
     return yield* new IncompatibleServerProtocolError({
       serverVersion: target.descriptor.serverVersion,
       serverProtocolVersion,
-      pairCommand: `npx t3@${target.descriptor.serverVersion} pair${baseDirArgs}`,
+      pairCommand: `t3 pair${baseDirArgs}`,
     });
   }
 

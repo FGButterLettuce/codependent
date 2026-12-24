@@ -14,6 +14,7 @@ import pdfjsPkg from "pdfjs-dist/package.json" with { type: "json" };
 import { DEV_PROXIED_PATH_PREFIXES } from "@t3tools/shared/devProxy";
 
 import { cliTestFiles } from "../../scripts/lib/cli-test-files";
+import { FORK_NAME, forkNamePlugin } from "../../scripts/lib/fork-name";
 import { loadRepoEnv } from "../../scripts/lib/public-config";
 import { resolveTaggedSourceVersion } from "../../scripts/lib/tagged-source-version";
 import { thirdPartyLicensesPlugin } from "../../scripts/lib/third-party-licenses";
@@ -378,27 +379,6 @@ function bundledDevStableNamesPlugin(): Plugin {
   };
 }
 
-const FORK_NAME = "Codependent";
-
-// Shows this fork's name wherever upstream copy says "T3 Code". Doing it to the finished bundle
-// leaves the source and its translation catalogs as upstream wrote them, so merges stay small.
-function forkNamePlugin(): Plugin {
-  const rename = (text: string) => text.replaceAll("T3 Code", FORK_NAME);
-  return {
-    name: "codependent:name",
-    apply: "build",
-    enforce: "post",
-    generateBundle(_options, bundle) {
-      for (const [fileName, output] of Object.entries(bundle)) {
-        // License notices must keep the names their authors wrote.
-        if (/licen[sc]e/i.test(fileName)) continue;
-        if (output.type === "chunk") output.code = rename(output.code);
-        else if (typeof output.source === "string") output.source = rename(output.source);
-      }
-    },
-  };
-}
-
 // Stamps index.html's title with the name branding.ts resolves once the app
 // loads, so a tab opens on the right channel instead of flashing another's.
 // Desktop swaps in its injected branding from an inline script in index.html.
@@ -443,7 +423,6 @@ export default defineConfig(({ command, mode }) => {
     assetsInclude: ["**/*.wasm"],
     plugins: [
       bootstrapTitlePlugin(),
-      forkNamePlugin(),
       devCompressionPlugin(),
       desktopFrontendPlugin(),
       chunkCycleGuardPlugin(),
@@ -465,6 +444,9 @@ export default defineConfig(({ command, mode }) => {
       command === "build"
         ? import("@generaltranslation/compiler").then(({ vite }) => vite())
         : undefined,
+      // After GT, which looks translations up by a hash of upstream's words. A dev client talks to
+      // a server run from source, so neither is renamed there.
+      command === "build" && !builtDev ? forkNamePlugin() : undefined,
       react({ compiler: true }),
       tailwindPlugins(bundledDev),
       warmBundledDevPlugin(),
@@ -581,7 +563,13 @@ export default defineConfig(({ command, mode }) => {
         },
       },
     },
-    worker: { format: "es", plugins: () => [wholeCjkFontsOnlyPlugin()] },
+    worker: {
+      format: "es",
+      plugins: () => [
+        wholeCjkFontsOnlyPlugin(),
+        command === "build" && !builtDev ? forkNamePlugin() : undefined,
+      ],
+    },
     test: {
       projects: [
         ...(namesUnitTest === false ? [] : [defineProject(unitTestProject)]),

@@ -168,7 +168,7 @@ describe("t3 pair", () => {
                 if (String(input).startsWith(origin)) return fetch(input, init);
                 assert.equal(
                   String(input),
-                  "https://pair-test.tail.ts.net/.well-known/t3/environment",
+                  "https://pair-test.tail.ts.net:8444/.well-known/t3/environment",
                 );
                 return serving
                   ? Response.json(testDescriptor)
@@ -178,7 +178,7 @@ describe("t3 pair", () => {
           );
 
           expect(serving).toBe(true);
-          assert.include(output, "Pairing URL: https://pair-test.tail.ts.net/pair#token=");
+          assert.include(output, "Pairing URL: https://pair-test.tail.ts.net:8444/pair#token=");
         }),
       "::1",
     ).pipe(Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
@@ -203,9 +203,9 @@ describe("t3 pair", () => {
                   ? '{"BackendState":"Running","Self":{"DNSName":"host-a.tail.ts.net.","TailscaleIPs":["100.64.0.1"],"CapMap":{"https":null}}}'
                   : args[0] === "serve" && args[1] === "status"
                     ? JSON.stringify({
-                        TCP: { "443": { HTTPS: true } },
+                        TCP: { "8444": { HTTPS: true } },
                         Web: {
-                          "host-a.tail.ts.net:443": {
+                          "host-a.tail.ts.net:8444": {
                             Handlers: { "/": { Proxy: otherAppOrigin } },
                           },
                         },
@@ -470,10 +470,7 @@ describe("t3 pair", () => {
           ]);
           assert.isTrue(Exit.isFailure(exit));
           if (Exit.isFailure(exit)) {
-            assert.include(
-              String(Cause.squash(exit.cause)),
-              `t3@0.0.45 pair --base-dir ${baseDir}`,
-            );
+            assert.include(String(Cause.squash(exit.cause)), `t3 pair --base-dir ${baseDir}`);
           }
         }),
       "127.0.0.1",

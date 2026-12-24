@@ -57,6 +57,13 @@ import {
 
 const TRANSCRIPT_PREFIX_BYTES = 32 * 1024;
 
+// The official T3 Code app labels the sessions it starts, and keeps its files in its own folder.
+// Its work stays its own: none of it is offered here. Spelled in halves so the build, which renames
+// this app, leaves them naming that one.
+const UPSTREAM_CLAUDE_ENTRYPOINT = ["t", "3-code"].join("");
+const UPSTREAM_CODEX_ORIGINATOR = ["T", "3 Code"].join("");
+const UPSTREAM_HOME = ["/.t", "3/"].join("");
+
 class TranscriptParseError extends Schema.TaggedError<TranscriptParseError>()(
   "TranscriptParseError",
   { filePath: Schema.String, cause: Schema.Defect() },
@@ -184,10 +191,12 @@ const selectTranscriptPath = createTranscriptJsonSelector(TranscriptRecord);
 // Only the fields extractCwd reads, so a cwd record carrying a large image stays small in memory.
 const selectCwdPath = createTranscriptJsonSelector(
   Schema.Struct({
+    entrypoint: Schema.String,
     cwd: Schema.String,
     type: Schema.String,
     payload: Schema.Struct({
       cwd: Schema.String,
+      originator: Schema.String,
       source: Schema.Struct({ subagent: Schema.Null, subAgent: Schema.Null }),
     }),
   }),
@@ -974,7 +983,8 @@ function isT3ManagedWorktree(
   const normalized = normalizeForWorktreeMatch(candidatePath, caseFold);
   return (
     normalized.startsWith(normalizeForWorktreeMatch(worktreesDir, caseFold)) ||
-    normalized.includes("/.t3/worktrees/")
+    normalized.includes("/.t3/worktrees/") ||
+    normalized.includes(UPSTREAM_HOME)
   );
 }
 
@@ -992,6 +1002,9 @@ function extractCwd(parsed: unknown, source: AgentSessionSource): string | null 
   const payload = record.payload;
   if (typeof payload === "object" && payload !== null) {
     if (source === "codex" && record.type === "session_meta") {
+      if ((payload as Record<string, unknown>).originator === UPSTREAM_CODEX_ORIGINATOR) {
+        return false;
+      }
       const sessionSource = (payload as Record<string, unknown>).source;
       if (
         typeof sessionSource === "object" &&
@@ -1399,9 +1412,14 @@ export const make = Effect.gen(function* () {
             // Claude writes cwd before message, so a record with a large image need not be read to its end.
             // Pi uses a small header, which must be complete before its cwd is trusted.
             let topLevelCwd: string | null = null;
+            // Claude writes entrypoint just before cwd.
+            let startedByUpstream = false;
             const createReader = () =>
               createTranscriptJsonReader(reserveSelected, selectCwdPath, {
                 onTopLevelString: (key, value) => {
+                  if (key === "entrypoint" && value === UPSTREAM_CLAUDE_ENTRYPOINT) {
+                    startedByUpstream = true;
+                  }
                   if (source !== "pi" && key === "cwd" && value.trim().length > 0) {
                     topLevelCwd ??= value;
                   }
@@ -1439,6 +1457,7 @@ export const make = Effect.gen(function* () {
                 if (end > start) {
                   recordStarted = true;
                   reader.write(decoder.decode(chunk.subarray(start, end), { stream: true }));
+                  if (startedByUpstream) return false;
                   if (topLevelCwd !== null) return reserveRecord() ? topLevelCwd : null;
                 }
                 if (newline === -1) return undefined;

@@ -53,7 +53,7 @@ const makeDesktopBootstrap = (
   host: "127.0.0.1",
   desktopBootstrapToken: "desktop-bootstrap-token",
   tailscaleServeEnabled: false,
-  tailscaleServePort: 443,
+  tailscaleServePort: 8444,
   ...overrides,
 });
 
@@ -288,7 +288,7 @@ it.layer(NodeServices.layer)("cli config resolution", (it) => {
           noBrowser: false,
           desktopBootstrapToken: "desktop-token",
           tailscaleServeEnabled: false,
-          tailscaleServePort: 443,
+          tailscaleServePort: 8444,
         }),
       );
       const derivedPaths = yield* deriveExplicitServerPaths(
@@ -350,7 +350,7 @@ it.layer(NodeServices.layer)("cli config resolution", (it) => {
         autoBootstrapProjectFromCwd: true,
         logWebSocketEvents: true,
         tailscaleServeEnabled: false,
-        tailscaleServePort: 443,
+        tailscaleServePort: 8444,
       });
     }),
   );
@@ -450,7 +450,7 @@ it.layer(NodeServices.layer)("cli config resolution", (it) => {
         autoBootstrapProjectFromCwd: false,
         logWebSocketEvents: false,
         tailscaleServeEnabled: false,
-        tailscaleServePort: 443,
+        tailscaleServePort: 8444,
       });
     }),
   );

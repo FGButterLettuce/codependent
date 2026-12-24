@@ -3148,21 +3148,26 @@ const resolveCurrentMember = Effect.fn("ws.resolveCurrentMember")(function* (
   session: EnvironmentAuth.AuthenticatedSession,
 ) {
   const sessions = yield* SessionStore.SessionStore;
-  const hostName =
+  const serverSettings = yield* ServerSettings.ServerSettingsService;
+  const fallbackHostName =
     (yield* Config.String("CODEPENDENT_NAME").pipe(
       Config.withDefault(""),
       Effect.orElseSucceed(() => ""),
     )) ||
     (yield* HostProcess.Username) ||
     "Host";
-  return sessions.listActive().pipe(
-    Effect.map((active) => active.map((entry) => entry.subject)),
+  return Effect.all({
     // A failed read must not lose the message. A member still posts under their own name.
-    Effect.orElseSucceed((): ReadonlyArray<string> => []),
-    Effect.map((activeSubjects) =>
-      memberForSession({ subject: session.subject, activeSubjects, hostName }),
+    activeSubjects: sessions.listActive().pipe(
+      Effect.map((active) => active.map((entry) => entry.subject)),
+      Effect.orElseSucceed((): ReadonlyArray<string> => []),
     ),
-  );
+    // The name typed in the app wins over the one the server was started with.
+    hostName: serverSettings.getSettings.pipe(
+      Effect.map((settings) => settings.hostMemberName || fallbackHostName),
+      Effect.orElseSucceed(() => fallbackHostName),
+    ),
+  }).pipe(Effect.map((input) => memberForSession({ subject: session.subject, ...input })));
 });
 
 export const layerOrchestrationDispatchWsRpc = (options: {
@@ -3466,7 +3471,6 @@ const layerWsRpc = (
         const providerAuth = yield* ProviderAuthService.ProviderAuthService;
         const providerInstallation = yield* ProviderInstallation.ProviderInstallation;
         const serverSelfUpdate = yield* ServerSelfUpdate.ServerSelfUpdate;
-        const npmRelease = yield* NpmRelease.NpmRelease;
         const config = yield* ServerConfig.ServerConfig;
         const storageCleanup = yield* StorageCleanup.StorageCleanup;
         const databaseStorage = yield* DatabaseStorage.DatabaseStorage;
@@ -4291,7 +4295,8 @@ const layerWsRpc = (
           [WS_METHODS.providerInstallSubscribe]: (input) => providerInstallation.subscribe(input),
           [WS_METHODS.providerInstallRemove]: (input) => providerInstallation.remove(input),
           [WS_METHODS.serverUpdateServer]: (input) => serverSelfUpdate.update(input),
-          [WS_METHODS.serverGetNpmRelease]: (input) => npmRelease.get(input),
+          // This fork is not on npm: another publisher could own whatever carries its name there.
+          [WS_METHODS.serverGetNpmRelease]: () => Effect.succeed(null),
           [WS_METHODS.serverUpdateServerWithProgress]: (input) =>
             ServerSelfUpdate.updateProgressStream(serverSelfUpdate, input),
           [WS_METHODS.serverCommitDesktopUpdate]: (input) =>

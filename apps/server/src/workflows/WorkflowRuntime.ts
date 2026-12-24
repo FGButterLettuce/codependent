@@ -180,6 +180,7 @@ const evaluate = async (url: string, evaluation: Evaluation): Promise<ReadonlyAr
   }) as typeof api.workflow;
   Object.assign(globalThis, {
     T3: { ...t3, workflow },
+    Codependent: { ...t3, workflow },
     Effect: effect,
     Schema: schema,
     Option: option,

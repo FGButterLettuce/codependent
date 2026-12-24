@@ -41,6 +41,7 @@ import {
   PlusIcon,
   SmartphoneIcon,
   TerminalIcon,
+  UsersIcon,
 } from "lucide-react";
 import { msg, T, useGT, useLocale, useMessages, Var, plural, part } from "gt-react";
 import { useEffect, useEffectEvent, useId, useRef, useState, type ReactNode } from "react";
@@ -52,7 +53,6 @@ import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { usePersistEnvironmentProviderInstanceMutation } from "../../hooks/useSettings";
 import { useCloudLinkState } from "../../cloud/cloudLinkState";
 import { hasCloudPublicConfig } from "../../cloud/publicConfig";
-import { PRIVACY_POLICY_URL } from "../../legalLinks";
 import { workspaceAreaProps } from "../../lib/workspaceFocus";
 import { retryClerkLoad, useClerkLoadFailed } from "../clerk/clerkLoadFailure";
 import { useT3ConnectAuthPrompt } from "../clerk/useT3ConnectAuthPrompt";
@@ -90,11 +90,7 @@ import { newProjectId, randomUUID } from "../../lib/utils";
 import { agentSessionImport } from "../../state/agentSessions";
 import { readProjects, useProjects, waitForProject } from "../../state/entities";
 import { useEnvironmentIdentities, usePrimaryEnvironmentId } from "../../state/environments";
-import {
-  managedInstanceLocks,
-  managedTelemetryOffMessage,
-  useManagedPolicy,
-} from "../../state/managedPolicy";
+import { managedInstanceLocks, useManagedPolicy } from "../../state/managedPolicy";
 import { appAtomRegistry } from "../../rpc/atomRegistry";
 import { useProjectScans } from "../../onboarding/useProjectScans";
 import { projectEnvironment } from "../../state/projects";
@@ -120,6 +116,7 @@ import {
   useWelcomeSetup,
 } from "./WelcomeAgentSetup";
 import { ACPRegistryIcon } from "../Icons";
+import { openPeopleDialog } from "../people/peopleDialogStore";
 import { Button, InlineButton } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../ui/collapsible";
@@ -354,6 +351,7 @@ export function WelcomePage({
                 )}
               </div>
             ) : null}
+            {isPrimary ? <PeopleSection /> : null}
             {projectsOpen && showPhone ? <PhoneSection environmentId={environmentId} /> : null}
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
               {projectsOpen ? (
@@ -393,7 +391,6 @@ export function WelcomePage({
                 </Button>
               </div>
             </div>
-            <TelemetryNotice environmentId={environmentId} />
           </div>
         </div>
       </div>
@@ -439,45 +436,6 @@ function WelcomeHeadline({
       </h1>
       {action}
     </div>
-  );
-}
-
-function TelemetryNotice({ environmentId }: { readonly environmentId: EnvironmentId }) {
-  const messages = useMessages();
-  const telemetryOff = managedTelemetryOffMessage(useManagedPolicy(environmentId), messages);
-  return (
-    <p className="mt-auto pt-12 text-2xs leading-relaxed text-muted-foreground/70">
-      {telemetryOff === undefined ? (
-        <T>
-          T3 Code collects pseudonymous product usage data to improve the app. To opt out, see the{" "}
-          <a
-            className="underline decoration-current/40 underline-offset-2 hover:text-muted-foreground"
-            href={PRIVACY_POLICY_URL}
-            target="_blank"
-            rel="noreferrer noopener"
-          >
-            privacy policy
-          </a>
-          .
-        </T>
-      ) : (
-        <>
-          {telemetryOff}{" "}
-          <T>
-            See the{" "}
-            <a
-              className="underline decoration-current/40 underline-offset-2 hover:text-muted-foreground"
-              href={PRIVACY_POLICY_URL}
-              target="_blank"
-              rel="noreferrer noopener"
-            >
-              privacy policy
-            </a>
-            .
-          </T>
-        </>
-      )}
-    </p>
   );
 }
 
@@ -1229,6 +1187,28 @@ function ProjectsSection({
       {visibleImportError ? (
         <p className="pt-1 pl-8 text-sm text-destructive">{m(visibleImportError)}</p>
       ) : null}
+    </WelcomeSection>
+  );
+}
+
+function PeopleSection() {
+  const gt = useGT();
+  return (
+    <WelcomeSection title={gt`People`}>
+      <div className="flex min-h-10 items-center gap-3 py-1">
+        <RowIcon>
+          <UsersIcon className="size-4" />
+        </RowIcon>
+        <span className="min-w-0 flex-1 text-sm font-medium text-foreground">
+          <T>Work with people you trust</T>
+        </span>
+        <Button variant="ghost-muted" size="xs" onClick={() => openPeopleDialog("join")}>
+          <T>I have an invite</T>
+        </Button>
+        <Button variant="outline" size="xs" onClick={() => openPeopleDialog("invite")}>
+          <T>Invite people</T>
+        </Button>
+      </div>
     </WelcomeSection>
   );
 }

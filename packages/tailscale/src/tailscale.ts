@@ -12,6 +12,8 @@ import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
 export const DEFAULT_TAILSCALE_SERVE_PORT = 443;
+/** What this fork asks for. Upstream takes 443, and both apps can run on one computer. */
+export const FORK_TAILSCALE_SERVE_PORT = 8444;
 /**
  * Bounds `tailscale status` and `tailscale debug prefs`. Allows the 1.8-2.6 s
  * `tailscale status` has been measured at when T3 Code spawns it on Windows.
@@ -31,6 +33,33 @@ const TAILSCALE_PROBE_TIMEOUT = Duration.millis(2_500);
 
 const tailscaleCommandForPlatform = (platform: NodeJS.Platform): "tailscale" | "tailscale.exe" =>
   platform === "win32" ? "tailscale.exe" : "tailscale";
+
+/** Where Tailscale's Mac app keeps the command. Its installer does not put it on PATH. */
+const MAC_APP_EXECUTABLE = "/Applications/Tailscale.app/Contents/MacOS/Tailscale";
+
+const spawnTailscale = Effect.fn("tailscale.spawn")(function* (
+  args: ReadonlyArray<string>,
+  options: ChildProcess.CommandOptions,
+) {
+  const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+  const platform = yield* HostProcess.Platform;
+  const spawned = spawner.spawn(
+    ChildProcess.make(tailscaleCommandForPlatform(platform), [...args], options),
+  );
+  if (platform !== "darwin") return yield* spawned;
+  return yield* spawned.pipe(
+    Effect.catchReason("PlatformError", "NotFound", () =>
+      spawner.spawn(
+        ChildProcess.make(MAC_APP_EXECUTABLE, [...args], {
+          ...options,
+          // Without this the same file opens the app instead of acting as the command.
+          env: { ...options.env, TAILSCALE_BE_CLI: "1" },
+          extendEnv: true,
+        }),
+      ),
+    ),
+  );
+});
 
 const TailscaleCommandContext = {
   executable: Schema.Literals(["tailscale", "tailscale.exe"]),
@@ -247,7 +276,6 @@ const readTailscaleOutput = Effect.fn("tailscale.readTailscaleOutput")(function*
   args: readonly string[],
   timeout: Duration.Duration = TAILSCALE_STATUS_TIMEOUT,
 ) {
-  const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const hostPlatform = yield* HostProcess.Platform;
   const executable = tailscaleCommandForPlatform(hostPlatform);
   const commandContext = {
@@ -255,11 +283,8 @@ const readTailscaleOutput = Effect.fn("tailscale.readTailscaleOutput")(function*
     subcommand,
     argumentCount: args.length,
   };
-  const command = ChildProcess.make(executable, [...args], {
-    forceKillAfter: TAILSCALE_KILL_GRACE,
-  });
   return yield* Effect.gen(function* () {
-    const child = yield* spawner.spawn(command).pipe(
+    const child = yield* spawnTailscale(args, { forceKillAfter: TAILSCALE_KILL_GRACE }).pipe(
       Effect.mapError((cause) => new TailscaleCommandSpawnError({ ...commandContext, cause })),
       // Spawning can also fail as a defect rather than a typed error - a
       // non-directory entry on PATH makes node throw ENOTDIR synchronously.
@@ -401,7 +426,6 @@ const runTailscaleCommand = Effect.fn("tailscale.runTailscaleCommand")(function*
   args: readonly string[],
   timeoutInput: Duration.Input,
 ): Effect.fn.Return<void, TailscaleCommandError, ChildProcessSpawner.ChildProcessSpawner> {
-  const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const hostPlatform = yield* HostProcess.Platform;
   const executable = tailscaleCommandForPlatform(hostPlatform);
   const commandContext = {
@@ -411,14 +435,12 @@ const runTailscaleCommand = Effect.fn("tailscale.runTailscaleCommand")(function*
   };
   const timeout = Duration.fromInputUnsafe(timeoutInput);
   return yield* Effect.gen(function* () {
-    const child = yield* spawner
-      .spawn(ChildProcess.make(executable, args, { forceKillAfter: TAILSCALE_KILL_GRACE }))
-      .pipe(
-        Effect.mapError((cause) => new TailscaleCommandSpawnError({ ...commandContext, cause })),
-        Effect.catchDefect((cause) =>
-          Effect.fail(new TailscaleCommandSpawnError({ ...commandContext, cause })),
-        ),
-      );
+    const child = yield* spawnTailscale(args, { forceKillAfter: TAILSCALE_KILL_GRACE }).pipe(
+      Effect.mapError((cause) => new TailscaleCommandSpawnError({ ...commandContext, cause })),
+      Effect.catchDefect((cause) =>
+        Effect.fail(new TailscaleCommandSpawnError({ ...commandContext, cause })),
+      ),
+    );
     // An unread stdout pipe fills on a long success summary and blocks the child before it exits.
     const [, stderr, exitCode] = yield* Effect.all(
       [

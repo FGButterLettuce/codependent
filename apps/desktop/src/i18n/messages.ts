@@ -1,6 +1,7 @@
 import { resolveLocale } from "@t3tools/client-runtime/locales";
+import { forkText } from "@t3tools/shared/forkName";
 import * as Effect from "effect/Effect";
-import { initializeGT, setLocale } from "gt-i18n";
+import { initializeGT, m as resolveMessage, setLocale } from "gt-i18n";
 
 import * as ElectronApp from "../electron/ElectronApp.ts";
 
@@ -10,7 +11,13 @@ import * as ElectronApp from "../electron/ElectronApp.ts";
  * listener after each switch to a different UI language. Import both from here, not from
  * gt-i18n: this module sets GT up, so English renders before a language is applied.
  */
-export { m, onLocaleChange } from "gt-i18n";
+export { onLocaleChange } from "gt-i18n";
+
+/** GT finds a translation by a hash of upstream's words, so this fork's name goes in afterwards. */
+export const m: typeof resolveMessage = ((...input: Parameters<typeof resolveMessage>) => {
+  const message: unknown = resolveMessage(...input);
+  return typeof message === "string" ? forkText(message) : message;
+}) as typeof resolveMessage;
 
 const DEFAULT_LOCALE = "en";
 

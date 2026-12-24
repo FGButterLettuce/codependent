@@ -172,7 +172,7 @@ const logBackendObservabilitySettingsReadFailure = (
 };
 
 function resourceMonitorBinaryName(platform: NodeJS.Platform): string {
-  return platform === "win32" ? "t3-resource-monitor.exe" : "t3-resource-monitor";
+  return platform === "win32" ? "codependent-resource-monitor.exe" : "codependent-resource-monitor";
 }
 
 const resolveResourceMonitorPath = Effect.fn(
@@ -622,7 +622,7 @@ const resolveWslStartConfig = Effect.fn("desktop.backendConfiguration.resolveWsl
     desktopReadinessSecret: input.readiness.secret,
     // PortSchema rejects 0 even when Tailscale Serve is disabled.
     tailscaleServeEnabled: false,
-    tailscaleServePort: 443,
+    tailscaleServePort: 8444,
     ...buildObservabilityFragment(input.observabilitySettings),
   };
 

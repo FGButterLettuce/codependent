@@ -50,6 +50,11 @@ function isTailscaleInterface(
   );
 }
 
+export const hostRunsTailscale = (networkInterfaces: NetworkInterfaces) =>
+  Object.entries(networkInterfaces).some(
+    ([name, addresses]) => addresses !== undefined && isTailscaleInterface(name, addresses),
+  );
+
 function resolveTailscaleIpAdvertisedEndpoints(input: {
   readonly port: number;
   readonly networkInterfaces: NetworkInterfaces;
@@ -64,11 +69,8 @@ function resolveTailscaleIpAdvertisedEndpoints(input: {
     input.status?.running === false ? [] : (input.status?.tailnetIpv4Addresses ?? []);
   // An unclaimed CGNAT address is offered as a VPN route only when the host shows no Tailscale
   // identity; the address alone does not show which network it came from.
-  const hostRunsTailscale =
-    tailnetIpv4Addresses.length > 0 ||
-    interfaces.some(
-      ([name, addresses]) => addresses !== undefined && isTailscaleInterface(name, addresses),
-    );
+  const tailscaleIsUp =
+    tailnetIpv4Addresses.length > 0 || hostRunsTailscale(input.networkInterfaces);
 
   for (const [interfaceName, interfaceAddresses] of interfaces) {
     if (!interfaceAddresses) continue;
@@ -81,7 +83,7 @@ function resolveTailscaleIpAdvertisedEndpoints(input: {
       if (seen.has(address.address)) continue;
       const isTailscaleAddress =
         onTailscaleInterface || tailnetIpv4Addresses.includes(address.address);
-      if (!isTailscaleAddress && hostRunsTailscale) continue;
+      if (!isTailscaleAddress && tailscaleIsUp) continue;
       seen.add(address.address);
 
       const httpBaseUrl = `http://${address.address}:${input.port}`;

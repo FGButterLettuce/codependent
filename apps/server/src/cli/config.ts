@@ -1,4 +1,5 @@
 import * as NetService from "@t3tools/shared/Net";
+import { FORK_TAILSCALE_SERVE_PORT } from "@t3tools/tailscale";
 import { isWildcardHost, normalizeHostname } from "@t3tools/shared/hostClassification";
 import {
   OtlpHeadersFromString,
@@ -345,7 +346,7 @@ export const resolveServerConfig = Effect.fn("config.resolveServerConfig")(funct
       Option.fromUndefinedOr(env.tailscaleServePort),
       Option.fromUndefinedOr(bootstrap?.tailscaleServePort),
     ),
-    () => 443,
+    () => FORK_TAILSCALE_SERVE_PORT,
   );
   const staticDir = devUrl ? undefined : yield* ServerConfig.resolveStaticDir();
   const explicitHost = resolveOptionPrecedence(

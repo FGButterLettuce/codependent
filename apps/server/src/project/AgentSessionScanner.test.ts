@@ -383,6 +383,47 @@ it.layer(NodeServices.layer)("AgentSessionScanner", (it) => {
       }),
     );
 
+    it.effect("offers nothing the official T3 Code app started or keeps", () =>
+      Effect.gen(function* () {
+        const path = yield* Path.Path;
+        const claudeHomePath = yield* makeTempDir("t3code-claude-home-");
+        const codexHomePath = yield* makeTempDir("t3code-codex-home-");
+        const own = yield* makeTempDir("t3code-workspace-own-");
+        const theirs = yield* makeTempDir("t3code-workspace-theirs-");
+        const home = yield* makeTempDir("t3code-workspace-home-");
+        const kept = path.join(home, ".t3", "scratch", "a-thread");
+        yield* writeTranscript({
+          filePath: path.join(kept, "README.md"),
+          contents: "kept",
+          mtimeMs: Date.parse("2026-01-01T00:00:00.000Z"),
+        });
+        const claude = (cwd: string, entrypoint: string) =>
+          `${JSON.stringify({ type: "user", sessionId: "s", entrypoint, cwd, message: { role: "user", content: "hi" } })}\n`;
+        const codex = (cwd: string, originator: string) =>
+          `${JSON.stringify({ type: "session_meta", payload: { id: "c", originator, cwd } })}\n`;
+        const files: ReadonlyArray<readonly [string, string]> = [
+          [path.join(claudeHomePath, "projects", "-own", "a.jsonl"), claude(own, "cli")],
+          [path.join(claudeHomePath, "projects", "-theirs", "b.jsonl"), claude(theirs, "t3-code")],
+          [path.join(claudeHomePath, "projects", "-kept", "c.jsonl"), claude(kept, "cli")],
+          [
+            path.join(codexHomePath, "sessions", "2026", "01", "02", "rollout-d.jsonl"),
+            codex(theirs, "T3 Code"),
+          ],
+        ];
+        for (const [filePath, contents] of files) {
+          yield* writeTranscript({
+            filePath,
+            contents,
+            mtimeMs: Date.parse("2026-01-02T00:00:00.000Z"),
+          });
+        }
+
+        const result = yield* runScan({ claudeHomePath, codexHomePath });
+
+        expect(result.candidates.map((candidate) => candidate.path)).toEqual([own]);
+      }),
+    );
+
     it.effect("merges the same cwd seen by both agents and flags imported projects", () =>
       Effect.gen(function* () {
         const path = yield* Path.Path;

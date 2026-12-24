@@ -262,7 +262,7 @@ const makeTest = Effect.fn("ServerConfig.makeTest")(function* (
     autoBootstrapProjectFromCwd: false,
     logWebSocketEvents: false,
     tailscaleServeEnabled: false,
-    tailscaleServePort: 443,
+    tailscaleServePort: 8444,
     port: 0,
     host: undefined,
     desktopBootstrapToken: undefined,
