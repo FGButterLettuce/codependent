@@ -108,7 +108,12 @@ function ColorChoice({
           aria-label={color === null ? none : messages(ROOM_COLOR_NAMES[color])}
           data-room-color={color ?? undefined}
           onClick={() => onChange(color)}
-          className="grid size-8 cursor-pointer place-items-center rounded-full border bg-(--room-fill,var(--background)) text-(--room-ink,var(--foreground)) focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground"
+          className={cn(
+            "grid size-8 cursor-pointer place-items-center rounded-full border focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground",
+            color === null
+              ? "bg-(--theme-background) text-foreground"
+              : "bg-(--room-fill) text-(--room-ink)",
+          )}
         >
           {value === color ? <CheckIcon aria-hidden className="size-4" /> : null}
         </button>

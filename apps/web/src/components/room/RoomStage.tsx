@@ -11,6 +11,7 @@ import { useAgentAway, useRoomLook, useThreadAgent, useRoomScene } from "~/state
 import { AGENT_STYLES } from "./agentStyles";
 import { playClap } from "./clapSound";
 import { AgentFace } from "./Face";
+import { useShownRoomColor } from "./RoomTint";
 import { Wallpaper } from "./Wallpaper";
 
 const SCENE_MS = 3_200;
@@ -26,7 +27,9 @@ export function RoomBackdrop({
 }) {
   const look = useRoomLook(environmentId);
   const away = useAgentAway(environmentId, threadId);
-  return <Wallpaper wallpaper={look?.wallpaper ?? DEFAULT_ROOM_WALLPAPER} away={away !== null} />;
+  const color = useShownRoomColor();
+  const wallpaper = look?.wallpaper ?? DEFAULT_ROOM_WALLPAPER;
+  return <Wallpaper wallpaper={{ ...wallpaper, color }} away={away !== null} />;
 }
 
 /** The agent's exits and entrances, played for everyone with the thread open. */

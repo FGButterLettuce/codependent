@@ -284,9 +284,10 @@ function resolveBrowserChromeSurface(): HTMLElement {
 
 export function syncBrowserChromeTheme() {
   if (typeof document === "undefined" || typeof getComputedStyle === "undefined") return;
-  const rootStyles = getComputedStyle(document.documentElement);
+  // The body holds the theme's colors after a wallpaper color tinted them.
+  const themeStyles = getComputedStyle(document.body);
   const themeChromeColor = document.documentElement.dataset.themeId
-    ? normalizeThemeColor(rootStyles.getPropertyValue("--app-chrome-background"))
+    ? normalizeThemeColor(themeStyles.getPropertyValue("--app-chrome-background"))
     : null;
   const surfaceColor = normalizeThemeColor(
     getComputedStyle(resolveBrowserChromeSurface()).backgroundColor,

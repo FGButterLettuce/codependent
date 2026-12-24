@@ -1737,6 +1737,7 @@ html[data-theme-id="t3-chat"] [data-app-sidebar] {
 
 /* Recompute contrast wherever a subtree owns its own semantic color palette. */
 :root,
+html[data-room-color] body,
 [data-app-sidebar] {
   --contrast-toolbar-foreground: color-mix(
     in oklab,
@@ -2932,60 +2933,70 @@ code {
 
 /* The room: colors people and the agent pick, and the wallpaper behind a thread. */
 [data-room-color="red"] {
+  --room-hue: 22;
   --room-fill: var(--color-red-400);
   --room-ink: var(--color-red-950);
   --room-name: var(--color-red-700);
   --room-name-dark: var(--color-red-300);
 }
 [data-room-color="orange"] {
+  --room-hue: 56;
   --room-fill: var(--color-orange-400);
   --room-ink: var(--color-orange-950);
   --room-name: var(--color-orange-700);
   --room-name-dark: var(--color-orange-300);
 }
 [data-room-color="amber"] {
+  --room-hue: 85;
   --room-fill: var(--color-amber-300);
   --room-ink: var(--color-amber-950);
   --room-name: var(--color-amber-800);
   --room-name-dark: var(--color-amber-300);
 }
 [data-room-color="lime"] {
+  --room-hue: 126;
   --room-fill: var(--color-lime-300);
   --room-ink: var(--color-lime-950);
   --room-name: var(--color-lime-800);
   --room-name-dark: var(--color-lime-300);
 }
 [data-room-color="green"] {
+  --room-hue: 152;
   --room-fill: var(--color-green-400);
   --room-ink: var(--color-green-950);
   --room-name: var(--color-green-700);
   --room-name-dark: var(--color-green-300);
 }
 [data-room-color="teal"] {
+  --room-hue: 182;
   --room-fill: var(--color-teal-400);
   --room-ink: var(--color-teal-950);
   --room-name: var(--color-teal-700);
   --room-name-dark: var(--color-teal-300);
 }
 [data-room-color="sky"] {
+  --room-hue: 233;
   --room-fill: var(--color-sky-400);
   --room-ink: var(--color-sky-950);
   --room-name: var(--color-sky-700);
   --room-name-dark: var(--color-sky-300);
 }
 [data-room-color="indigo"] {
+  --room-hue: 277;
   --room-fill: var(--color-indigo-400);
   --room-ink: var(--color-indigo-950);
   --room-name: var(--color-indigo-700);
   --room-name-dark: var(--color-indigo-300);
 }
 [data-room-color="violet"] {
+  --room-hue: 294;
   --room-fill: var(--color-violet-400);
   --room-ink: var(--color-violet-950);
   --room-name: var(--color-violet-700);
   --room-name-dark: var(--color-violet-300);
 }
 [data-room-color="pink"] {
+  --room-hue: 350;
   --room-fill: var(--color-pink-400);
   --room-ink: var(--color-pink-950);
   --room-name: var(--color-pink-700);
@@ -3000,9 +3011,198 @@ code {
   --room-bubble: color-mix(in oklab, var(--room-fill) 34%, #1b1718);
 }
 
+/* A wallpaper color reaches the whole app, the way a theme does. Every surface of the current theme
+   keeps its lightness, so contrast stays as the theme set it, and takes the color's hue. The root
+   holds the theme's own values, so the tinted ones apply from the body down. */
+html {
+  --theme-background: var(--background);
+}
+html[data-room-color] {
+  --room-line-chroma: 0.03;
+  --room-text-chroma: 0.025;
+  --room-action: var(--room-name);
+  --room-action-foreground: white;
+  --tinted-background: oklch(
+    from var(--background) l min(l * 0.17, (1 - l) * 0.35, 0.04) var(--room-hue) / alpha
+  );
+  --tinted-app-chrome-background: oklch(
+    from var(--app-chrome-background) l min(l * 0.17, (1 - l) * 0.35, 0.04) var(--room-hue) / alpha
+  );
+  --tinted-toolbar-background: oklch(
+    from var(--toolbar-background) l min(l * 0.17, (1 - l) * 0.35, 0.04) var(--room-hue) / alpha
+  );
+  --tinted-surface-raised: oklch(
+    from var(--surface-raised) l min(l * 0.17, (1 - l) * 0.35, 0.04) var(--room-hue) / alpha
+  );
+  --tinted-card: oklch(
+    from var(--card) l min(l * 0.17, (1 - l) * 0.35, 0.04) var(--room-hue) / alpha
+  );
+  --tinted-popover: oklch(
+    from var(--popover) l min(l * 0.17, (1 - l) * 0.35, 0.04) var(--room-hue) / alpha
+  );
+  --tinted-secondary: oklch(
+    from var(--secondary) l min(l * 0.17, (1 - l) * 0.35, 0.04) var(--room-hue) / alpha
+  );
+  --tinted-muted: oklch(
+    from var(--muted) l min(l * 0.17, (1 - l) * 0.35, 0.04) var(--room-hue) / alpha
+  );
+  --tinted-accent: oklch(
+    from var(--accent) l min(l * 0.17, (1 - l) * 0.35, 0.04) var(--room-hue) / alpha
+  );
+  --tinted-message-surface: oklch(
+    from var(--message-surface) l min(l * 0.17, (1 - l) * 0.35, 0.04) var(--room-hue) / alpha
+  );
+  --tinted-code-background: oklch(
+    from var(--code-background) l min(l * 0.17, (1 - l) * 0.35, 0.04) var(--room-hue) / alpha
+  );
+  --tinted-terminal-background: oklch(
+    from var(--terminal-background) l min(l * 0.17, (1 - l) * 0.35, 0.04) var(--room-hue) / alpha
+  );
+  --tinted-sidebar: oklch(
+    from var(--sidebar) l min(l * 0.17, (1 - l) * 0.35, 0.04) var(--room-hue) / alpha
+  );
+  --tinted-sidebar-control-surface: oklch(
+    from var(--sidebar-control-surface) l min(l * 0.17, (1 - l) * 0.35, 0.04) var(--room-hue) /
+      alpha
+  );
+  --tinted-sidebar-row-hover: oklch(
+    from var(--sidebar-row-hover) l min(l * 0.17, (1 - l) * 0.35, 0.04) var(--room-hue) / alpha
+  );
+  --tinted-sidebar-row-active: oklch(
+    from var(--sidebar-row-active) l min(l * 0.17, (1 - l) * 0.35, 0.04) var(--room-hue) / alpha
+  );
+  --tinted-sidebar-row-selected: oklch(
+    from var(--sidebar-row-selected) l min(l * 0.17, (1 - l) * 0.35, 0.04) var(--room-hue) / alpha
+  );
+  --tinted-toolbar-control: oklch(
+    from var(--toolbar-control) l min(l * 0.17, (1 - l) * 0.35, 0.04) var(--room-hue) / alpha
+  );
+  --tinted-toolbar-control-hover: oklch(
+    from var(--toolbar-control-hover) l min(l * 0.17, (1 - l) * 0.35, 0.04) var(--room-hue) / alpha
+  );
+  --tinted-app-scrollbar-thumb: oklch(
+    from var(--app-scrollbar-thumb) l var(--room-line-chroma) var(--room-hue) / alpha
+  );
+  --tinted-app-scrollbar-thumb-hover: oklch(
+    from var(--app-scrollbar-thumb-hover) l var(--room-line-chroma) var(--room-hue) / alpha
+  );
+  --tinted-border: oklch(from var(--border) l var(--room-line-chroma) var(--room-hue) / alpha);
+  --tinted-input: oklch(from var(--input) l var(--room-line-chroma) var(--room-hue) / alpha);
+  --tinted-toolbar-border: oklch(
+    from var(--toolbar-border) l var(--room-line-chroma) var(--room-hue) / alpha
+  );
+  --tinted-sidebar-border: oklch(
+    from var(--sidebar-border) l var(--room-line-chroma) var(--room-hue) / alpha
+  );
+  --tinted-muted-foreground: oklch(
+    from var(--muted-foreground) l var(--room-text-chroma) var(--room-hue) / alpha
+  );
+  --tinted-secondary-label: oklch(
+    from var(--secondary-label) l var(--room-text-chroma) var(--room-hue) / alpha
+  );
+  --tinted-icon-muted: oklch(
+    from var(--icon-muted) l var(--room-text-chroma) var(--room-hue) / alpha
+  );
+  --tinted-placeholder: oklch(
+    from var(--placeholder) l var(--room-text-chroma) var(--room-hue) / alpha
+  );
+  --tinted-sidebar-muted-foreground: oklch(
+    from var(--sidebar-muted-foreground) l var(--room-text-chroma) var(--room-hue) / alpha
+  );
+}
+html.dark[data-room-color] {
+  --room-action: var(--room-fill);
+  --room-action-foreground: var(--room-ink);
+}
+html[data-room-color] body {
+  --toolbar-control: var(--tinted-toolbar-control);
+  --toolbar-control-hover: var(--tinted-toolbar-control-hover);
+  --app-scrollbar-thumb: var(--tinted-app-scrollbar-thumb);
+  --app-scrollbar-thumb-hover: var(--tinted-app-scrollbar-thumb-hover);
+  --background: var(--tinted-background);
+  --app-chrome-background: var(--tinted-app-chrome-background);
+  --toolbar-background: var(--tinted-toolbar-background);
+  --surface-raised: var(--tinted-surface-raised);
+  --card: var(--tinted-card);
+  --popover: var(--tinted-popover);
+  --secondary: var(--tinted-secondary);
+  --muted: var(--tinted-muted);
+  --accent: var(--tinted-accent);
+  --message-surface: var(--tinted-message-surface);
+  --code-background: var(--tinted-code-background);
+  --terminal-background: var(--tinted-terminal-background);
+  --sidebar: var(--tinted-sidebar);
+  --sidebar-control-surface: var(--tinted-sidebar-control-surface);
+  --sidebar-row-hover: var(--tinted-sidebar-row-hover);
+  --sidebar-row-active: var(--tinted-sidebar-row-active);
+  --sidebar-row-selected: var(--tinted-sidebar-row-selected);
+  --border: var(--tinted-border);
+  --input: var(--tinted-input);
+  --toolbar-border: var(--tinted-toolbar-border);
+  --sidebar-border: var(--tinted-sidebar-border);
+  --muted-foreground: var(--tinted-muted-foreground);
+  --secondary-label: var(--tinted-secondary-label);
+  --icon-muted: var(--tinted-icon-muted);
+  --placeholder: var(--tinted-placeholder);
+  --sidebar-muted-foreground: var(--tinted-sidebar-muted-foreground);
+  --sidebar-stage-fade: var(--sidebar);
+  --primary: var(--room-action);
+  --primary-foreground: var(--room-action-foreground);
+  --message-action: var(--room-action);
+  --message-action-foreground: var(--room-action-foreground);
+  --message-action-hover: color-mix(in srgb, var(--room-action) 90%, var(--background));
+  --ring: var(--room-action);
+}
+/* The composer reads these straight from the theme. */
+html[data-theme-id][data-room-color] {
+  --tinted-app-theme-surface-raised: oklch(
+    from var(--app-theme-surface-raised) l min(l * 0.17, (1 - l) * 0.35, 0.04) var(--room-hue) /
+      alpha
+  );
+  --tinted-app-theme-toolbar-border: oklch(
+    from var(--app-theme-toolbar-border) l var(--room-line-chroma) var(--room-hue) / alpha
+  );
+  --tinted-app-theme-input: oklch(
+    from var(--app-theme-input) l var(--room-line-chroma) var(--room-hue) / alpha
+  );
+}
+html[data-theme-id][data-room-color] body {
+  --app-theme-surface-raised: var(--tinted-app-theme-surface-raised);
+  --app-theme-toolbar-border: var(--tinted-app-theme-toolbar-border);
+  --app-theme-input: var(--tinted-app-theme-input);
+}
+html[data-room-color] [data-app-sidebar] {
+  --background: var(--tinted-background);
+  --card: var(--tinted-card);
+  --secondary: var(--tinted-secondary);
+  --muted: var(--tinted-muted);
+  --accent: var(--tinted-accent);
+  --sidebar: var(--tinted-sidebar);
+  --sidebar-control-surface: var(--tinted-sidebar-control-surface);
+  --sidebar-row-hover: var(--tinted-sidebar-row-hover);
+  --sidebar-row-active: var(--tinted-sidebar-row-active);
+  --sidebar-row-selected: var(--tinted-sidebar-row-selected);
+  --border: var(--tinted-border);
+  --input: var(--tinted-input);
+  --sidebar-border: var(--tinted-sidebar-border);
+  --muted-foreground: var(--tinted-muted-foreground);
+  --secondary-label: var(--tinted-secondary-label);
+  --icon-muted: var(--tinted-icon-muted);
+  --sidebar-muted-foreground: var(--tinted-sidebar-muted-foreground);
+  --sidebar-stage-fade: var(--sidebar);
+}
+/* Without a theme, the dark sidebar sits level with the canvas. */
+html.dark[data-room-color]:not([data-theme-id]) [data-app-sidebar] {
+  --card: var(--tinted-background);
+  --sidebar: var(--card);
+  --sidebar-row-hover: color-mix(in srgb, var(--contrast-foreground) 8%, transparent);
+  --sidebar-row-active: color-mix(in srgb, var(--contrast-foreground) 11%, transparent);
+  --sidebar-row-selected: color-mix(in srgb, var(--contrast-foreground) 7%, transparent);
+}
+
 .room-wallpaper {
-  --room-paper: oklch(0.906 0.016 75);
-  --room-line: #6b4b3a;
+  --room-paper: oklch(from var(--theme-background) calc(l - 0.077) min(c * 3.5, 0.03) h);
+  --room-line: color-mix(in oklab, var(--primary) 35%, var(--foreground));
   background-color: var(--room-paper);
   transition: background-color 700ms ease;
 }
@@ -3011,8 +3211,8 @@ code {
   --room-line: color-mix(in oklab, var(--room-ink) 75%, var(--room-fill));
 }
 .dark .room-wallpaper {
-  --room-paper: oklch(0.129 0.013 355);
-  --room-line: #ffd9cf;
+  --room-paper: oklch(from var(--theme-background) max(l - 0.054, 0.1) c h);
+  --room-line: color-mix(in oklab, var(--primary) 20%, var(--foreground));
 }
 .dark .room-wallpaper[data-room-color] {
   --room-paper: color-mix(in oklab, var(--room-fill) 20%, oklch(0.119 0.008 350));
@@ -3059,7 +3259,7 @@ code {
   background-color: #fff;
 }
 .dark .room-agent-bubble {
-  background-color: oklch(0.341 0.012 350);
+  background-color: oklch(from var(--background) 0.341 c h);
 }
 .room-agent-bubble .chat-markdown {
   color: var(--foreground);
@@ -3068,7 +3268,7 @@ code {
 [data-timeline-root] {
   --text-sm: 0.9375rem;
   --text-xs: 0.8125rem;
-  --room-small-text: oklch(0.394 0.018 0);
+  --room-small-text: oklch(from var(--muted-foreground) 0.394 c h);
   --contrast-muted-foreground: color-mix(
     in oklab,
     color-mix(in oklab, var(--room-small-text) var(--appearance-contrast-base), var(--background)),
@@ -3077,7 +3277,7 @@ code {
   --contrast-secondary-label: var(--contrast-muted-foreground);
 }
 .dark [data-timeline-root] {
-  --room-small-text: oklch(0.838 0.018 0);
+  --room-small-text: oklch(from var(--muted-foreground) 0.838 c h);
 }
 /* After hours: the agent left, someone dimmed the lights. Night whatever the color or theme. */
 .room-wallpaper[data-room-away],
