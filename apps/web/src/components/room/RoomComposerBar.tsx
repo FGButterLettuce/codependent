@@ -2,7 +2,7 @@ import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import { T, useGT, Var } from "gt-react";
 import { useState } from "react";
 
-import { useAgentAway, useRoomLive, useRoomLook } from "~/state/room";
+import { useAgentAway, useRoomLive, useRoomLook, useThreadAgent } from "~/state/room";
 import { Button } from "../ui/button";
 import { AgentFace, PersonFace } from "./Face";
 import { useRoomChange } from "./useRoomChange";
@@ -19,13 +19,13 @@ export function RoomComposerBar({
   readonly onClap: () => Promise<void>;
 }) {
   const look = useRoomLook(environmentId);
+  const agent = useThreadAgent(environmentId, threadId);
   const live = useRoomLive(environmentId);
   const away = useAgentAway(environmentId, threadId);
   const change = useRoomChange(environmentId);
   const gt = useGT();
   const [clapping, setClapping] = useState(false);
-  if (look === null || live === null) return null;
-  const { agent } = look;
+  if (look === null || agent === null || live === null) return null;
   const typing = live.online
     .filter((presence) => presence.key !== look.you && presence.typing.includes(threadId))
     .flatMap((presence) => look.people.find((person) => person.key === presence.key) ?? []);
@@ -70,18 +70,12 @@ export function RoomComposerBar({
       {away !== null ? (
         <div className="mb-2 flex items-center gap-3 rounded-2xl border bg-popover p-2 ps-3 shadow-xs">
           <AgentFace agent={agent} away className="size-8" />
-          <div className="min-w-0 flex-1 text-sm">
-            <p className="truncate font-medium" dir="auto">
-              <T>
-                <Var>{agent.name}</Var> is out of the room
-              </T>
-            </p>
-            <p className="text-xs text-muted-foreground">
-              <T>It won't answer until you clap. Then it reads what it missed.</T>
-            </p>
-          </div>
+          <p className="min-w-0 flex-1 truncate text-sm font-medium" dir="auto">
+            <T>
+              <Var>{agent.name}</Var> is out of the room
+            </T>
+          </p>
           <div className="room-clap-button shrink-0">
-            {" "}
             <Button
               size="sm"
               disabled={clapping}

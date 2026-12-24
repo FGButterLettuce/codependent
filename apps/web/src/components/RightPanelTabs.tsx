@@ -1,3 +1,4 @@
+import { roomHelperTitle } from "@t3tools/contracts";
 import { useAtomValue } from "@effect/atom-react";
 import { mSource, msg, T, useGT, useMessages } from "gt-react";
 import { contextMenuSourceOf } from "../contextMenuSource";
@@ -26,7 +27,7 @@ import type {
   ThreadId,
 } from "@t3tools/contracts";
 import { getTerminalLabel } from "@t3tools/shared/terminalLabelsCopy";
-import { formatSubagentDisplayTitle } from "@t3tools/client-runtime/state/subagent-display";
+import { HelperFace } from "./room/HelperName";
 import {
   closestCenter,
   DndContext,
@@ -845,7 +846,7 @@ const selectSideChatTabTitle = (shell: EnvironmentThreadShell | null) =>
     ? null
     : shell.lineage.sideChat === true
       ? shell.title
-      : formatSubagentDisplayTitle(shell.title);
+      : roomHelperTitle(shell.id, shell.title);
 
 // Static dots: a side chat or subagent tab can stay open for a whole run.
 function SideChatTabIcon(props: { environmentId: EnvironmentId | null; threadId: ThreadId }) {
@@ -857,10 +858,13 @@ function SideChatTabIcon(props: { environmentId: EnvironmentId | null; threadId:
         );
   const state = useAtomValue(shellAtom, sideChatTabState);
   const isSubagent = useAtomValue(shellAtom, selectIsSubagentTab);
-  const Icon = isSubagent ? Bot : MessagesSquare;
   return (
     <>
-      <Icon className="size-3 shrink-0" />
+      {isSubagent ? (
+        <HelperFace id={props.threadId} className="size-3.5" />
+      ) : (
+        <MessagesSquare className="size-3 shrink-0" />
+      )}
       {state === null ? null : (
         <span
           className={cn(

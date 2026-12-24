@@ -9,8 +9,11 @@ import {
   type RoomEvent,
   RoomLook,
   type RoomMessageContext,
+  roomHelper,
+  roomHelperId,
   roomPersonKey,
   RoomWallpaper,
+  spareHelperNames,
   ThreadId,
 } from "@t3tools/contracts";
 import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
@@ -29,6 +32,8 @@ import * as ServerConfig from "../config.ts";
 
 const MISSED_MESSAGES_MAX = 40;
 const MISSED_TEXT_MAX_CHARS = 2_000;
+const HELPERS_MAX = 20;
+const HELPER_TASK_MAX_CHARS = 120;
 
 const RoomFile = Schema.Struct({
   version: Schema.Literal(1),
@@ -91,7 +96,20 @@ export class Room extends Context.Service<
     ) => Effect.Effect<void, RoomError>;
     readonly setActivity: (connectionId: string, activity: RoomActivity) => Effect.Effect<void>;
     /** What the room adds to a message a person is about to send to `threadId`. */
-    readonly messageContext: (threadId: string | undefined) => RoomMessageContext;
+    readonly messageContext: (
+      threadId: string | undefined,
+      thread?: {
+        readonly isSubagent: boolean;
+        readonly title: string;
+        /** Oldest first. */
+        readonly subagents: ReadonlyArray<
+          Parameters<typeof roomHelperId>[0] & {
+            readonly title: string | null;
+            readonly prompt: string;
+          }
+        >;
+      },
+    ) => RoomMessageContext;
     /** Call once the message is accepted: the agent has now heard, or missed, those words. */
     readonly messageSent: (input: {
       readonly threadId: string;
@@ -275,11 +293,26 @@ export const make = Effect.gen(function* () {
       else presence.activities.set(clientId, { threadId, typing });
       yield* signal("live");
     }),
-    messageContext: (threadId) => {
+    messageContext: (threadId, thread) => {
       if (threadId !== undefined && room.away[threadId] !== undefined) return { aside: true };
       const missed = threadId === undefined ? undefined : room.missed[threadId];
+      const { name, style } =
+        threadId !== undefined && thread?.isSubagent
+          ? roomHelper(threadId, thread.title)
+          : room.agent;
+      const helpers = (thread?.subagents ?? []).map((subagent) => {
+        const helper = roomHelper(roomHelperId(subagent), subagent.title);
+        const task = helper.task || subagent.prompt.trim();
+        return { name: helper.name, task: task.slice(0, HELPER_TASK_MAX_CHARS) };
+      });
+      const helperNames = spareHelperNames(
+        threadId ?? "",
+        helpers.map((helper) => helper.name),
+      );
       return {
-        agent: { name: room.agent.name, style: room.agent.style },
+        agent: { name, style },
+        helperNames,
+        ...(helpers.length === 0 ? {} : { helpers: helpers.slice(-HELPERS_MAX) }),
         ...(missed === undefined ? {} : { missed }),
       };
     },

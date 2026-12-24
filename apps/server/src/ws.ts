@@ -3250,6 +3250,7 @@ export const layerOrchestrationDispatchWsRpc = (options: {
         | ServerSettings.ServerSettingsService
         | DocumentText.DocumentText
       >();
+      const threadManagement = yield* ThreadManagementService.ThreadManagementService;
       const threadLaunch = yield* ThreadLaunchService.ThreadLaunchService;
       const startup = yield* ServerRuntimeStartup.ServerRuntimeStartup;
       const currentMember = yield* resolveCurrentMember(currentSession);
@@ -3322,24 +3323,35 @@ export const layerOrchestrationDispatchWsRpc = (options: {
                             return dispatch(stamped);
                           }
                           const { threadId, text } = stamped;
-                          const added = room.messageContext(threadId);
-                          return dispatch({
-                            ...stamped,
-                            context: {
-                              ...(stamped.context ?? { version: 1 as const, records: [] }),
-                              room: added,
-                            },
-                          }).pipe(
-                            Effect.tap((result) =>
-                              result.replayed
-                                ? Effect.void
-                                : room.messageSent({
-                                    threadId,
-                                    room: added,
-                                    name: member?.name ?? "The person you work with",
-                                    text,
-                                  }),
-                            ),
+                          return threadManagement.getThreadRecords(threadId, ["subagents"]).pipe(
+                            Effect.map(({ thread, subagents }) => ({
+                              isSubagent: thread.lineage.relationshipToParent === "subagent",
+                              title: thread.title,
+                              subagents,
+                            })),
+                            // Names are a nicety; the message goes out without them.
+                            Effect.orElseSucceed(() => undefined),
+                            Effect.flatMap((thread) => {
+                              const added = room.messageContext(threadId, thread);
+                              return dispatch({
+                                ...stamped,
+                                context: {
+                                  ...(stamped.context ?? { version: 1 as const, records: [] }),
+                                  room: added,
+                                },
+                              }).pipe(
+                                Effect.tap((result) =>
+                                  result.replayed
+                                    ? Effect.void
+                                    : room.messageSent({
+                                        threadId,
+                                        room: added,
+                                        name: member?.name ?? "The person you work with",
+                                        text,
+                                      }),
+                                ),
+                              );
+                            }),
                           );
                         }),
                       )

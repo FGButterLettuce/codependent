@@ -7,7 +7,7 @@ import {
 import { T, useMessages, Var } from "gt-react";
 import { useEffect, useState } from "react";
 
-import { useAgentAway, useRoomLook, useRoomScene } from "~/state/room";
+import { useAgentAway, useRoomLook, useThreadAgent, useRoomScene } from "~/state/room";
 import { AGENT_STYLES } from "./agentStyles";
 import { playClap } from "./clapSound";
 import { AgentFace } from "./Face";
@@ -41,7 +41,7 @@ export function RoomScene({
   readonly bottom: number;
 }) {
   const latest = useRoomScene(environmentId);
-  const look = useRoomLook(environmentId);
+  const agent = useThreadAgent(environmentId, threadId);
   const messages = useMessages();
   // Whatever happened before this thread was opened is over.
   const [seen, setSeen] = useState<Scene | null>(latest);
@@ -57,8 +57,7 @@ export function RoomScene({
     const timer = window.setTimeout(() => setPlaying(null), SCENE_MS);
     return () => window.clearTimeout(timer);
   }, [playing]);
-  if (playing === null || look === null) return null;
-  const { agent } = look;
+  if (playing === null || agent === null) return null;
   const style = AGENT_STYLES[agent.style];
   return (
     <div

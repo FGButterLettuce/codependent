@@ -32,6 +32,7 @@ import {
   type ScopedThreadRef,
   type ServerProvider,
   type ThreadId,
+  roomHelper,
 } from "@t3tools/contracts";
 import { deriveSubagentElapsedMs } from "@t3tools/shared/orchestrationTiming";
 import { useNavigate } from "@tanstack/react-router";
@@ -83,6 +84,7 @@ import { Spinner } from "../ui/spinner";
 import { toastManager } from "../ui/toast";
 import { Tooltip, TooltipPopup, TooltipProvider, TooltipTrigger } from "../ui/tooltip";
 import { AgentElapsed, WorkflowMemberElapsed } from "./AgentElapsed";
+import { HelperName } from "../room/HelperName";
 import { SubagentTooltipContent } from "./SubagentTooltipContent";
 import { phaseElapsed } from "./ThreadLineageWorkflowRow";
 import { ThreadRelationshipIcon, threadRelationshipStatusLabel } from "./ThreadRelationshipIcon";
@@ -229,6 +231,7 @@ function SubagentRowLayout(props: {
   readonly depth: number;
   readonly rail?: boolean;
   readonly avatar: ReactNode;
+  readonly helperId?: string | undefined;
   readonly title: string;
   readonly titleBadge?: ReactNode;
   readonly trailing?: ReactNode;
@@ -246,11 +249,16 @@ function SubagentRowLayout(props: {
       {props.avatar}
       <span className="min-w-0 flex-1">
         <span className="flex min-w-0 items-center gap-1.5">
+          {props.helperId === undefined ? null : (
+            <HelperName id={props.helperId} title={props.title} className="text-sm" />
+          )}
           <span
             className="min-w-0 truncate text-sm font-medium text-foreground"
             dir={textDirection(props.title)}
           >
-            {props.title}
+            {props.helperId === undefined
+              ? props.title
+              : roomHelper(props.helperId, props.title).task}
           </span>
           {props.titleBadge}
           {props.trailing ? (
@@ -386,8 +394,10 @@ function RemoteSubagentRow(props: {
             driver={provider?.driver}
             remote={remoteChild}
             status={row.status}
+            helperId={remoteChild.threadId}
           />
         }
+        helperId={remoteChild.threadId}
         title={title}
         titleBadge={
           <span className="shrink-0 text-2xs text-muted-foreground">
@@ -461,6 +471,9 @@ function SubagentRowItem(props: {
       (subagent && subagent.prompt.trim().length > 0 ? promptTitle(subagent.prompt) : null) ??
       gt`Subagent`,
   );
+  // A workflow run is several subagents, each with a name of its own.
+  const helperId =
+    workflowGroup !== null ? undefined : (childThreadId ?? subagent?.id ?? undefined);
   const childSelection =
     subagent?.origin === "app_owned" ? childShell?.modelSelection : subagent?.modelSelection;
   const providerInstanceId =
@@ -551,9 +564,11 @@ function SubagentRowItem(props: {
                       providerInstanceId={providerInstanceId}
                       driver={driver}
                       status={member.status}
+                      helperId={memberThreadId ?? member.id}
                     />
                   ) : null
                 }
+                helperId={memberThreadId ?? member.id}
                 title={member.title}
                 titleBadge={openDot(memberThreadId)}
                 trailing={
@@ -632,6 +647,7 @@ function SubagentRowItem(props: {
               providerInstanceId={providerInstanceId}
               driver={driver}
               status={status}
+              helperId={helperId}
             />
           ) : (
             <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-border/70 bg-muted">
@@ -644,6 +660,7 @@ function SubagentRowItem(props: {
             </span>
           )
         }
+        helperId={helperId}
         title={title}
         titleBadge={
           <>

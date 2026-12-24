@@ -85,4 +85,29 @@ it.layer(layerTest)("Room", (it) => {
       ]);
     }),
   );
+
+  it.effect("tells the agent its subagents by name, and a subagent its own", () =>
+    Effect.gen(function* () {
+      const room = yield* Room.Room;
+      const child = {
+        id: "node:1",
+        childThreadId: "thread:child",
+        title: "Gherkin: read it",
+        prompt: "",
+      };
+      const { helpers, helperNames } = room.messageContext(threadId, {
+        isSubagent: false,
+        title: "Main",
+        subagents: [child],
+      });
+      const own = room.messageContext("thread:child", {
+        isSubagent: true,
+        title: "Gherkin: read it",
+        subagents: [],
+      });
+      expect(helpers).toEqual([{ name: "Gherkin", task: "read it" }]);
+      expect(own.agent?.name).toBe("Gherkin");
+      expect(helperNames).not.toContain("Gherkin");
+    }),
+  );
 });

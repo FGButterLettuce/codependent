@@ -1,16 +1,20 @@
 import { useAtomValue } from "@effect/atom-react";
+import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { createRoomEnvironmentAtoms, type RoomState } from "@t3tools/client-runtime/state/room";
 import {
   type EnvironmentId,
   type MemberMessageAttribution,
   type RoomPerson,
+  type RoomAgent,
   type RoomPresence,
+  roomHelper,
   roomPersonKey,
   type ThreadId,
 } from "@t3tools/contracts";
 import { AsyncResult, Atom } from "effect/reactivity";
 
 import { connectionAtomRuntime } from "../connection/runtime";
+import { environmentThreadDetails } from "./threads";
 
 export const roomEnvironment = createRoomEnvironmentAtoms(connectionAtomRuntime);
 
@@ -43,6 +47,24 @@ const awayAtom = Atom.family((key: string) =>
     return get(liveAtom(environmentId))?.away.find((away) => away.threadId === threadId) ?? null;
   }).pipe(Atom.withLabel(`room:away:${key}`)),
 );
+
+/** Who answers in a thread: a subagent under its own name, or the room's agent. */
+export function useThreadAgent(
+  environmentId: EnvironmentId | null | undefined,
+  threadId: ThreadId | null | undefined,
+): RoomAgent | null {
+  const agent = useRoomLook(environmentId)?.agent ?? null;
+  const title = useAtomValue(
+    environmentId && threadId
+      ? environmentThreadDetails.threadAtom(scopeThreadRef(environmentId, threadId))
+      : NOTHING,
+    (detail) =>
+      detail?.projection.thread.lineage.relationshipToParent === "subagent"
+        ? detail.projection.thread.title
+        : null,
+  );
+  return title !== null && threadId ? roomHelper(threadId, title) : agent;
+}
 
 /** Who sent the agent away from a thread, or null while it is here. */
 export function useAgentAway(

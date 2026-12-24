@@ -1,3 +1,4 @@
+import { roomHelper } from "@t3tools/contracts";
 import { T, useGT, useMessages } from "gt-react";
 import type { SideThreadOpenIntent } from "@t3tools/client-runtime/side-thread";
 import { useSideThreadTrigger } from "../../hooks/useSideThreadTrigger";
@@ -28,6 +29,7 @@ import { WorkflowMemberElapsed } from "./AgentElapsed";
 import { findRevealRef } from "./markdownFindContext";
 import { useTallEnoughToFold } from "./useTallEnoughToFold";
 import { SubagentTooltipContent } from "./SubagentTooltipContent";
+import { HelperName } from "../room/HelperName";
 import { EnvironmentSubagentAvatar } from "./V2LifecycleRow";
 
 const FOLDED_SCRIPT_MASK = "linear-gradient(to bottom, black calc(100% - 1.75rem), transparent)";
@@ -159,10 +161,12 @@ function WorkflowMemberRow(props: {
             providerInstanceId={props.providerInstanceId}
             driver={props.driver}
             status={member.status}
+            helperId={threadId ?? member.id}
           />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-xs font-medium text-foreground">
-              {member.title}
+              <HelperName id={threadId ?? member.id} title={member.title} className="me-1.5" />
+              {roomHelper(threadId ?? member.id, member.title).task}
             </span>
             {detail ? (
               <span

@@ -1,7 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
 import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { sideThreadKindOf } from "@t3tools/client-runtime/side-thread";
-import { formatSubagentDisplayTitle } from "@t3tools/client-runtime/state/subagent-display";
+import { HelperFace } from "../room/HelperName";
 import { selectLatestSubagentsByChildThread } from "@t3tools/client-runtime/state/thread-relationships";
 import {
   normalizeSubagentStatus,
@@ -16,6 +16,7 @@ import {
   AuthOrchestrationOperateScope,
   isOrchestrationV2WorkActive,
   type ScopedThreadRef,
+  roomHelperTitle,
 } from "@t3tools/contracts";
 import { threadContextRecord } from "@t3tools/shared/composerContextReferences";
 import { deriveSubagentElapsedMs } from "@t3tools/shared/orchestrationTiming";
@@ -37,7 +38,6 @@ import {
   useRightPanelStore,
 } from "../../rightPanelStore";
 import { useQuietThreadProjection, useQuietThreadShell } from "../../state/entities";
-import { providersIgnoringCheckedAtAtom } from "../../state/server";
 import { orchestrationEnvironment } from "../../state/orchestration";
 import { useEnvironmentScope } from "../../state/session";
 import { useEnvironmentShellStatus } from "../../state/shell";
@@ -57,7 +57,7 @@ import { Spinner } from "../ui/spinner";
 import { toastManager } from "../ui/toast";
 import { AgentElapsed } from "./AgentElapsed";
 import { BackgroundThreadContext } from "./backgroundThread";
-import { ThreadRelationshipIcon, threadRelationshipStatusLabel } from "./ThreadRelationshipIcon";
+import { threadRelationshipStatusLabel } from "./ThreadRelationshipIcon";
 import { closeThreadFindIn } from "./threadFindStore";
 import {
   projectionToTimingSource,
@@ -182,7 +182,6 @@ export default function SideThreadPane(props: {
     unlistedDetail.error,
   );
   const projection = useQuietThreadProjection(threadRef)?.projection;
-  const providers = useAtomValue(providersIgnoringCheckedAtAtom(parentRef.environmentId));
   const thread = shell ?? projection?.thread ?? null;
   // `EnvironmentThreadShell` omits `creationSource`; read the underlying wire shell or projection thread.
   const threadMeta = shell?.source ?? projection?.thread ?? null;
@@ -274,12 +273,6 @@ export default function SideThreadPane(props: {
           )
         : null;
   const subagentRunning = subagentStatus !== null && isOrchestrationV2WorkActive(subagentStatus);
-  const subagentProviderInstanceId =
-    thread?.modelSelection.instanceId ?? matchedSubagent?.providerInstanceId;
-  const subagentProvider = providers?.find(
-    (entry) => entry.instanceId === subagentProviderInstanceId,
-  );
-  const subagentDriver = subagentProvider?.driver ?? matchedSubagent?.driver;
   const stopTarget = isSideChat
     ? null
     : resolvePanelSubagentStopTarget({
@@ -338,7 +331,7 @@ export default function SideThreadPane(props: {
         : gt`Subagent`
       : isSideChat
         ? thread.title
-        : formatSubagentDisplayTitle(thread.title);
+        : roomHelperTitle(threadId, thread.title);
 
   return (
     <div
@@ -393,13 +386,7 @@ export default function SideThreadPane(props: {
           onBackToSubagents={props.onBackToSubagents}
           onOpenInMainView={thread !== null ? props.onOpenInMainView : undefined}
           onClose={props.onClose}
-          leading={
-            <ThreadRelationshipIcon
-              driver={subagentDriver}
-              provider={subagentProvider}
-              status={subagentStatus}
-            />
-          }
+          leading={<HelperFace id={threadId} className="size-5" />}
           trailing={
             <>
               {subagentStatus !== null ? (

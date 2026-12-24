@@ -4,7 +4,7 @@ import { T, useGT, Var } from "gt-react";
 import { type ReactNode, useEffect, useRef } from "react";
 
 import { cn } from "~/lib/utils";
-import { useAgentAway, useRoomLive, useRoomLook } from "~/state/room";
+import { useAgentAway, useRoomLive, useRoomLook, useThreadAgent } from "~/state/room";
 import { openPeopleDialog } from "../people/peopleDialogStore";
 import { Button } from "../ui/button";
 import { Popover, PopoverClose, PopoverPopup, PopoverTrigger } from "../ui/popover";
@@ -30,9 +30,11 @@ export function RoomFaces({
   const change = useRoomChange(environmentId);
   const gt = useGT();
   useOwnLook(environmentId);
-  if (look === null || live === null) return null;
+  const agent = useThreadAgent(environmentId, threadId);
+  if (look === null || agent === null || live === null) return null;
 
-  const { agent } = look;
+  // A subagent's name and face are its own for good.
+  const canDressUp = agent === look.agent;
   const people = look.people.map((person) => {
     const presence = live.online.find((entry) => entry.key === person.key);
     return {
@@ -124,15 +126,13 @@ export function RoomFaces({
               <p className="truncate text-sm font-medium" dir="auto">
                 {agent.name}
               </p>
-              <p className="text-xs text-muted-foreground">
-                {away === null ? (
-                  <T>Reads every message</T>
-                ) : (
+              {away === null ? null : (
+                <p className="text-xs text-muted-foreground">
                   <T>
                     Sent away by <Var>{away.by}</Var>
                   </T>
-                )}
-              </p>
+                </p>
+              )}
             </div>
             {threadId === null ? null : (
               <PopoverClose
@@ -145,11 +145,13 @@ export function RoomFaces({
           </div>
         </div>
         <div className="border-t p-2">
-          <MenuRow onClick={() => openRoomDialog(environmentId, "agent")}>
-            <T>
-              Dress up <Var>{agent.name}</Var>
-            </T>
-          </MenuRow>
+          {canDressUp ? (
+            <MenuRow onClick={() => openRoomDialog(environmentId, "agent")}>
+              <T>
+                Dress up <Var>{agent.name}</Var>
+              </T>
+            </MenuRow>
+          ) : null}
           <MenuRow onClick={() => openRoomDialog(environmentId, "wallpaper")}>
             <T>Change the wallpaper</T>
           </MenuRow>

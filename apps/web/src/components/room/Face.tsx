@@ -89,7 +89,7 @@ function Accessory({ style }: { readonly style: RoomAgentStyle }) {
   }
 }
 
-/** The agent: a square tile whose face is a `>_` prompt, dressed for its style. */
+/** The agent: a square tile with a face, dressed for its style. */
 export function AgentFace({
   agent,
   away = false,
@@ -142,7 +142,10 @@ export function AgentFace({
                 strokeWidth="2.6"
               />
             ) : (
-              <path d="M10.5 12.5l4.5 4-4.5 4M23.8 17.5h5.4" fill="none" strokeWidth="2.8" />
+              <g fill="var(--room-ink)" stroke="none">
+                <ellipse cx="13.5" cy="17" rx="2.5" ry="3" />
+                <ellipse cx="26.5" cy="17" rx="2.5" ry="3" />
+              </g>
             )}
             <path
               d={mouth}

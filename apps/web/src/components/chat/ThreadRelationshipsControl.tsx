@@ -11,7 +11,6 @@ import {
   deriveWorkflowGroups,
   projectedSubagentsToRuntime,
 } from "@t3tools/client-runtime/state/subagentRuntime";
-import { formatSubagentDisplayTitle } from "@t3tools/client-runtime/state/subagent-display";
 import { deriveProviderSubagentStatus } from "@t3tools/client-runtime/state/thread-execution";
 import {
   deriveThreadRelationshipGraph,
@@ -43,6 +42,7 @@ import {
   type ScopedThreadRef,
   type ServerProvider,
   type ThreadId,
+  roomHelperTitle,
 } from "@t3tools/contracts";
 import { deriveSubagentElapsedMs } from "@t3tools/shared/orchestrationTiming";
 import { groupBy } from "effect/Array";
@@ -270,10 +270,11 @@ function relationshipHint(
 
 function relationshipThreadTitle(input: {
   readonly title: string;
-  readonly isSubagent: boolean;
+  /** Set for a subagent, which people know by the name this gives it. */
+  readonly helperId: string | null;
 }): string {
-  if (!input.isSubagent) return input.title;
-  return formatSubagentDisplayTitle(input.title);
+  if (input.helperId === null) return input.title;
+  return roomHelperTitle(input.helperId, input.title);
 }
 
 /** The full title, since the row truncates it, with what a click does. */
@@ -359,7 +360,7 @@ function RemoteSubagentRow(props: {
   const showElapsed = !failed && deriveSubagentElapsedMs(timing, 0) !== null;
   const title = relationshipThreadTitle({
     title: childTitle ?? titles.data?.[childRef.threadId] ?? props.agent.title ?? gt`Subagent`,
-    isSubagent: true,
+    helperId: childRef.threadId,
   });
   const opener = useLinkedThreadOpener(props.parentRef, remoteChild, title);
   const trigger = useSideThreadTrigger();
@@ -381,6 +382,7 @@ function RemoteSubagentRow(props: {
             // The task's own driver here is only a "remote" label.
             driver={props.provider?.driver}
             provider={props.provider}
+            helperId={childRef.threadId}
             anyInstanceBadge={props.anyInstanceBadge}
             fallbackIcon={BotIcon}
             status={status}
@@ -968,6 +970,11 @@ export function ThreadRelationshipsPanel(props: {
           ["pending", "running", "waiting"].includes(agent.nativeStatus))) &&
       agent.startedAt &&
       ["pending", "running", "waiting"].includes(agent.status);
+    // A row for the parent has a name only when the parent is itself a subagent.
+    const isHelper = isParent
+      ? node?.thread?.lineage.relationshipToParent === "subagent"
+      : isSubagent && workflowGroup === undefined;
+    const helperId = isHelper ? threadId : null;
     const threadTitle = relationshipThreadTitle({
       title:
         workflowGroup?.workflow.workflowName ??
@@ -978,7 +985,7 @@ export function ThreadRelationshipsPanel(props: {
         childThread?.title ??
         agent?.title ??
         threadId,
-      isSubagent,
+      helperId,
     });
     const childSelection = agent?.origin === "app_owned" ? childThread?.modelSelection : undefined;
     const providerInstanceId =
@@ -1029,6 +1036,7 @@ export function ThreadRelationshipsPanel(props: {
           driver={isSubagent && !isParent ? providerDriver : undefined}
           provider={provider}
           providerEntries={providerEntries}
+          helperId={helperId}
           fallbackIcon={RelationshipIcon}
           status={rowStatus}
         />

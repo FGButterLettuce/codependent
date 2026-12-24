@@ -18,7 +18,6 @@ import { useRoomLook } from "~/state/room";
 import { Button } from "../ui/button";
 import {
   Dialog,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogPanel,
@@ -52,9 +51,6 @@ export function RoomDialog() {
           <DialogTitle>
             <T>Make it yours</T>
           </DialogTitle>
-          <DialogDescription>
-            <T>Everyone in the chat sees what you pick here.</T>
-          </DialogDescription>
           <ToggleGroup
             className="mt-2"
             value={[view]}
@@ -304,20 +300,12 @@ function AgentLook({
                     agent={{ style, color: agent.color, picture: null }}
                     className="size-9"
                   />
-                  <span className="min-w-0">
-                    <span className="block text-sm font-medium">
-                      {messages(AGENT_STYLES[style].label)}
-                    </span>
-                    <span className="block text-2xs text-muted-foreground">
-                      {messages(AGENT_STYLES[style].blurb)}
-                    </span>
+                  <span className="min-w-0 text-sm font-medium">
+                    {messages(AGENT_STYLES[style].label)}
                   </span>
                 </button>
               ))}
             </div>
-            <p className="text-xs text-muted-foreground">
-              <T>This changes how it talks to you. Code and commits stay normal.</T>
-            </p>
           </Field>
           <Field label={gt`Color`}>
             <ColorChoice value={agent.color} onChange={(color) => color && edit({ color })} />

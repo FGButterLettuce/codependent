@@ -97,7 +97,7 @@ import {
   rememberTimelinePosition,
 } from "./timelineScrollAnchoring";
 import { AssistantSelectionToolbar } from "./AssistantSelectionToolbar";
-import { useRoomLook } from "~/state/room";
+import { useThreadAgent } from "~/state/room";
 import { AgentFace } from "../room/Face";
 import type { AssistantCitationSourceAnchor } from "~/lib/assistantTextSelection";
 import type { ShortcutMatchContext } from "~/keybindings";
@@ -2245,17 +2245,17 @@ const TimelineRowContent = memo(function TimelineRowContent({ row }: { row: Time
 
 /** Who is answering. Screen readers hear it from each message's own heading. */
 function AgentTurnHeading() {
-  const { activeThreadEnvironmentId } = use(TimelineRowCtx);
-  const look = useRoomLook(activeThreadEnvironmentId);
-  if (look === null) return null;
+  const { activeThreadEnvironmentId, threadRef } = use(TimelineRowCtx);
+  const agent = useThreadAgent(activeThreadEnvironmentId, threadRef?.threadId);
+  if (agent === null) return null;
   return (
     <p
       aria-hidden
-      data-room-color={look.agent.color}
+      data-room-color={agent.color}
       className="mb-1 flex items-center gap-1.5 px-1 text-xs font-medium text-(--room-name)"
     >
-      <AgentFace agent={look.agent} className="size-6" />
-      <span dir="auto">{look.agent.name}</span>
+      <AgentFace agent={agent} className="size-6" />
+      <span dir="auto">{agent.name}</span>
     </p>
   );
 }

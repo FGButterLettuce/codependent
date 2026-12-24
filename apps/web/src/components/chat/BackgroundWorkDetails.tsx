@@ -2,12 +2,14 @@ import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import type { ThreadStructure } from "@t3tools/client-runtime/state/shell";
 import type { CommandOutputView } from "@t3tools/client-runtime/state/command-output";
 import { commandDisplayText } from "@t3tools/client-runtime/work-log/command-label";
+import { HelperName } from "../room/HelperName";
 import { formatSubagentDisplayTitle } from "@t3tools/client-runtime/state/subagent-display";
 import {
   type EnvironmentId,
   type OrchestrationV2PendingBackgroundTask,
   type ThreadId,
   type TurnItemId,
+  roomHelper,
 } from "@t3tools/contracts";
 import {
   backgroundWorkHoldsCompletion,
@@ -164,7 +166,14 @@ function PendingSubagentRow({
         : { render: <div /> })}
     >
       <span className="min-w-0 flex-1 truncate text-xs font-normal text-muted-foreground transition-colors group-hover/subagent:text-foreground">
-        {formatSubagentDisplayTitle(title)}
+        {childThreadId ? (
+          <>
+            <HelperName id={childThreadId} title={title} className="me-1.5" />
+            {roomHelper(childThreadId, title).task}
+          </>
+        ) : (
+          formatSubagentDisplayTitle(title)
+        )}
       </span>
       {action ?? (
         <span className="shrink-0 text-xs font-normal text-muted-foreground/70">

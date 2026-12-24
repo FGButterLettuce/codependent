@@ -11,6 +11,7 @@ import { SideThreadsOpenContext, useSideThreadTrigger } from "../../hooks/useSid
 import { useLinkedThreadOpener } from "../../state/linkedThreadView";
 import { ThreadDetailsControl } from "./ThreadDetailsControl";
 import { BACKGROUND_WORK_TOOLTIP } from "./threadDetailsPanelStyles";
+import { HelperFace, HelperName } from "../room/HelperName";
 import { SubagentTooltipContent } from "./SubagentTooltipContent";
 import { useAtomValue } from "@effect/atom-react";
 import { Atom } from "effect/reactivity";
@@ -51,6 +52,9 @@ import {
   type EnvironmentId,
   type NodeId,
   type ScopedThreadRef,
+  roomHelper,
+  roomHelperId,
+  roomHelperTitle,
 } from "@t3tools/contracts";
 import type { TimestampFormat } from "@t3tools/contracts/settings";
 import {
@@ -262,6 +266,7 @@ function SubagentAvatar({
   anyInstanceBadge,
   status,
   plain,
+  helperId,
 }: {
   driver?: ProviderDriverKind | undefined;
   displayName?: string | undefined;
@@ -271,7 +276,23 @@ function SubagentAvatar({
   anyInstanceBadge: boolean;
   status?: OrchestrationV2TurnItem["status"] | undefined;
   plain?: boolean | undefined;
+  helperId?: string | undefined;
 }) {
+  if (helperId !== undefined) {
+    return (
+      <span className="relative inline-flex size-6 shrink-0 items-center justify-center">
+        <HelperFace id={helperId} className={plain ? "size-5" : "size-6"} />
+        {status ? (
+          <span
+            className={cn(
+              "absolute -right-0.5 -bottom-0.5 size-2 rounded-full ring-2 ring-background",
+              subagentStatusVisual(status).dotClass,
+            )}
+          />
+        ) : null}
+      </span>
+    );
+  }
   return (
     <span
       aria-hidden
@@ -328,6 +349,8 @@ export function EnvironmentSubagentAvatar({
   remote?: OrchestrationV2RemoteTaskChild | undefined;
   status?: OrchestrationV2TurnItem["status"] | undefined;
   plain?: boolean | undefined;
+  /** Shows this subagent's own face; the provider is then in its hover card. */
+  helperId?: string | undefined;
 }) {
   const providerEnvironmentId = remote?.environmentId ?? environmentId;
   const providersAtom = providersIgnoringCheckedAtAtom(providerEnvironmentId);
@@ -534,6 +557,12 @@ function SubagentTimelineLink(props: {
   const gt = useGT();
   const m = useMessages();
   const threadId = props.threadId ?? agent?.childThreadId ?? null;
+  const helperId = roomHelperId({
+    id: props.subagentId,
+    childThreadId: threadId,
+    remoteChild: remote,
+  });
+  const { task } = roomHelper(helperId, props.title);
   // A task in a linked environment opens there, or read-only through this one.
   const remoteOpener = useLinkedThreadOpener(props.parentRef, remote, props.title);
   const trigger = useSideThreadTrigger();
@@ -600,6 +629,7 @@ function SubagentTimelineLink(props: {
           }
         >
           <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
+            <HelperName id={helperId} title={props.title} className="text-xs" />
             <span
               className={cn(
                 "truncate text-xs font-normal text-muted-foreground transition-colors group-hover/subagent:text-foreground",
@@ -607,7 +637,7 @@ function SubagentTimelineLink(props: {
               )}
               dir={textDirection(props.title)}
             >
-              {props.title}
+              {task}
             </span>
             {showDetail ? (
               <span className="truncate text-xs font-normal text-muted-foreground/60 max-sm:hidden">
@@ -644,15 +674,17 @@ function SubagentTimelineLink(props: {
         driver={props.driver}
         remote={remote}
         plain
+        helperId={helperId}
       />
     ),
     label: (
       <span className="flex min-w-0 items-baseline gap-2">
+        <HelperName id={helperId} title={props.title} />
         <span
           className="min-w-0 truncate font-medium text-foreground"
           dir={textDirection(props.title)}
         >
-          {props.title}
+          {task}
         </span>
         {remote !== undefined ? (
           <span className="max-w-1/3 truncate text-muted-foreground">
@@ -718,7 +750,7 @@ function SubagentTimelineLink(props: {
           ) : (
             <WorkLogButton
               {...row}
-              aria-label={gt`Open ${{ title: props.title }}`}
+              aria-label={gt`Open ${{ title: roomHelperTitle(helperId, props.title) }}`}
               {...trigger(open, { panel })}
             />
           )
@@ -759,7 +791,7 @@ function SubagentTimelineTooltip(
   );
   return (
     <SubagentTooltipContent
-      title={formatSubagentDisplayTitle(child?.title ?? props.title)}
+      title={roomHelperTitle(childRef?.threadId ?? props.subagentId, child?.title ?? props.title)}
       model={props.model}
       providerInstanceId={providerInstanceId}
       origin={props.origin}

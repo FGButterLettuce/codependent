@@ -1,4 +1,4 @@
-import { useAgentAway, useRoomLook } from "~/state/room";
+import { useAgentAway } from "~/state/room";
 import { useRoomActivity } from "../room/useRoomActivity";
 import { copySnapshot } from "./copySnapshot";
 import { composerRequiresModifier } from "@t3tools/client-runtime/composer-shortcut-context";
@@ -941,7 +941,6 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const roomThreadId = routeKind === "draft" ? null : activeThreadId;
   useRoomActivity({ environmentId, threadId: roomThreadId, text: prompt });
   const agentAway = useAgentAway(environmentId, roomThreadId);
-  const agentName = useRoomLook(environmentId)?.agent.name ?? "";
   const composerImages = attachmentDraft.images;
   const composerFiles = attachmentDraft.files;
   const inlineFileIdSet = (() => {
@@ -5192,7 +5191,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                             : showProviderUnavailable
                               ? gt`Enable a provider in Settings to send a message`
                               : agentAway !== null
-                                ? gt`Talk among yourselves. ${{ name: agentName }} hears it when you clap.`
+                                ? gt`Message`
                                 : (offeredPromptSuggestion ?? m(DEFAULT_COMPOSER_PLACEHOLDER))
                     }
                     placeholderSuffix={

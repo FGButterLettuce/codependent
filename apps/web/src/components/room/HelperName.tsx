@@ -1,0 +1,36 @@
+import { roomHelper } from "@t3tools/contracts";
+
+import { cn } from "~/lib/utils";
+import { AgentFace } from "./Face";
+
+/** A subagent's name in its own color. */
+export function HelperName({
+  id,
+  title,
+  className,
+}: {
+  readonly id: string;
+  /** The whole title, which can start with the name the agent gave. */
+  readonly title: string;
+  readonly className?: string;
+}) {
+  const helper = roomHelper(id, title);
+  return (
+    <span
+      data-room-color={helper.color}
+      className={cn("shrink-0 font-semibold text-(--room-name)", className)}
+    >
+      {helper.name}
+    </span>
+  );
+}
+
+export function HelperFace({
+  id,
+  className,
+}: {
+  readonly id: string;
+  readonly className?: string;
+}) {
+  return <AgentFace agent={roomHelper(id)} {...(className === undefined ? {} : { className })} />;
+}

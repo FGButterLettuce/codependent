@@ -30,7 +30,7 @@ import { resolveAssistantMessageCopyState } from "./MessagesTimeline.logic";
 import { cn } from "~/lib/utils";
 import { formatChatTimestampTooltip, formatDayAwareTimestamp } from "../../timestampFormat";
 import { readEnvironmentThreadsWithFamily, readThreadTurnItems } from "../../state/entities";
-import { useRoomLook } from "../../state/room";
+import { useThreadAgent } from "../../state/room";
 import { useV2ItemSupport } from "../../state/v2ItemSupport";
 import { TimelineRowCtx, TimelineRowActivityCtx, type TimelineRow } from "./timelineRowContext";
 import { MESSAGE_HEADING_LEVEL, MessageAuthorHeading } from "./TimelineRowParts";
@@ -38,9 +38,9 @@ import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 /** Names the agent as everyone in the room sees it. */
 function AgentAuthorHeading() {
-  const { activeThreadEnvironmentId } = use(TimelineRowCtx);
-  const look = useRoomLook(activeThreadEnvironmentId);
-  return <MessageAuthorHeading>{look?.agent.name ?? "T3 Code"}</MessageAuthorHeading>;
+  const { activeThreadEnvironmentId, threadRef } = use(TimelineRowCtx);
+  const agent = useThreadAgent(activeThreadEnvironmentId, threadRef?.threadId);
+  return <MessageAuthorHeading>{agent?.name ?? "T3 Code"}</MessageAuthorHeading>;
 }
 
 export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "message" }> }) {

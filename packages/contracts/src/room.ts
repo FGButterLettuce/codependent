@@ -80,6 +80,295 @@ export const DEFAULT_ROOM_AGENT: RoomAgent = {
   picture: null,
 };
 
+// Things rather than people's names, so a helper is never mistaken for someone in the room.
+const HELPER_NAMES = [
+  "Acorn",
+  "Almond",
+  "Anchovy",
+  "Apricot",
+  "Badger",
+  "Bagel",
+  "Bamboo",
+  "Banjo",
+  "Basil",
+  "Beanie",
+  "Beetroot",
+  "Biscuit",
+  "Bobbin",
+  "Bongo",
+  "Bonsai",
+  "Bramble",
+  "Brioche",
+  "Bumble",
+  "Cabbage",
+  "Cactus",
+  "Caramel",
+  "Cashew",
+  "Chai",
+  "Cheddar",
+  "Chestnut",
+  "Chutney",
+  "Cinnamon",
+  "Cobble",
+  "Coconut",
+  "Cosmo",
+  "Cricket",
+  "Crouton",
+  "Crumble",
+  "Crumpet",
+  "Cumin",
+  "Cupcake",
+  "Custard",
+  "Dandelion",
+  "Dimple",
+  "Dingo",
+  "Dizzy",
+  "Dumpling",
+  "Eclair",
+  "Falafel",
+  "Fern",
+  "Fiddle",
+  "Fidget",
+  "Fizz",
+  "Flapjack",
+  "Fondue",
+  "Fudge",
+  "Fuzzy",
+  "Gecko",
+  "Gherkin",
+  "Gizmo",
+  "Gnocchi",
+  "Goose",
+  "Granola",
+  "Gravy",
+  "Guava",
+  "Gumbo",
+  "Hashbrown",
+  "Hazelnut",
+  "Hiccup",
+  "Honeycomb",
+  "Hopscotch",
+  "Hotpot",
+  "Hummus",
+  "Iggy",
+  "Jalapeno",
+  "Jellybean",
+  "Jinx",
+  "Juniper",
+  "Kazoo",
+  "Kebab",
+  "Kelp",
+  "Kettle",
+  "Kimchi",
+  "Kiwi",
+  "Koala",
+  "Lemur",
+  "Lentil",
+  "Lychee",
+  "Macaron",
+  "Mango",
+  "Maple",
+  "Marmalade",
+  "Marzipan",
+  "Matcha",
+  "Meatball",
+  "Meringue",
+  "Mittens",
+  "Mocha",
+  "Mochi",
+  "Moss",
+  "Muffin",
+  "Mustard",
+  "Nacho",
+  "Narwhal",
+  "Newt",
+  "Nibbles",
+  "Noodle",
+  "Nougat",
+  "Nugget",
+  "Nutmeg",
+  "Oatmeal",
+  "Olive",
+  "Omelette",
+  "Onion",
+  "Origami",
+  "Otter",
+  "Pancake",
+  "Papaya",
+  "Paprika",
+  "Parsnip",
+  "Pebble",
+  "Pecan",
+  "Peanut",
+  "Penguin",
+  "Pepper",
+  "Peppermint",
+  "Pickle",
+  "Pierogi",
+  "Pigeon",
+  "Pistachio",
+  "Plum",
+  "Pogo",
+  "Popcorn",
+  "Porridge",
+  "Potato",
+  "Pretzel",
+  "Pudding",
+  "Puffin",
+  "Pumpkin",
+  "Quiche",
+  "Quokka",
+  "Rabbit",
+  "Radish",
+  "Raisin",
+  "Ravioli",
+  "Relish",
+  "Rhubarb",
+  "Risotto",
+  "Saffron",
+  "Samosa",
+  "Sardine",
+  "Scone",
+  "Scooter",
+  "Sesame",
+  "Sherbet",
+  "Shortcake",
+  "Snorkel",
+  "Sorbet",
+  "Spatula",
+  "Sprocket",
+  "Sprout",
+  "Spud",
+  "Squid",
+  "Squiggle",
+  "Strudel",
+  "Sushi",
+  "Taco",
+  "Tadpole",
+  "Tamarind",
+  "Teacup",
+  "Thistle",
+  "Tiramisu",
+  "Toffee",
+  "Tofu",
+  "Tomato",
+  "Toucan",
+  "Tricycle",
+  "Truffle",
+  "Tugboat",
+  "Tumbleweed",
+  "Turnip",
+  "Twiglet",
+  "Ukulele",
+  "Velcro",
+  "Waffle",
+  "Walnut",
+  "Wasabi",
+  "Wobble",
+  "Wombat",
+  "Wonton",
+  "Yam",
+  "Yodel",
+  "Yoyo",
+  "Zigzag",
+  "Zucchini",
+] as const;
+const SPARE_HELPER_NAMES = 8;
+const HELPER_STYLES = ["intern", "grump", "hype", "plain"] as const;
+
+/** What names a subagent everywhere: its own thread once it has one. */
+export const roomHelperId = (subagent: {
+  readonly id: string;
+  readonly childThreadId: string | null;
+  readonly remoteChild?: { readonly threadId: string } | undefined;
+}): string => subagent.childThreadId ?? subagent.remoteChild?.threadId ?? subagent.id;
+
+const HELPER_NAME_BY_WORD = new Map(HELPER_NAMES.map((name) => [name.toLowerCase(), name]));
+
+/**
+ * A subagent's title as people read it. Codex titles are task paths, so `/root/waffle_read_tests`
+ * becomes "Waffle: Read Tests".
+ */
+export function subagentDisplayTitle(title: string): string {
+  const displayTitle = title.replace(/^Subagent:\s*/i, "");
+  const path = /^\/root\/(?:[^/]+\/)*([^/]+)\/?$/u.exec(displayTitle);
+  if (path === null) return displayTitle;
+  const words = path[1]!
+    .replace(/[_\s]+/gu, " ")
+    .trim()
+    .replace(/(^|\s)\S/gu, (letter) => letter.toUpperCase());
+  const [first = "", ...rest] = words.split(" ");
+  const name = HELPER_NAME_BY_WORD.get(first.toLowerCase());
+  if (name !== undefined && rest.length > 0) return `${name}: ${rest.join(" ")}`;
+  return words || displayTitle;
+}
+
+/** Splits "Waffle: read the tests" into the name the agent gave and the task. */
+function splitHelperTitle(title: string | null | undefined): {
+  readonly name: string | null;
+  readonly task: string;
+} {
+  const shown = subagentDisplayTitle(title ?? "").trim();
+  const match = /^([A-Za-z]+)(?:\s*:\s*(.*))?$/su.exec(shown);
+  const name = match === null ? undefined : HELPER_NAME_BY_WORD.get(match[1]!.toLowerCase());
+  return name === undefined ? { name: null, task: shown } : { name, task: match![2] ?? "" };
+}
+
+function helperHash(id: string): number {
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < id.length; index++) {
+    hash = Math.imul(hash ^ id.charCodeAt(index), 0x01000193);
+  }
+  // Ids can share all but their last characters; this spreads such a small change over every bit.
+  hash = Math.imul(hash ^ (hash >>> 16), 0x85ebca6b);
+  hash = Math.imul(hash ^ (hash >>> 13), 0xc2b2ae35);
+  return (hash ^ (hash >>> 16)) >>> 0;
+}
+
+/**
+ * A subagent's name, face and task. The agent names it at the start of its title; one it did not
+ * name gets a name from its id. Either way everyone sees the same one for good.
+ */
+export function roomHelper(
+  id: string,
+  title?: string | null,
+): RoomAgent & { readonly task: string } {
+  let hash = helperHash(id);
+  const pick = <T>(from: ReadonlyArray<T>): T => {
+    const choice = from[hash % from.length]!;
+    hash = Math.floor(hash / from.length);
+    return choice;
+  };
+  const given = splitHelperTitle(title);
+  // Always picked, so the face stays the same whether or not the title is known yet.
+  const fallback = pick(HELPER_NAMES);
+  return {
+    name: given.name ?? fallback,
+    color: pick(ROOM_COLORS),
+    style: pick(HELPER_STYLES),
+    picture: null,
+    task: given.task,
+  };
+}
+
+/** One line for places that only take text. */
+export function roomHelperTitle(id: string, title: string | null | undefined): string {
+  const { name, task } = roomHelper(id, title);
+  return task === "" ? name : `${name} · ${task}`;
+}
+
+/** Names the agent can give the next subagents of a thread. */
+export function spareHelperNames(threadId: string, taken: ReadonlyArray<string>): string[] {
+  const start = helperHash(`${threadId}:${taken.length}`) % HELPER_NAMES.length;
+  // A step that shares no factor with the length visits every name, and not in alphabetical order.
+  return Array.from(
+    { length: HELPER_NAMES.length },
+    (_, index) => HELPER_NAMES[(start + index * 83) % HELPER_NAMES.length]!,
+  )
+    .filter((name) => !taken.includes(name))
+    .slice(0, SPARE_HELPER_NAMES);
+}
+
 export const ROOM_WALLPAPERS = ["doodles", "plain", "picture"] as const;
 export const RoomWallpaper = Schema.Struct({
   pattern: Schema.Literals(ROOM_WALLPAPERS),
@@ -160,6 +449,12 @@ export const RoomMessageContext = Schema.Struct({
   /** Said between people while the agent was away. No run answers it. */
   aside: Schema.optionalKey(Schema.Literal(true)),
   agent: Schema.optionalKey(Schema.Struct({ name: Schema.String, style: RoomAgentStyle })),
+  /** The subagents of this thread, by the names people here see. */
+  helpers: Schema.optionalKey(
+    Schema.Array(Schema.Struct({ name: Schema.String, task: Schema.String })),
+  ),
+  /** Names for the next subagents. */
+  helperNames: Schema.optionalKey(Schema.Array(Schema.String)),
   /** What people said while the agent was away, oldest first. */
   missed: Schema.optionalKey(
     Schema.Array(Schema.Struct({ name: Schema.String, text: Schema.String })),
@@ -189,6 +484,20 @@ export function roomMessageNotes(room: RoomMessageContext | undefined): Readonly
         : " Keep that voice light and only in what you say to the people here. Code, commits, files and commands stay in your normal style, and facts come first.";
     notes.push(
       `[Codependent group chat: people here call you ${JSON.stringify(room.agent.name)}. ${STYLE_NOTES[room.agent.style]}${voice} A lone 👏 calls you back into the room: take up what they need from what they said, or ask.]`,
+    );
+  }
+  if (room.helperNames !== undefined && room.helperNames.length > 0) {
+    notes.push(
+      `[Codependent group chat: every subagent here has a name. If you start one, begin its title, description or task name with an unused name from this list, then the task, like "${room.helperNames[0]}: read the tests" or ${room.helperNames[0]!.toLowerCase()}_read_tests. Call it by that name when you talk about it. Unused: ${room.helperNames.join(", ")}.]`,
+    );
+  }
+  if (room.helpers !== undefined && room.helpers.length > 0) {
+    notes.push(
+      [
+        "[Codependent group chat: people here know your subagents by these names. Use them when you talk about a subagent.",
+        ...room.helpers.map(({ name, task }) => `${name}: ${JSON.stringify(task)}`),
+        "End of subagents.]",
+      ].join("\n"),
     );
   }
   if (room.missed !== undefined && room.missed.length > 0) {
