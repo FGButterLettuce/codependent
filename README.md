@@ -85,6 +85,8 @@ asks for **Open Anyway** again.
 - There's no Codependent account and it doesn't send me any usage data. The agents still talk to
   Anthropic or OpenAI the way they normally do.
 - The app checks two public lists on GitHub for AI models and their prices.
+- Your links to friends' computers and the built-in browser's logins are saved in files only your
+  Mac user can read. They aren't in the macOS keychain.
 - When a thread moves to your computer, the names on its older messages are whatever the other
   computer reported.
 - The download is only for Macs. Anyone can still join a thread from a browser.

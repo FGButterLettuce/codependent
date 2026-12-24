@@ -78,6 +78,14 @@ describe("DesktopPreReadyPlatform", () => {
     symlinkSyncMock.mockReset();
   });
 
+  // regression: each unsigned build asked for the login password to read the last build's key
+  it.effect("keeps macOS builds out of the keychain", () =>
+    Effect.gen(function* () {
+      yield* DesktopPreReadyPlatform.make;
+      assert.deepEqual(appendSwitchMock.mock.calls, [["use-mock-keychain"]]);
+    }).pipe(Effect.provideService(HostProcess.Platform, "darwin")),
+  );
+
   it.effect.each([
     { previousEntry: undefined, label: "missing" },
     { previousEntry: 'Exec="/Applications/deleted-previous.AppImage" %U', label: "stale" },
@@ -129,7 +137,7 @@ describe("DesktopPreReadyPlatform", () => {
         assert.include(identity.desktopEntry ?? "", "Exec=/xdg/com.t3tools.T3Code/open-url %U");
         assert.include(identity.handler ?? "", "app='/Applications/current.AppImage'");
         assert.include(identity.handler ?? "", "CODEPENDENT_HOME='/home/alice/.t3-desktop'");
-        assert.include(identity.desktopEntry ?? "", "Name=T3 Code (Beta)");
+        assert.include(identity.desktopEntry ?? "", "Name=T3 Code");
         assert.include(identity.desktopEntry ?? "", "MimeType=x-scheme-handler/t3code;");
         assert.include(
           identity.desktopEntry ?? "",

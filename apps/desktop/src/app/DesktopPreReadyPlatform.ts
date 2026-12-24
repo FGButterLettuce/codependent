@@ -204,6 +204,13 @@ export const make = Effect.gen(function* () {
       }
     }
 
+    // macOS ties a keychain item to the exact build that made it unless the app has an Apple team.
+    // This fork has none, so every update would ask for the login password, twice. The files stay
+    // readable only by this user, like the server's own secrets.
+    if (platform === "darwin") {
+      Electron.app.commandLine.appendSwitch("use-mock-keychain");
+    }
+
     return { linux, linuxPasswordStoreCommandLine };
   });
 }).pipe(Effect.withSpan("desktop.electron.configureBeforeReady"));
