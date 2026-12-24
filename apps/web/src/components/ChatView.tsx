@@ -1,3 +1,5 @@
+import { RoomBackdrop, RoomScene } from "./room/RoomStage";
+import { RoomComposerBar } from "./room/RoomComposerBar";
 import {
   composerRequiresModifier,
   composerShortcutEmpty,
@@ -3713,6 +3715,17 @@ export default function ChatView(props: ChatViewProps) {
   };
   const onWorktreeSetupWorkLocallyStable = useStableCallback(onWorktreeSetupWorkLocally);
   const onComposerSendStable = useStableCallback(onSend);
+  // Whatever was typed goes with the clap. An empty composer sends the clap itself.
+  const clapForAgentStable = useStableCallback(async () => {
+    if (promptRef.current.trim() !== "") return onComposerSendStable();
+    await sendAppMessage("👏").catch((error: unknown) => {
+      toastManager.add({
+        type: "error",
+        title: gt`The clap was not heard`,
+        description: error instanceof Error ? error.message : gt`Try again.`,
+      });
+    });
+  });
   const sendPreviewAnnotation = (
     annotation: PreviewAnnotationPayload,
     image: ComposerImageAttachment | null,
@@ -4254,8 +4267,14 @@ export default function ChatView(props: ChatViewProps) {
             />
             <div
               {...conversationArea}
-              className="relative flex min-h-0 flex-1 flex-col bg-background"
+              className="relative isolate flex min-h-0 flex-1 flex-col bg-background"
             >
+              <div className="absolute inset-0 -z-10">
+                <RoomBackdrop
+                  environmentId={environmentId}
+                  threadId={isServerThread ? activeThreadId : null}
+                />
+              </div>
               <WorkspaceMutationIdContext value={workspaceMutationId}>
                 <ThreadTimeline
                   turnNavigationRef={turnNavigationRef}
@@ -4377,6 +4396,14 @@ export default function ChatView(props: ChatViewProps) {
                 />
               </WorkspaceMutationIdContext>
 
+              {isServerThread && activeThreadId !== null ? (
+                <RoomScene
+                  key={activeThreadId}
+                  environmentId={environmentId}
+                  threadId={activeThreadId}
+                  bottom={scrollToEndClearance}
+                />
+              ) : null}
               {showScrollToBottom && !isThreadFindActive && (
                 <ScrollToEndButton
                   bottom={scrollToEndClearance + 4}
@@ -4438,6 +4465,13 @@ export default function ChatView(props: ChatViewProps) {
                     }
                   >
                     <ChildThreadApprovals threadRef={activeThreadRef} />
+                    {isServerThread && activeThreadId !== null ? (
+                      <RoomComposerBar
+                        environmentId={environmentId}
+                        threadId={activeThreadId}
+                        onClap={clapForAgentStable}
+                      />
+                    ) : null}
                     <div className="relative">
                       <ComposerSurface.Shell contextRow={showComposerContextStrip}>
                         <ComposerSurface.Host

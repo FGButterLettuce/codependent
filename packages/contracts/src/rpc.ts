@@ -49,6 +49,7 @@ import {
   ChatGptHandoffState,
 } from "./providerSetup.ts";
 import * as Schema from "effect/Schema";
+import { RoomActivity, RoomChange, RoomError, RoomEvent } from "./room.ts";
 import * as Rpc from "effect/rpc/Rpc";
 import * as RpcGroup from "effect/rpc/RpcGroup";
 import * as RpcMiddleware from "effect/rpc/RpcMiddleware";
@@ -815,6 +816,9 @@ export const WS_METHODS = {
   subscribeServerConfig: "subscribeServerConfig",
   subscribeServerLifecycle: "subscribeServerLifecycle",
   subscribeAuthAccess: "subscribeAuthAccess",
+  subscribeRoom: "subscribeRoom",
+  roomChange: "room.change",
+  roomSetActivity: "room.setActivity",
   subscribeResourceTelemetry: "subscribeResourceTelemetry",
 } as const;
 
@@ -2758,6 +2762,25 @@ const WsSubscribeAuthAccessRpc = Rpc.make(WS_METHODS.subscribeAuthAccess, {
   stream: true,
 });
 
+const WsSubscribeRoomRpc = Rpc.make(WS_METHODS.subscribeRoom, {
+  payload: Schema.Struct({}),
+  success: RoomEvent,
+  error: EnvironmentAuthorizationError,
+  stream: true,
+});
+
+const WsRoomChangeRpc = Rpc.make(WS_METHODS.roomChange, {
+  payload: RoomChange,
+  success: Schema.Void,
+  error: Schema.Union([RoomError, EnvironmentAuthorizationError]),
+});
+
+const WsRoomSetActivityRpc = Rpc.make(WS_METHODS.roomSetActivity, {
+  payload: RoomActivity,
+  success: Schema.Void,
+  error: EnvironmentAuthorizationError,
+});
+
 const WsSubscribeResourceTelemetryRpc = Rpc.make(WS_METHODS.subscribeResourceTelemetry, {
   payload: Schema.Struct({}),
   success: ResourceTelemetrySnapshot,
@@ -3028,6 +3051,9 @@ export const WsRpcGroup = RpcGroup.make(
   WsSubscribeServerConfigRpc,
   WsSubscribeServerLifecycleRpc,
   WsSubscribeAuthAccessRpc,
+  WsSubscribeRoomRpc,
+  WsRoomChangeRpc,
+  WsRoomSetActivityRpc,
   WsSubscribeResourceTelemetryRpc,
   WsOrchestrationV2DispatchCommandRpc,
   WsOrchestrationV2GetWorkflowScriptRpc,

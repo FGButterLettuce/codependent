@@ -7378,6 +7378,7 @@
   "04c97ae61f290b83": "Czaty boczne uruchamiają się po pierwszej wiadomości.",
   "48b6684ebd5e0190": "Dostępne po skonfigurowaniu worktree wątku.",
   "f8abce94738017ae": "Nie udało się skompaktować kontekstu.",
+  "3abfebf3895f0692": "The clap was not heard",
   "b5c3bd0f05b3cde3": "Czat nie jest teraz gotowy do przyjmowania danych wejściowych.",
   "a4207f6bc2774754": [
     [
@@ -8141,22 +8142,6 @@
   "bc8ab792af1d656f": "Uruchom na swoim komputerze:",
   "0ba14e4e920cfa00": "Albo pobierz aplikację desktopową",
   "0e79b7a6508a6286": "Potem",
-  "363b9991fa23d36b": [
-    "Pomiń instalację, jeśli masz już ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "t3"
-    },
-    ". Jeśli",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": "t3"
-    },
-    " nie zostanie znalezione po instalacji, dodaj folder wskazany przez instalator do PATH."
-  ],
   "ba27e7c4e7a7e907": "Nie udało się otworzyć pliku skrótów klawiszowych",
   "36c667ef3056f8c7": "Nieznany błąd podczas otwierania pliku.",
   "72a2da9567734e5e": [
@@ -9300,7 +9285,11 @@
           [
             "term",
             "select",
-            { "cr": "change requesty", "mr": "merge requesty", "other": "pull requesty" }
+            {
+              "cr": "change requesty",
+              "mr": "merge requesty",
+              "other": "pull requesty"
+            }
           ]
         ],
         "many": [
@@ -9309,7 +9298,11 @@
           [
             "term",
             "select",
-            { "cr": "change requestów", "mr": "merge requestów", "other": "pull requestów" }
+            {
+              "cr": "change requestów",
+              "mr": "merge requestów",
+              "other": "pull requestów"
+            }
           ]
         ],
         "one": [
@@ -9318,7 +9311,11 @@
           [
             "term",
             "select",
-            { "cr": "change request", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "change request",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -9327,7 +9324,11 @@
           [
             "term",
             "select",
-            { "cr": "change requesta", "mr": "merge requesta", "other": "pull requesta" }
+            {
+              "cr": "change requesta",
+              "mr": "merge requesta",
+              "other": "pull requesta"
+            }
           ]
         ]
       }
@@ -10487,6 +10488,7 @@
   "5ab6871c01dee1db": "Wpisz własną odpowiedź albo zostaw puste, aby użyć wybranej opcji",
   "dda50387fe076103": "Wybierz projekt powyżej, aby rozpocząć wątek",
   "94722bcbd8fb621e": "Włącz dostawcę w Ustawieniach, aby wysłać wiadomość",
+  "770e80275c2f8559": ["Talk among yourselves. ", ["name"], " hears it when you clap."],
   "aa043d5d3cbc027c": "Użyj sugerowanego promptu",
   "6f4555929091e289": "Zabezpiecz klucz",
   "c26bcadea290b1d5": ["Zabezpiecz wszystkie (", ["count"], ")"],
@@ -14354,6 +14356,7 @@
     ]
   ],
   "7f07dbeb56cf7789": ["Nie udało się ponownie sprawdzić projektów. ", ["error"]],
+  "9322350663ff1535": "People",
   "37594e7aadec2c39": "Telefon",
   "a561dea696a57dbd": "Aplikacja T3 Code na iPhone'a i Androida",
   "d555ef79e7e50037": "Sprawdź T3 Connect",
@@ -14430,26 +14433,6 @@
   "e91952ce5869d80c": "teraz",
   "216ab7514aea1d61": "Rozpocznij bez agenta",
   "3ea437f214bc0c1d": "Wstecz",
-  "b089e0792d542bed": [
-    "T3 Code zbiera pseudonimowe dane o użytkowaniu produktu, aby ulepszać aplikację. Jak z tego zrezygnować, opisuje",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "polityka prywatności"
-    },
-    "."
-  ],
-  "b33f35083757b42c": [
-    "Zobacz",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "politykę prywatności"
-    },
-    "."
-  ],
   "f77d000c0710f066": "Włącz",
   "867aad9fa51d58df": "Skonfiguruj wszystkie",
   "d45aa3e45e1f98e3": [
@@ -14489,6 +14472,9 @@
     },
     " "
   ],
+  "31873aa0b0489bdd": "Work with people you trust",
+  "98a852017172b0ae": "I have an invite",
+  "0e62de5722cc4761": "Invite people",
   "0070a15f6b693068": "Korzystaj z T3 Code na telefonie",
   "37c66042ce1906da": "Zeskanuj telefonem, aby pobrać aplikację.",
   "1b4364ef89b07f35": "Nie udało się sprawdzić T3 Connect.",
@@ -14542,6 +14528,14 @@
     "."
   ],
   "f5d986fad54b4670": "Dodaj do PATH",
+  "3d09ee6da53acff5": "Select the text and copy it yourself.",
+  "09a9032ca48dba6c": "Invite someone",
+  "4d957f52a56e7308": "Join someone",
+  "39064f345145d9ce": "Could not create the invite. Try again.",
+  "ec6a33158cd75044": "Let their computer reach yours",
+  "190bd6020aed2149": "Say who is who",
+  "50797ecd5e4d99a4": "e.g. Sam",
+  "1e002623c42e3ec6": "e.g. Priya",
   "7f5a37821edc1814": "Dozwolone",
   "86a2917f997a6e61": "Zezwól",
   "7293917d0331ceb3": "Nie udało się sprawdzić uprawnień. Spróbujemy ponownie automatycznie.",
@@ -14773,7 +14767,17 @@
   "ec4bf0bce12d6b9c": "Podlinkowywanie...",
   "3e42814d5a07cf27": "Podlinkuj",
   "2fa87a620c5db1e0": "Podlinkuj pull requesta",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " chce scalić do ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " chce scalić do ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Nie udało się zapisać dostępu opiekuna",
   "0132728080519974": [
     "Nie udało się skopiować linku do ",
@@ -16626,7 +16630,14 @@
   "90084d8fffa782d8": "Powiązane przez Ciebie",
   "d7ed527e069220cf": "Utworzone z tego wątku",
   "8f6d43742110dd63": "Powiązane przez agenta",
-  "a3d03da7c8b9912e": ["powiązano", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "powiązano",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Znalezione w stacku",
   "edd5611a96a67013": "Odrzucone",
   "3d6039f3e56f6448": "Oczekiwanie na stan hosta",
@@ -16943,6 +16954,130 @@
   "f52752fa2ecef485": "Bieżący",
   "1def7da6605df6de": "Ostatnie wątki",
   "8e36744e6d4d7f62": "Puść, aby otworzyć",
+  "aca8a0b2ae64d517": ["Clap for ", ["name"]],
+  "bf39a3163e9ef283": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " typing"
+  ],
+  "49f14de54b945642": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " is out of the room"
+  ],
+  "f1d83e9d81a871a3": "It won't answer until you clap. Then it reads what it missed.",
+  "c18542ef5ef8e1d5": "Clap",
+  "5efba4b2fe51bd96": "Wallpaper",
+  "60b91bf2b1272173": "That picture could not be used",
+  "86cfafae72699f77": "Try a PNG or a JPEG.",
+  "a2885c41e59a34e7": "Your color",
+  "d7c9723cfff3b7f7": "Your picture",
+  "96d974227883a904": "Add a picture",
+  "2aada8a80d5062fe": "Change picture",
+  "774e4403e3d9f74c": "Personality",
+  "42c550438a206e01": "Color",
+  "b1d30b485dc7fa69": "Picture",
+  "6f64aee035b642f4": "Use a picture instead",
+  "88444a47ed743c5b": "Doodles",
+  "3a7a75d316c6e712": "Plain",
+  "6e6bf48ccbec878e": "Everyone's here",
+  "4007f4c53e964d62": [["name"], " is out"],
+  "b240f565ae741130": "Pattern",
+  "67f884de4844e433": "Your own picture",
+  "b876faab1b8cf7cf": "No color",
+  "81b1a89b1f1e0cdb": "Make it yours",
+  "2a63fcb032d41fcd": "Everyone in the chat sees what you pick here.",
+  "5a5b08e47da60660": "who touched the config",
+  "ea610e5a3452cd9e": "This changes how it talks to you. Code and commits stay normal.",
+  "9a35651bf184aa5a": "Back to the drawn face",
+  "97374eb4a78274b3": ["People here: ", ["names"]],
+  "c4c06908a41356f0": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " (you)"
+  ],
+  "ebe51b5f7cc48f96": "In this thread",
+  "ce96fc01807cae19": "Online",
+  "dd23a975c71b68af": "Not here right now",
+  "67943a54b6d36cc7": "Change look",
+  "820a90fcf01e3a04": "Reads every message",
+  "ece9c1c635b2a7ad": [
+    "Sent away by ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "6ca99315c45e5b4c": "Send away",
+  "8634bb6c3ac3cd87": "Call back",
+  "abb4e36e14186986": [
+    "Dress up ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "2fb8fc1907bbb9a0": "Change the wallpaper",
+  "6a015bbb383b03fd": "Invite someone",
+  "8b97b0b0ea97da6c": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " clapped for ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
+  "34b9b56dee7361b5": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " sent ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " away"
+  ],
+  "bd35e73742a271ea": "Butler",
+  "2db76994cc8f37c1": "Courteous and unflappable",
+  "d124b40faef464b3": "Very good. I shall be in the pantry.",
+  "bfb659be50a279f5": "You clapped?",
+  "7ccfd2b0360187c4": "Intern",
+  "40d19328563bbe2d": "Keen, a little too honest",
+  "befc52f47fa04ddf": "Oh! Okay. I'll be at my desk.",
+  "282bee88663670c4": "Hi! I ran here.",
+  "8260faae3c3a2f15": "Grump",
+  "b8c28465864f99c4": "Sighs, then fixes it",
+  "9ea73cc30522e2d4": "Finally. Some quiet.",
+  "ea6ec941e9224e93": "What now.",
+  "d9ee875a8a9106c8": "Hype friend",
+  "2c5cee41beefb16d": "Thrilled by everything",
+  "b791c036e32234ad": "Have the best chat ever!",
+  "769a5aa4902f9f32": "I missed you all!",
+  "64d32131f69f6dca": "Just the agent",
+  "635798f7c94bac39": "Stepping out.",
+  "67197484a5c4df3a": "Back.",
+  "b32b65fa2a092bf0": "Red",
+  "2df2a81364669977": "Orange",
+  "74a0be10c11e3bb7": "Amber",
+  "5608a94dd87ebbae": "Lime",
+  "4765c26f3c0df655": "Green",
+  "6fbe0780b2d1dc2e": "Teal",
+  "4d86edd4ce20df89": "Sky",
+  "d1d0ebcf77183062": "Indigo",
+  "f08ca0f6d84097e7": "Violet",
+  "bafa61aa4a1ae84c": "Pink",
+  "4067508b38d68228": "That did not go through",
   "8ea93270a64cab1d": "Szukaj w zawartości projektu…",
   "3a69e037cacc240b": ["Szukaj w zawartości plików w ", ["project"]],
   "add8167a1410648f": "Rozróżniaj wielkość liter",
@@ -17341,6 +17476,65 @@
   "b9a29a7513949379": "Polecenia terminala mogą odczytywać lub zmieniać pliki w ramach uprawnień konta serwera.",
   "cd904b1454c70227": "Ten klient może zmieniać, kto może wystawiać dane parowania.",
   "83415d81aad5dbb9": "Tworzenie…",
+  "9a9f9ba9b0890580": "Create invite",
+  "f9a94499b95ac568": ["Ready at ", ["address"]],
+  "b65b262e0afb74ad": "share this computer",
+  "50da98049c6a7a29": "Tailscale did not accept that.",
+  "3a9d9e3ceb1a5c3d": "Turning on…",
+  "1ca0601e17759d91": "Turn on sharing",
+  "1ac9deb581e72490": "MagicDNS and HTTPS certificates",
+  "a1deccd357717f5e": ["Send this to ", ["name"], ":"],
+  "f7b96a21de3257f9": "Copy invite",
+  "193e9e2272c8e700": "That does not look like an invite link. Copy the whole link they sent you.",
+  "a32e13e352228c5b": "You joined",
+  "907b0ece20c2341d": "Their threads are in your sidebar now. To let threads run on your computer too, send them an invite back.",
+  "96e942c3d8516dc8": "Could not join. Check that Tailscale is on, then ask for a new link.",
+  "907323dee2b35458": "Joining…",
+  "7ed257a17b4f0f13": "Join",
+  "41cdef95ef07d7ac": "People",
+  "e3221e3827b0a902": "Share threads with people you trust. Everyone sees the same thread live, and you pick whose computer it runs on.",
+  "431c86b8ebaae56a": "Codependent is still starting on this computer. Try again in a moment.",
+  "d9950ba36d37b2c4": "Only the person whose computer this is can invite people to it. To share your own, open Codependent there.",
+  "e2328b3735cd1dbd": "Your name",
+  "be7d9deaa341ebf7": "Their name",
+  "e6cd2e18752b232e": "Names show on messages, and the agent sees them too.",
+  "bddc4d56610f5d5c": "They will see every thread here and can run commands on this computer as you. Only invite people you trust.",
+  "f4c7f8b2e1814e61": "Looking for Tailscale…",
+  "d45f8afed644c97f": [
+    "If they use their own Tailscale account, also",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ",
+    "with them there."
+  ],
+  "ef09f145aa8ae672": "Tailscale is running. Turn on sharing so people you invite can open this app. Codependent restarts to do it.",
+  "1f9e2d1d9f4a89a7": [
+    "Sharing is on, but this computer does not answer on Tailscale yet. The first time can take a minute. If it stays like this, check that",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ",
+    "are on in Tailscale."
+  ],
+  "8820ed2f28235005": "Codependent uses Tailscale, a free private network between your computers. Nothing goes on the open internet.",
+  "d8f3e4adb3320a9a": "Get Tailscale",
+  "1e34e59f968b02b2": [
+    "Then restart Codependent with ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "."
+  ],
+  "50ccc48c61504e74": "Anyone who has the link before it is used can join, so send it privately. You can remove people any time in Settings → Sharing & access.",
+  "8480c0ead570bfae": "Invite someone else",
+  "8c761636c9d4aa1c": "Paste their invite",
+  "8e7c1ced3fc480a5": "Tailscale has to be on, and they need to have shared their computer with you in it.",
   "d15bc134303f23f2": "Domyślne",
   "814f90c6276141ed": "Konfiguracja",
   "deac3ea8d60804a3": "Wyłącz",
@@ -17357,6 +17551,8 @@
   "1565dfce5dec4b82": "Utwórz link parowania",
   "b40e476b23c85e10": "Wygeneruj jednorazowy link, którego inne urządzenie może użyć do sparowania z tym backendem jako autoryzowany klient.",
   "f9688fef8cc2ff10": "Etykieta klienta (opcjonalnie)",
+  "3462d26078bc649a": "Person’s name (to invite someone else)",
+  "a5674257d981d3cd": "They can see every thread here and run commands on this computer as you. Only invite people you trust.",
   "f65d50129cd76fd7": "Ogranicz, co sparowany klient może robić.",
   "4e3d361728cb9b37": "Tylko odczyt",
   "e9b142be5c4b1e9a": "Wybierz co najmniej jedno uprawnienie.",
@@ -17405,7 +17601,12 @@
     [
       "count",
       "plural",
-      { "few": "sekundy", "many": "sekund", "one": "sekunda", "other": "sekundy" }
+      {
+        "few": "sekundy",
+        "many": "sekund",
+        "one": "sekunda",
+        "other": "sekundy"
+      }
     ]
   ],
   "ec045fc4902f8611": "Interwał sprawdzania stanu dostawcy",
@@ -20798,10 +20999,9 @@
     ["organization"],
     ". Niektóre ustawienia i funkcje podlegają jej zasadom."
   ],
-  "f21837892a7c1322": "Zobacz swoje agenty, zaimportuj projekty i skonfiguruj telefon.",
+  "6a90da2a122ab7b0": "See your agents, import projects, and invite people.",
   "4caaafb5bd6e5556": "Informacje prawne",
-  "3f03f3e80b3c8c28": "Jak postępujemy z Twoimi danymi, w tym z pseudonimowymi danymi o użytkowaniu produktu, które zbiera T3 Code.",
-  "839480a750be0623": ["Jak przetwarzamy Twoje dane. ", ["telemetryOff"]],
+  "2ac12aa6cd92edc3": "Codependent has no accounts and collects no usage data. Your threads stay on the computers you link.",
   "54519fa37a8ba2b2": "Uwagi o zależnościach, zasobach i opcjonalnych narzędziach używanych przez T3 Code.",
   "e39a57514be028e9": "Przegląd",
   "7c0512387c3a42ea": "Stable",
@@ -20829,7 +21029,6 @@
   "126a28a1ad4b2d57": "Połącz środowisko, aby wybrać jego model generowania tekstu.",
   "5fe5a45199fa9c07": "Brak dostępnych dostawców generowania tekstu.",
   "99ceba64591c9257": "Wyświetl diagnostykę",
-  "66647e8c8123a51f": "Wyświetl politykę",
   "6d59e1e516e53d17": "Wyświetl licencje",
   "717fd012104018c8": "Zarchiwizowane",
   "d797fbfe831c7e34": "Otwórz wszystkie środowiska",
@@ -25430,8 +25629,21 @@
   "a0a40e4f3b7652dd": [["label"], ": wpisy"],
   "6bfbb7478e35f0f6": "słownik",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" przez ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " przez ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "Nie udało się wstawić instrukcji umiejętności. Wybierz kompletny, czytelny lokalny plik umiejętności.",
   "c626556267b04869": "Nie wysłano podyktowanej wiadomości. Zabezpiecz lub usuń klucze w pierwotnej wersji roboczej i wyślij ponownie.",
@@ -25455,11 +25667,21 @@
     " w ustawieniach Kontroli wersji."
   ],
   "a21254b9f28477f8": ["Konto ", ["label"], " dla ", ["repository"]],
-  "ee6b90e6f14ca6b5": ["Domyślne (", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "Domyślne (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "Domyślne",
   "9074ac3bf0bf490a": [
     "Ten login nie jest już zalogowany, więc ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " używa konta domyślnego."
   ],
   "4e1b110c75783939": "Usuń nadpisanie",

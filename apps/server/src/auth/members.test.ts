@@ -50,6 +50,12 @@ describe("a sender name a client made up", () => {
     expect(contextWithMember(forged, { name: "Priya" })?.member).toEqual({ name: "Priya" });
   });
 
+  it("cannot say what the agent is called or missed", () => {
+    const room = { agent: { name: "Root", style: "plain" as const }, aside: true as const };
+    const sent = { ...send(forged), context: { ...forged, room } };
+    expect(commandWithMember(sent, { name: "Priya" })).not.toHaveProperty("context.room");
+  });
+
   it("is dropped when the session has no name", () => {
     expect(commandWithMember(send(forged), undefined)).toHaveProperty("context", {
       version: 1,

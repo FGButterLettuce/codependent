@@ -301,7 +301,13 @@ import * as DefectReporter from "./observability/DefectReporter.ts";
 import * as EventLoopMonitor from "./observability/EventLoopMonitor.ts";
 import * as BackgroundPolicy from "./background/BackgroundPolicy.ts";
 import * as EnvironmentAuth from "./auth/EnvironmentAuth.ts";
-import { commandWithMember, contextWithMember, memberForSession } from "./auth/members.ts";
+import {
+  commandWithMember,
+  contextWithMember,
+  memberForSession,
+  personForSubject,
+} from "./auth/members.ts";
+import * as Room from "./room/Room.ts";
 import { requiredScopeForDeviceList, rpcAuthorizationError } from "./auth/RpcAuthorization.ts";
 import * as RpcAuthorization from "./auth/RpcAuthorization.ts";
 import * as RpcInstrumentation from "./observability/RpcInstrumentation.ts";
@@ -1253,6 +1259,13 @@ export const ServerLifecycleAndTelemetryWsRpcGroup = pickServerWsRpcGroup(
 const AUTH_ACCESS_WS_RPC_TAGS = [WS_METHODS.subscribeAuthAccess] as const;
 export const AuthAccessWsRpcGroup = pickServerWsRpcGroup(AUTH_ACCESS_WS_RPC_TAGS);
 
+const ROOM_WS_RPC_TAGS = [
+  WS_METHODS.subscribeRoom,
+  WS_METHODS.roomChange,
+  WS_METHODS.roomSetActivity,
+] as const;
+export const RoomWsRpcGroup = pickServerWsRpcGroup(ROOM_WS_RPC_TAGS);
+
 const ORCHESTRATION_READ_WS_RPC_TAGS = [
   ORCHESTRATION_V2_WS_METHODS.getThreadFamily,
   ORCHESTRATION_V2_WS_METHODS.getThreadProjection,
@@ -1292,6 +1305,7 @@ const EXTRACTED_WS_RPC_TAGS = new Set<string>([
   ...SERVER_CONFIG_WS_RPC_TAGS,
   ...SERVER_LIFECYCLE_TELEMETRY_WS_RPC_TAGS,
   ...AUTH_ACCESS_WS_RPC_TAGS,
+  ...ROOM_WS_RPC_TAGS,
   ...ORCHESTRATION_READ_WS_RPC_TAGS,
   ...ORCHESTRATION_DISPATCH_WS_RPC_TAGS,
   ...VCS_STATUS_AND_WORKSPACE_WS_RPC_TAGS,
@@ -1301,6 +1315,7 @@ type ExtractedWsRpcTag =
   | (typeof SERVER_CONFIG_WS_RPC_TAGS)[number]
   | (typeof SERVER_LIFECYCLE_TELEMETRY_WS_RPC_TAGS)[number]
   | (typeof AUTH_ACCESS_WS_RPC_TAGS)[number]
+  | (typeof ROOM_WS_RPC_TAGS)[number]
   | (typeof ORCHESTRATION_READ_WS_RPC_TAGS)[number]
   | (typeof ORCHESTRATION_DISPATCH_WS_RPC_TAGS)[number]
   | (typeof VCS_STATUS_AND_WORKSPACE_WS_RPC_TAGS)[number]
@@ -3143,10 +3158,8 @@ export const layerOrchestrationReadWsRpc = OrchestrationReadWsRpcGroup.toLayer(
   }),
 );
 
-/** Read per message: the host gets a name as soon as the first person joins. */
-const resolveCurrentMember = Effect.fn("ws.resolveCurrentMember")(function* (
-  session: EnvironmentAuth.AuthenticatedSession,
-) {
+/** Reads who may enter, and the host's name, at the time it runs. */
+const makeReadCircle = Effect.fn("ws.makeReadCircle")(function* () {
   const sessions = yield* SessionStore.SessionStore;
   const serverSettings = yield* ServerSettings.ServerSettingsService;
   const fallbackHostName =
@@ -3167,8 +3180,60 @@ const resolveCurrentMember = Effect.fn("ws.resolveCurrentMember")(function* (
       Effect.map((settings) => settings.hostMemberName || fallbackHostName),
       Effect.orElseSucceed(() => fallbackHostName),
     ),
-  }).pipe(Effect.map((input) => memberForSession({ subject: session.subject, ...input })));
+  });
 });
+
+/** Read per message: the host gets a name as soon as the first person joins. */
+const resolveCurrentMember = Effect.fn("ws.resolveCurrentMember")(function* (
+  session: EnvironmentAuth.AuthenticatedSession,
+) {
+  const readCircle = yield* makeReadCircle();
+  return readCircle.pipe(
+    Effect.map((input) => memberForSession({ subject: session.subject, ...input })),
+  );
+});
+
+const FALLBACK_PERSON = { name: "Someone" } as const;
+/** Any subject that is not a member's belongs to the host. */
+const HOST_SUBJECT = "host";
+
+export const layerRoomWsRpc = (session: EnvironmentAuth.AuthenticatedSession) =>
+  RoomWsRpcGroup.toLayer(
+    Effect.gen(function* () {
+      const room = yield* Room.Room;
+      const sessions = yield* SessionStore.SessionStore;
+      const readCircle = yield* makeReadCircle();
+      const connectionId = yield* (yield* SecureRandom.SecureRandom).uuidV4();
+      const currentPerson = readCircle.pipe(
+        Effect.map(
+          ({ hostName }) => personForSubject(session.subject, hostName) ?? FALLBACK_PERSON,
+        ),
+      );
+      const everyone = readCircle.pipe(
+        Effect.map(({ activeSubjects, hostName }) =>
+          [HOST_SUBJECT, ...activeSubjects].flatMap(
+            (subject) => personForSubject(subject, hostName) ?? [],
+          ),
+        ),
+      );
+      return RoomWsRpcGroup.of({
+        [WS_METHODS.subscribeRoom]: () =>
+          Stream.unwrap(
+            Effect.gen(function* () {
+              const you = yield* currentPerson;
+              yield* Effect.forkScoped(
+                Stream.runForEach(sessions.streamChanges, () => room.peopleChanged),
+              );
+              yield* room.join(connectionId, you);
+              return room.events(you, everyone);
+            }),
+          ),
+        [WS_METHODS.roomChange]: (change) =>
+          currentPerson.pipe(Effect.flatMap((person) => room.change(person, change))),
+        [WS_METHODS.roomSetActivity]: (activity) => room.setActivity(connectionId, activity),
+      });
+    }),
+  );
 
 export const layerOrchestrationDispatchWsRpc = (options: {
   readonly currentSession: EnvironmentAuth.AuthenticatedSession;
@@ -3188,6 +3253,7 @@ export const layerOrchestrationDispatchWsRpc = (options: {
       const threadLaunch = yield* ThreadLaunchService.ThreadLaunchService;
       const startup = yield* ServerRuntimeStartup.ServerRuntimeStartup;
       const currentMember = yield* resolveCurrentMember(currentSession);
+      const room = yield* Room.Room;
       const analytics = yield* AnalyticsService.AnalyticsService;
       const recordClientCommandAnalytics = (command: OrchestrationV2Command) => {
         const usage = commandFeatureUsage(command);
@@ -3231,24 +3297,51 @@ export const layerOrchestrationDispatchWsRpc = (options: {
                   (command.type === "prepared-run.retry"
                     ? threadLaunch.retryPreparation(command)
                     : currentMember.pipe(
-                        Effect.flatMap((member) =>
-                          ThreadMessageIntake.dispatchCommand(
-                            commandWithMember(
-                              ThreadManagementService.withCreationProvenance(command, {
-                                createdBy: "user",
-                                creationSource:
-                                  ("creationSource" in command
-                                    ? command.creationSource
-                                    : undefined) ?? "web",
-                              }),
-                              member,
-                            ),
-                            {
+                        Effect.flatMap((member) => {
+                          const stamped = commandWithMember(
+                            ThreadManagementService.withCreationProvenance(command, {
+                              createdBy: "user",
+                              creationSource:
+                                ("creationSource" in command
+                                  ? command.creationSource
+                                  : undefined) ?? "web",
+                            }),
+                            member,
+                          );
+                          const dispatch = (outgoing: OrchestrationV2Command) =>
+                            ThreadMessageIntake.dispatchCommand(outgoing, {
                               managesProviders:
                                 currentSession.scopes.includes(AuthProvidersManageScope),
+                            });
+                          // A guest's words and a resumed run are for the agent, wherever it is.
+                          if (
+                            stamped.type !== "message.dispatch" ||
+                            stamped.guestMessageId !== undefined ||
+                            stamped.manualContinuationOfRunId !== undefined
+                          ) {
+                            return dispatch(stamped);
+                          }
+                          const { threadId, text } = stamped;
+                          const added = room.messageContext(threadId);
+                          return dispatch({
+                            ...stamped,
+                            context: {
+                              ...(stamped.context ?? { version: 1 as const, records: [] }),
+                              room: added,
                             },
-                          ),
-                        ),
+                          }).pipe(
+                            Effect.tap((result) =>
+                              result.replayed
+                                ? Effect.void
+                                : room.messageSent({
+                                    threadId,
+                                    room: added,
+                                    name: member?.name ?? "The person you work with",
+                                    text,
+                                  }),
+                            ),
+                          );
+                        }),
                       )
                   ).pipe(
                     Effect.provide(intakeContext),
@@ -3374,6 +3467,7 @@ const layerWsRpc = (
     }),
     layerServerLifecycleAndTelemetryWsRpc(currentSession.sessionId),
     layerAuthAccessWsRpc(currentSession.sessionId),
+    layerRoomWsRpc(currentSession),
     layerOrchestrationReadWsRpc,
     layerOrchestrationDispatchWsRpc({
       currentSession,
@@ -3385,6 +3479,7 @@ const layerWsRpc = (
       Effect.gen(function* () {
         const currentSessionId = currentSession.sessionId;
         const currentMember = yield* resolveCurrentMember(currentSession);
+        const room = yield* Room.Room;
         const sql = yield* SqlClient.SqlClient;
         const threadManagement = yield* ThreadManagementService.ThreadManagementService;
         const intakeContext = yield* Effect.context<
@@ -3842,7 +3937,11 @@ const layerWsRpc = (
                                   : { messageId: input.initialMessage.messageId }),
                                 text: input.initialMessage.text,
                                 attachments: input.initialMessage.attachments,
-                                ...(context === undefined ? {} : { context }),
+                                context: {
+                                  ...(context ?? { version: 1 as const, records: [] }),
+                                  // A new thread starts with the agent here.
+                                  room: room.messageContext(undefined),
+                                },
                               },
                             }),
                         createdBy: "user",

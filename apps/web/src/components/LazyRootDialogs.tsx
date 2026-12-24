@@ -4,6 +4,7 @@ import { lazy, Suspense, useEffect } from "react";
 import { finishCustomSnooze, useCustomSnoozeRequest } from "./customSnoozeDialogStore";
 import { DialogWindow } from "./DialogWindow";
 import { peopleDialogAtom } from "./people/peopleDialogStore";
+import { roomDialogAtom } from "./room/roomDialogStore";
 import { mcpAppDialogRequestAtom } from "./mcp/useInAnotherAppDialogStore";
 
 const LazyCustomSnoozeDialog = lazy(() =>
@@ -18,6 +19,20 @@ const LazyUseInAnotherAppDialog = lazy(() =>
 const LazyPeopleDialog = lazy(() =>
   import("./people/PeopleDialog").then((module) => ({ default: module.PeopleDialog })),
 );
+
+const LazyRoomDialog = lazy(() =>
+  import("./room/RoomDialog").then((module) => ({ default: module.RoomDialog })),
+);
+
+/** Hosted once at the root, so it outlives the menu that opens it. */
+export function RoomDialogHost() {
+  if (useAtomValue(roomDialogAtom) === null) return null;
+  return (
+    <Suspense fallback={null}>
+      <LazyRoomDialog />
+    </Suspense>
+  );
+}
 
 /** Hosted once at the root, so the sidebar and the welcome page open the same one. */
 export function PeopleDialogHost() {

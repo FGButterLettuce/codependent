@@ -647,8 +647,8 @@ function QueuedMessage(props: {
       {presentation?.guestName === undefined ? null : (
         <GuestMessageName name={presentation.guestName} />
       )}
-      {presentation?.memberName === undefined ? null : (
-        <MemberMessageName name={presentation.memberName} />
+      {presentation?.member === undefined ? null : (
+        <MemberMessageName environmentId={props.environmentId} member={presentation.member} />
       )}
       {/* Dashed and unfilled: a turn that has not been sent yet. */}
       <div

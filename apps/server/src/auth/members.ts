@@ -30,6 +30,18 @@ export const memberSubject = (name: string): string =>
 export const isMemberSubject = (subject: string): boolean =>
   subject.startsWith(MEMBER_SUBJECT_PREFIX);
 
+/** The person behind a session, the host included. */
+export function personForSubject(
+  subject: string,
+  hostName: string,
+): MemberMessageAttribution | undefined {
+  if (!isMemberSubject(subject)) {
+    return { name: normalizeMemberName(hostName) || "Host", host: true };
+  }
+  const name = normalizeMemberName(subject.slice(MEMBER_SUBJECT_PREFIX.length));
+  return name === "" ? undefined : { name };
+}
+
 /**
  * Who a session posts as. The host is named only once someone else has joined, so a person working
  * alone sees no names.
@@ -39,12 +51,19 @@ export function memberForSession(input: {
   readonly activeSubjects: ReadonlyArray<string>;
   readonly hostName: string;
 }): MemberMessageAttribution | undefined {
-  if (isMemberSubject(input.subject)) {
-    const name = normalizeMemberName(input.subject.slice(MEMBER_SUBJECT_PREFIX.length));
-    return name === "" ? undefined : { name };
+  if (!isMemberSubject(input.subject) && !input.activeSubjects.some(isMemberSubject)) {
+    return undefined;
   }
-  if (!input.activeSubjects.some(isMemberSubject)) return undefined;
-  return { name: normalizeMemberName(input.hostName) || "Host", host: true };
+  return personForSubject(input.subject, input.hostName);
+}
+
+/** What the room adds to a message is the server's to say. */
+function withoutRoom(
+  context: OrchestrationMessageContext | undefined,
+): OrchestrationMessageContext | undefined {
+  if (context?.room === undefined) return context;
+  const { room: _claimed, ...rest } = context;
+  return rest;
 }
 
 /** Replaces any sender name a client put in the context with the one its session holds. */
@@ -76,14 +95,23 @@ export function commandWithMember(
       idleCompaction: _idleCompaction,
       ...rest
     } = command;
-    const context = contextWithMember(sent, member);
+    const context = contextWithMember(withoutRoom(sent), member);
     return context === undefined ? rest : { ...rest, context };
   }
   if (command.type === "thread.metadata.update") {
     const { continuation: _continuation, ...rest } = command;
     return rest;
   }
-  if (command.type === "queued-run.edit" || command.type === "runtime-request.respond") {
+  if (command.type === "queued-run.edit") {
+    const { member: _claimed, context: sent, ...rest } = command;
+    const context = withoutRoom(sent);
+    return {
+      ...rest,
+      ...(context === undefined ? {} : { context }),
+      ...(member === undefined ? {} : { member }),
+    };
+  }
+  if (command.type === "runtime-request.respond") {
     const { member: _claimed, ...rest } = command;
     return member === undefined ? rest : { ...rest, member };
   }

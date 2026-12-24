@@ -1,4 +1,5 @@
 import { MemberMessageAttribution, OrchestrationMessageContext } from "./composerContext.ts";
+import { type RoomMessageContext, roomMessageNotes } from "./room.ts";
 import { withRecordIdTable } from "./orchestrationV2IdTable.ts";
 import { withCompactShellWire } from "./orchestrationV2ShellWire.ts";
 import * as DateTime from "effect/DateTime";
@@ -769,7 +770,12 @@ export function withMessageSenderNote(
     readonly scheduledTaskId?: ScheduledTaskId | undefined;
     readonly senderThreadId?: ThreadId | undefined;
     readonly linkedSender?: OrchestrationV2LinkedSender | undefined;
-    readonly context?: { readonly member?: MemberMessageAttribution | undefined } | undefined;
+    readonly context?:
+      | {
+          readonly member?: MemberMessageAttribution | undefined;
+          readonly room?: RoomMessageContext | undefined;
+        }
+      | undefined;
   },
   text: string,
 ): string {
@@ -786,18 +792,25 @@ export function withMessageSenderNote(
             : message.createdBy === "user" && message.context?.member !== undefined
               ? `[Codependent group chat: ${JSON.stringify(message.context.member.name)} sent this message.]`
               : undefined;
-  if (note === undefined) return text;
-  if (message.createdBy !== "user" || message.context?.member === undefined) {
+  const roomNotes = message.createdBy === "user" ? roomMessageNotes(message.context?.room) : [];
+  if (note === undefined && roomNotes.length === 0) return text;
+  if (
+    note !== undefined &&
+    (message.createdBy !== "user" ||
+      (message.context?.member === undefined && roomNotes.length === 0))
+  ) {
     if (LEADING_COMMAND.test(text)) return text;
     return text === "" ? note : `${note}\n\n${text}`;
   }
+  // The notes end with who is speaking, so the name sits next to their words.
+  const notes = [...roomNotes, ...(note === undefined ? [] : [note])].join("\n\n");
   const own = text.replace(SENDER_NOTE_START, "($1");
   if (LEADING_COMMAND.test(own)) {
     // A one-line slash command such as `/model opus` takes the rest of the line as its argument.
     const bareCommand = /^\s*\/[^\n]*$/u.test(own.trimEnd());
-    return bareCommand ? own : `${own}\n\n${note}`;
+    return bareCommand ? own : `${own}\n\n${notes}`;
   }
-  return own === "" ? note : `${note}\n\n${own}`;
+  return own === "" ? notes : `${notes}\n\n${own}`;
 }
 
 export type OrchestrationV2GoalCommand =

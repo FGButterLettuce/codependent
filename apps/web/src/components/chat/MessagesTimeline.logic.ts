@@ -568,6 +568,8 @@ type AgentDisclosure = {
 const LIVE_ACTIVITY_ROW_ID = "live-activity-row";
 
 export type MessagesTimelineRow = MessagesTimelineRowContent & {
+  /** Shows the agent's face and name above this row. */
+  startsAgentTurn?: boolean;
   readonly continuesWorkLog?: boolean;
   readonly historyEndOrdinal?: number | undefined;
 };
@@ -2941,19 +2943,53 @@ export function deriveMessagesTimelineRows(
   const result = attachTrailingToolGroupsToAssistant(
     attachCreatedThreadSummaries(nextRows, timelineEntries, collapsedFoldMemberIds),
   );
-  return result.map((row, index) => {
+  return result.map((unmarked, index) => {
+    const row = startsAgentTurn(result, index) ? { ...unmarked, startsAgentTurn: true } : unmarked;
     if (timelineRowIsWorkLog(row) && timelineRowIsWorkLog(result[index + 1])) {
       return { ...row, continuesWorkLog: true };
     }
     if (!timelineRowIsOwnUserMessage(row)) return row;
     const previous = result[index - 1];
-    const groupedWithNext = timelineRowIsOwnUserMessage(result[index + 1]);
-    const groupedWithPrevious = timelineRowIsOwnUserMessage(previous);
+    const next = result[index + 1];
+    const groupedWithNext = timelineRowIsOwnUserMessage(next) && sameSender(row, next);
+    const groupedWithPrevious = timelineRowIsOwnUserMessage(previous) && sameSender(previous, row);
     const continuesSteer =
       groupedWithPrevious && messageIsSteer(row.message) && messageIsSteer(previous.message);
     if (!groupedWithNext && !groupedWithPrevious) return row;
     return { ...row, groupedWithNext, groupedWithPrevious, continuesSteer };
   });
+}
+
+/** The first thing the agent does or says after a person spoke. */
+function startsAgentTurn(rows: ReadonlyArray<MessagesTimelineRow>, index: number): boolean {
+  const row = rows[index]!;
+  if (!rowIsAgents(row)) return false;
+  for (let before = index - 1; before >= 0; before--) {
+    const previous = rows[before]!;
+    if (previous.kind === "message" && previous.message.role === "user") return true;
+    if (rowIsAgents(previous)) return false;
+  }
+  // Setting up a new chat also shows as working, before anyone has spoken.
+  return row.kind !== "working";
+}
+
+function rowIsAgents(row: MessagesTimelineRow): boolean {
+  return row.kind === "message"
+    ? row.message.role === "assistant"
+    : timelineRowIsWorkLog(row) ||
+        row.kind === "working" ||
+        row.kind === "turn-fold" ||
+        row.kind === "proposed-plan";
+}
+
+// Two people's messages never join into one block, nor do words the agent did and did not hear.
+function sameSender(
+  left: Extract<MessagesTimelineRow, { kind: "message" }>,
+  right: typeof left,
+): boolean {
+  const from = left.message.context;
+  const to = right.message.context;
+  return from?.member?.name === to?.member?.name && from?.room?.aside === to?.room?.aside;
 }
 
 function timelineRowIsOwnUserMessage(
@@ -3291,7 +3327,14 @@ export function computeStableMessagesTimelineRows(
 }
 
 function isRowUnchanged(a: MessagesTimelineRow, b: MessagesTimelineRow): boolean {
-  if (a.kind !== b.kind || a.id !== b.id || a.continuesWorkLog !== b.continuesWorkLog) return false;
+  if (
+    a.kind !== b.kind ||
+    a.id !== b.id ||
+    a.continuesWorkLog !== b.continuesWorkLog ||
+    a.startsAgentTurn !== b.startsAgentTurn
+  ) {
+    return false;
+  }
 
   switch (a.kind) {
     case "working":

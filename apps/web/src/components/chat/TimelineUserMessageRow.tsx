@@ -67,6 +67,8 @@ import {
   SnapShotAttachmentDetails,
 } from "./SnapShotAttachmentDetails";
 import { GuestMessageName, guestBubbleClassName } from "./guestMessageStyle";
+import { useSender } from "~/state/room";
+import { colorForName } from "../room/roomColors";
 import { MemberMessageName } from "./MemberMessageName";
 import { MessageCopyButton } from "./MessageCopyButton";
 import { promptLinkFor } from "../promptLinks/copyPromptLink";
@@ -686,7 +688,15 @@ function UserTimelineRow({
   const ownerAuthor =
     use(OwnerMessageAuthorContext) ?? gt({ context: "author of the user's own message" })`You`;
   const author =
-    userMessage.attribution === "t3code" ? "T3 Code" : (userMessage.memberName ?? ownerAuthor);
+    userMessage.attribution === "t3code" ? "T3 Code" : (userMessage.member?.name ?? ownerAuthor);
+  const sender = useSender(ctx.activeThreadEnvironmentId, userMessage.member);
+  // Your own messages sit on the right. What someone else said sits on the left, as in any chat.
+  const fromOther = !sender.mine;
+  const senderColor =
+    userMessage.member === undefined
+      ? undefined
+      : (sender.person?.color ?? colorForName(userMessage.member.name));
+  const aside = row.message.context?.room?.aside === true;
   // Messages from other agents fold to one line so the user's own messages stay easy to find.
   const folded = userMessage.attribution === "agent";
   const [expanded, setExpanded] = useState(false);
@@ -766,8 +776,8 @@ function UserTimelineRow({
     regularImages.every((image) => image.source?.kind !== "snap-shot");
   // Corners that touch the bubble or a neighbouring message tighten, like the bubble's.
   const mediaCornerClassName = cn(
-    row.groupedWithPrevious && "rounded-tr-md",
-    (mediaAboveText || row.groupedWithNext) && "rounded-br-md",
+    row.groupedWithPrevious && (fromOther ? "rounded-tl-md" : "rounded-tr-md"),
+    (mediaAboveText || row.groupedWithNext) && (fromOther ? "rounded-bl-md" : "rounded-br-md"),
   );
   // Files sent without words show as cards, not as a bubble around a name chip.
   const fileCardsOnly =
@@ -1126,7 +1136,8 @@ function UserTimelineRow({
     !folded || expanded ? (
       <div
         className={cn(
-          "flex justify-end",
+          "flex",
+          fromOther ? "justify-start" : "justify-end",
           note ? "max-w-full shrink-0" : "w-full max-w-[80%] pe-1",
           floatActions && "@min-[37rem]:hidden",
           ACTIONS_REVEAL_CLASS_NAME,
@@ -1137,8 +1148,12 @@ function UserTimelineRow({
     ) : null;
   return (
     <div
-      className="group @container flex flex-col items-end gap-1"
+      className={cn(
+        "group @container flex flex-col gap-1",
+        fromOther ? "items-start" : "items-end",
+      )}
       data-user-message-attribution={folded ? "agent" : undefined}
+      data-room-color={senderColor}
     >
       {userMessage.attribution === "t3code" ? (
         <p
@@ -1154,9 +1169,12 @@ function UserTimelineRow({
           <GuestMessageName name={userMessage.guestName} />
         </div>
       ) : null}
-      {userMessage.memberName !== undefined && !row.groupedWithPrevious ? (
+      {userMessage.member !== undefined && !row.groupedWithPrevious ? (
         <div aria-hidden>
-          <MemberMessageName name={userMessage.memberName} />
+          <MemberMessageName
+            environmentId={ctx.activeThreadEnvironmentId}
+            member={userMessage.member}
+          />
         </div>
       ) : null}
       {(row.message.inputIntent === "steer" ||
@@ -1168,7 +1186,7 @@ function UserTimelineRow({
         />
       ) : null}
       {mediaAboveText ? (
-        <div className="flex max-w-[80%] justify-end">
+        <div className={cn("flex max-w-[80%]", fromOther ? "justify-start" : "justify-end")}>
           {/* The heading leads the media so screen readers reach it before the images. */}
           <MessageAuthorHeading>{author}</MessageAuthorHeading>
           {mediaBlock}
@@ -1176,26 +1194,31 @@ function UserTimelineRow({
       ) : null}
       {filesAboveText ? (
         <div
-          className="flex max-w-[80%] flex-col items-end gap-1"
+          className={cn("flex max-w-[80%] flex-col gap-1", fromOther ? "items-start" : "items-end")}
           onCopyCapture={onBodyCopyCapture}
         >
           {mediaAboveText ? null : <MessageAuthorHeading>{author}</MessageAuthorHeading>}
           <UserFileCards
             files={otherUserFiles}
             copyMarkdownFor={fileCopyMarkdown}
-            lastCardClassName="rounded-br-md"
+            lastCardClassName={fromOther ? "rounded-bl-md" : "rounded-br-md"}
           />
         </div>
       ) : null}
       <div
         className={cn(
           "relative min-w-0 max-w-[80%] rounded-2xl text-message-foreground",
-          (mediaAboveText || filesAboveText || row.groupedWithPrevious) && "rounded-tr-md",
-          row.groupedWithNext && "rounded-br-md",
+          (mediaAboveText || filesAboveText || row.groupedWithPrevious) &&
+            (fromOther ? "rounded-tl-md" : "rounded-tr-md"),
+          row.groupedWithNext && (fromOther ? "rounded-bl-md" : "rounded-br-md"),
           BUBBLE_CHIP_CLASS_NAME,
           userMessage.attribution === "guest"
             ? guestBubbleClassName(false)
-            : !mediaOnly && !fileCardsOnly && !audioOnly && "bg-message",
+            : !mediaOnly &&
+                !fileCardsOnly &&
+                !audioOnly &&
+                (senderColor === undefined ? "bg-message" : "bg-(--room-bubble)"),
+          aside && !mediaOnly && !fileCardsOnly && "outline-1 outline-dashed outline-foreground/25",
           !folded && !mediaOnly && !fileCardsOnly && !audioOnly && "p-3",
           folded && expanded && "w-full",
         )}

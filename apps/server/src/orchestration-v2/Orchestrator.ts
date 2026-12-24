@@ -8326,6 +8326,68 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     }
   });
 
+  /** People talking while the agent is away: the message joins the thread and nothing runs. */
+  const dispatchAside = Effect.fn("Orchestrator.dispatchAside")(function* (
+    command: Extract<OrchestrationV2Command, { readonly type: "message.dispatch" }>,
+    thread: OrchestrationV2AppThread,
+    events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
+  ) {
+    yield* ensureWithinTurnInputLimit(command, command.text);
+    if (thread.archivedAt !== null || thread.deletedAt !== null) {
+      return yield* new OrchestratorDispatchError({
+        commandId: command.commandId,
+        commandType: command.type,
+        cause: "This thread is closed. Reopen it to keep talking.",
+      });
+    }
+    const now = yield* DateTime.now;
+    const said = {
+      createdBy: command.createdBy,
+      creationSource: command.creationSource,
+      threadId: command.threadId,
+      runId: null,
+      nodeId: null,
+      text: command.text,
+      ...(command.context === undefined ? {} : { context: command.context }),
+      attachments: command.attachments,
+      updatedAt: now,
+    } as const;
+    const emitEvent = emit(events, command);
+    yield* emitEvent({
+      type: "message.updated",
+      threadId: command.threadId,
+      occurredAt: now,
+      payload: {
+        ...said,
+        id: command.messageId,
+        role: "user",
+        streaming: false,
+        createdAt: now,
+      },
+    });
+    yield* emitEvent({
+      type: "turn-item.updated",
+      threadId: command.threadId,
+      occurredAt: now,
+      payload: {
+        ...said,
+        id: idAllocator.derive.userTurnItem({ messageId: command.messageId }),
+        providerThreadId: null,
+        providerTurnId: null,
+        nativeItemRef: null,
+        parentItemId: null,
+        ordinal: yield* nextTurnItemOrdinal({ thread }),
+        status: "completed",
+        title: null,
+        startedAt: now,
+        completedAt: now,
+        type: "user_message",
+        messageId: command.messageId,
+        inputIntent: "turn_start",
+      },
+    });
+  });
+
   const dispatchMessage = Effect.fn("Orchestrator.dispatchMessage")(function* (
     command: Extract<OrchestrationV2Command, { readonly type: "message.dispatch" }>,
     events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
@@ -14394,10 +14456,16 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       return { ...rest, createdBy: "user", creationSource: "web" } as T;
     };
     // The words are now the editor's, so the message carries the editor's name.
-    const editedContext = contextWithMember(
+    const editedContent = contextWithMember(
       command.context ?? queuedMessage.context,
       command.member,
     );
+    // The agent still has to hear what it missed.
+    const queuedRoom = queuedMessage.context?.room;
+    const editedContext =
+      queuedRoom === undefined
+        ? editedContent
+        : { ...(editedContent ?? { version: 1 as const, records: [] }), room: queuedRoom };
     yield* emitEvent({
       type: "message.updated",
       threadId: command.threadId,
@@ -18671,6 +18739,10 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
                 text: guestSend.text,
                 context: { version: 1 as const, records: [], guest: guestSend.guest },
               };
+        if (dispatched.createdBy === "user" && dispatched.context?.room?.aside) {
+          yield* dispatchAside(dispatched, thread, events);
+          break;
+        }
         cancelUnsettledEffects = yield* dispatchMessage(dispatched, events, effects);
         yield* recordSubagentFollowup(dispatched, events).pipe(mapDispatchError(command));
         break;

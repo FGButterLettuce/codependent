@@ -156,7 +156,7 @@ export function resolveUserMessagePresentation(message: {
   /** Set when `attribution` is "guest". */
   readonly guestName?: string;
   /** The person who sent it, once more than one person uses the environment. */
-  readonly memberName?: string;
+  readonly member?: MemberMessageAttribution;
 } {
   if (message.role !== "user") {
     return { text: message.text, attribution: null, scheduledTaskId: undefined };
@@ -201,7 +201,7 @@ export function resolveUserMessagePresentation(message: {
           ? "t3code"
           : "agent",
     scheduledTaskId: undefined,
-    ...(member === undefined ? {} : { memberName: member.name }),
+    ...(member === undefined ? {} : { member }),
   };
 }
 

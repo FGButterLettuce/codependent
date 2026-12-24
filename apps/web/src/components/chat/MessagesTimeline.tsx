@@ -97,6 +97,8 @@ import {
   rememberTimelinePosition,
 } from "./timelineScrollAnchoring";
 import { AssistantSelectionToolbar } from "./AssistantSelectionToolbar";
+import { useRoomLook } from "~/state/room";
+import { AgentFace } from "../room/Face";
 import type { AssistantCitationSourceAnchor } from "~/lib/assistantTextSelection";
 import type { ShortcutMatchContext } from "~/keybindings";
 import { type AssistantCitationRequest } from "./AssistantCitationSource";
@@ -2195,6 +2197,7 @@ const TimelineRowContent = memo(function TimelineRowContent({ row }: { row: Time
       }
       data-message-role={row.kind === "message" ? row.message.role : undefined}
     >
+      {row.startsAgentTurn ? <AgentTurnHeading /> : null}
       {isWorkLogRow ? (
         <WorkLogBlock
           continues={row.continuesWorkLog}
@@ -2239,6 +2242,23 @@ const TimelineRowContent = memo(function TimelineRowContent({ row }: { row: Time
     </div>
   );
 });
+
+/** Who is answering. Screen readers hear it from each message's own heading. */
+function AgentTurnHeading() {
+  const { activeThreadEnvironmentId } = use(TimelineRowCtx);
+  const look = useRoomLook(activeThreadEnvironmentId);
+  if (look === null) return null;
+  return (
+    <p
+      aria-hidden
+      data-room-color={look.agent.color}
+      className="mb-1 flex items-center gap-1.5 px-1 text-xs font-medium text-(--room-name)"
+    >
+      <AgentFace agent={look.agent} className="size-6" />
+      <span dir="auto">{look.agent.name}</span>
+    </p>
+  );
+}
 
 function WorktreeSetupTimelineRow({
   row,

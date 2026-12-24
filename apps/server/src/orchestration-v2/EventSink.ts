@@ -550,6 +550,15 @@ const layerBase: Layer.Layer<
       };
     });
 
+    // Without a run, an item sorts ahead of the whole thread. What people say while the agent is
+    // away belongs after everything so far.
+    const latestStartedRunOrdinal = (threadId: ThreadId) =>
+      sql<{ readonly ordinal: number | null }>`SELECT MAX(ordinal) AS ordinal
+        FROM orchestration_v2_projection_runs
+        WHERE thread_id = ${threadId} AND status <> 'queued'`.pipe(
+        Effect.map((rows) => rows[0]?.ordinal ?? undefined),
+      );
+
     const normalizeEvents = (
       events: ReadonlyArray<OrchestrationV2DomainEvent>,
       moveTurnItemToEnd?: OrchestrationV2TurnItem["id"],
@@ -573,7 +582,11 @@ const layerBase: Layer.Layer<
             if (event.type !== "turn-item.updated") return event;
             const payload = yield* turnItemPositions.normalize(
               event.payload,
-              event.payload.runId === null ? undefined : runOrdinals.get(event.payload.runId),
+              event.payload.runId === null
+                ? event.payload.type === "user_message" && event.payload.context?.room?.aside
+                  ? yield* latestStartedRunOrdinal(event.threadId)
+                  : undefined
+                : runOrdinals.get(event.payload.runId),
               event.payload.id === moveTurnItemToEnd,
             );
             return { ...event, payload };

@@ -1,3 +1,5 @@
+import { useAgentAway, useRoomLook } from "~/state/room";
+import { useRoomActivity } from "../room/useRoomActivity";
 import { copySnapshot } from "./copySnapshot";
 import { composerRequiresModifier } from "@t3tools/client-runtime/composer-shortcut-context";
 import { voiceMessageDuration } from "@t3tools/shared/speech";
@@ -936,6 +938,10 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   }, []);
   const questionPreparations = useQuestionAttachmentPreparation((state) => state.counts);
   const prompt = composerDraft.prompt;
+  const roomThreadId = routeKind === "draft" ? null : activeThreadId;
+  useRoomActivity({ environmentId, threadId: roomThreadId, text: prompt });
+  const agentAway = useAgentAway(environmentId, roomThreadId);
+  const agentName = useRoomLook(environmentId)?.agent.name ?? "";
   const composerImages = attachmentDraft.images;
   const composerFiles = attachmentDraft.files;
   const inlineFileIdSet = (() => {
@@ -5185,7 +5191,9 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                             ? gt`Choose a project above to start a thread`
                             : showProviderUnavailable
                               ? gt`Enable a provider in Settings to send a message`
-                              : (offeredPromptSuggestion ?? m(DEFAULT_COMPOSER_PLACEHOLDER))
+                              : agentAway !== null
+                                ? gt`Talk among yourselves. ${{ name: agentName }} hears it when you clap.`
+                                : (offeredPromptSuggestion ?? m(DEFAULT_COMPOSER_PLACEHOLDER))
                     }
                     placeholderSuffix={
                       offeredPromptSuggestion !== null ? (

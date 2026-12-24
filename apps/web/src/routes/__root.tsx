@@ -22,6 +22,7 @@ import { CommandPalette } from "../components/CommandPalette";
 import {
   CustomSnoozeDialogHost,
   PeopleDialogHost,
+  RoomDialogHost,
   UseInAnotherAppDialogHost,
 } from "../components/LazyRootDialogs";
 import { AddProjectToMachineDialogHost } from "../components/AddProjectToMachineDialog";
@@ -227,6 +228,7 @@ function RootRouteBranch() {
       <AddProjectToMachineDialogHost />
       <UseInAnotherAppDialogHost />
       <PeopleDialogHost />
+      <RoomDialogHost />
       {import.meta.env.DEV && primaryEnvironmentAuthenticated ? <DevReplayHost /> : null}
     </>
   );

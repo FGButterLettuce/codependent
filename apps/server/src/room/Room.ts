@@ -1,0 +1,312 @@
+import {
+  DEFAULT_ROOM_AGENT,
+  DEFAULT_ROOM_WALLPAPER,
+  type MemberMessageAttribution,
+  RoomAgent,
+  type RoomActivity,
+  type RoomChange,
+  RoomError,
+  type RoomEvent,
+  RoomLook,
+  type RoomMessageContext,
+  roomPersonKey,
+  RoomWallpaper,
+  ThreadId,
+} from "@t3tools/contracts";
+import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
+import * as Context from "effect/Context";
+import * as Effect from "effect/Effect";
+import * as FileSystem from "effect/FileSystem";
+import * as Layer from "effect/Layer";
+import * as Path from "effect/Path";
+import * as PubSub from "effect/PubSub";
+import * as Schema from "effect/Schema";
+import * as Semaphore from "effect/Semaphore";
+import type * as Scope from "effect/Scope";
+import * as Stream from "effect/Stream";
+
+import * as ServerConfig from "../config.ts";
+
+const MISSED_MESSAGES_MAX = 40;
+const MISSED_TEXT_MAX_CHARS = 2_000;
+
+const RoomFile = Schema.Struct({
+  version: Schema.Literal(1),
+  looks: Schema.Record(Schema.String, RoomLook),
+  agent: RoomAgent,
+  wallpaper: RoomWallpaper,
+  /** Threads the agent is away from, by who sent it away. */
+  away: Schema.Record(Schema.String, Schema.Struct({ by: Schema.String })),
+  /** What the agent has yet to hear, per thread. */
+  missed: Schema.Record(
+    Schema.String,
+    Schema.Array(Schema.Struct({ name: Schema.String, text: Schema.String })),
+  ),
+});
+type RoomFile = typeof RoomFile.Type;
+const RoomFileJson = Schema.fromJsonString(RoomFile);
+const decodeRoomFile = Schema.decodeUnknownEffect(RoomFileJson);
+const encodeRoomFile = Schema.encodeEffect(RoomFileJson);
+
+const EMPTY_ROOM: RoomFile = {
+  version: 1,
+  looks: {},
+  agent: DEFAULT_ROOM_AGENT,
+  wallpaper: DEFAULT_ROOM_WALLPAPER,
+  away: {},
+  missed: {},
+};
+
+interface Presence {
+  readonly person: MemberMessageAttribution;
+  readonly activities: Map<
+    string,
+    { readonly threadId: ThreadId | null; readonly typing: boolean }
+  >;
+}
+
+type RoomSignal = "look" | "live" | Extract<RoomEvent, { readonly type: "scene" }>;
+
+const without = <T>(record: Readonly<Record<string, T>>, key: string): Record<string, T> =>
+  Object.fromEntries(Object.entries(record).filter(([entry]) => entry !== key));
+
+export class Room extends Context.Service<
+  Room,
+  {
+    /** Marks this connection as online until the enclosing scope closes. */
+    readonly join: (
+      connectionId: string,
+      person: MemberMessageAttribution,
+    ) => Effect.Effect<void, never, Scope.Scope>;
+    /** The room now, then every change. `people` is everyone who may enter, here or not. */
+    readonly events: <E, R>(
+      you: MemberMessageAttribution,
+      people: Effect.Effect<ReadonlyArray<MemberMessageAttribution>, E, R>,
+    ) => Stream.Stream<RoomEvent, E, R>;
+    /** Tells everyone to read the list of people again. */
+    readonly peopleChanged: Effect.Effect<void>;
+    readonly change: (
+      person: MemberMessageAttribution,
+      change: RoomChange,
+    ) => Effect.Effect<void, RoomError>;
+    readonly setActivity: (connectionId: string, activity: RoomActivity) => Effect.Effect<void>;
+    /** What the room adds to a message a person is about to send to `threadId`. */
+    readonly messageContext: (threadId: string | undefined) => RoomMessageContext;
+    /** Call once the message is accepted: the agent has now heard, or missed, those words. */
+    readonly messageSent: (input: {
+      readonly threadId: string;
+      readonly room: RoomMessageContext;
+      readonly name: string;
+      readonly text: string;
+    }) => Effect.Effect<void>;
+  }
+>()("t3/room/Room") {}
+
+export const make = Effect.gen(function* () {
+  const config = yield* ServerConfig.ServerConfig;
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const filePath = path.join(config.stateDir, "room.json");
+  const signals = yield* PubSub.unbounded<RoomSignal>();
+  const saving = yield* Semaphore.make(1);
+  const present = new Map<string, Presence>();
+
+  let room: RoomFile = yield* fs.exists(filePath).pipe(
+    Effect.flatMap((exists) =>
+      exists
+        ? fs.readFileString(filePath).pipe(Effect.flatMap(decodeRoomFile))
+        : Effect.succeed(EMPTY_ROOM),
+    ),
+    Effect.tapError((cause) =>
+      Effect.logWarning("Could not read the room; starting fresh.", cause),
+    ),
+    Effect.orElseSucceed(() => EMPTY_ROOM),
+  );
+
+  const save = (update: (current: RoomFile) => RoomFile) =>
+    saving.withPermits(1)(
+      Effect.gen(function* () {
+        const next = update(room);
+        if (next === room) return;
+        yield* writeFileStringAtomically({ filePath, contents: yield* encodeRoomFile(next) }).pipe(
+          Effect.provideService(FileSystem.FileSystem, fs),
+          Effect.provideService(Path.Path, path),
+        );
+        room = next;
+      }),
+    );
+
+  const signal = (value: RoomSignal) => PubSub.publish(signals, value).pipe(Effect.asVoid);
+
+  const liveEvent = (): RoomEvent => {
+    const online = new Map<
+      string,
+      { name: string; viewing: Set<ThreadId>; typing: Set<ThreadId> }
+    >();
+    for (const { person, activities } of present.values()) {
+      const key = roomPersonKey(person);
+      const entry = online.get(key) ?? {
+        name: person.name,
+        viewing: new Set<ThreadId>(),
+        typing: new Set<ThreadId>(),
+      };
+      online.set(key, entry);
+      for (const { threadId, typing } of activities.values()) {
+        if (threadId === null) continue;
+        entry.viewing.add(threadId);
+        if (typing) entry.typing.add(threadId);
+      }
+    }
+    return {
+      type: "live",
+      online: [...online].map(([key, { name, viewing, typing }]) => ({
+        key,
+        name,
+        viewing: [...viewing],
+        typing: [...typing],
+      })),
+      away: Object.entries(room.away).map(([threadId, { by }]) => ({
+        threadId: ThreadId.make(threadId),
+        by,
+      })),
+    };
+  };
+
+  const lookEvent = (
+    you: MemberMessageAttribution,
+    people: ReadonlyArray<MemberMessageAttribution>,
+  ): RoomEvent => {
+    const everyone = new Map(
+      [you, ...people].map((person) => [roomPersonKey(person), person] as const),
+    );
+    return {
+      type: "look",
+      you: roomPersonKey(you),
+      people: [...everyone].map(([key, person]) => ({
+        key,
+        ...person,
+        ...(room.looks[key] ?? { color: null, picture: null }),
+      })),
+      agent: room.agent,
+      wallpaper: room.wallpaper,
+    };
+  };
+
+  return Room.of({
+    join: Effect.fn("Room.join")((connectionId, person) =>
+      Effect.acquireRelease(
+        Effect.suspend(() => {
+          present.set(connectionId, { person, activities: new Map() });
+          return signal("live");
+        }),
+        () =>
+          Effect.suspend(() => {
+            present.delete(connectionId);
+            return signal("live");
+          }),
+      ).pipe(Effect.asVoid),
+    ),
+    events: <E, R>(
+      you: MemberMessageAttribution,
+      people: Effect.Effect<ReadonlyArray<MemberMessageAttribution>, E, R>,
+    ) =>
+      Stream.unwrap(
+        Effect.gen(function* () {
+          const changes = yield* PubSub.subscribe(signals);
+          const read = (value: RoomSignal): Effect.Effect<RoomEvent, E, R> =>
+            value === "look"
+              ? people.pipe(Effect.map((list) => lookEvent(you, list)))
+              : Effect.sync(() => (value === "live" ? liveEvent() : value));
+          // Pictures are large, so a look that did not change is not sent again.
+          let sentLook = "";
+          return Stream.fromIterable<RoomSignal>(["look", "live"]).pipe(
+            Stream.concat(Stream.fromSubscription(changes)),
+            Stream.mapEffect(read),
+            Stream.filter((event) => {
+              if (event.type !== "look") return true;
+              const next = JSON.stringify(event);
+              if (next === sentLook) return false;
+              sentLook = next;
+              return true;
+            }),
+          );
+        }),
+      ),
+    peopleChanged: signal("look"),
+    change: Effect.fn("Room.change")(
+      function* (person, change) {
+        if (change.type === "away") {
+          const { threadId, away } = change;
+          if (away === (room.away[threadId] !== undefined)) return;
+          yield* save((current) => ({
+            ...current,
+            away: away
+              ? { ...current.away, [threadId]: { by: person.name } }
+              : without(current.away, threadId),
+          }));
+          yield* signal("live");
+          return yield* signal({
+            type: "scene",
+            scene: away ? "leaves" : "returns",
+            threadId,
+            by: person.name,
+          });
+        }
+        yield* save((current) =>
+          change.type === "look"
+            ? { ...current, looks: { ...current.looks, [roomPersonKey(person)]: change.look } }
+            : change.type === "agent"
+              ? { ...current, agent: change.agent }
+              : { ...current, wallpaper: change.wallpaper },
+        );
+        yield* signal("look");
+      },
+      Effect.mapError(
+        (cause) => new RoomError({ message: "The change could not be saved.", cause }),
+      ),
+    ),
+    // Runs on every pause in typing, so it has no span of its own.
+    setActivity: Effect.fnUntraced(function* (connectionId, { clientId, threadId, typing }) {
+      const presence = present.get(connectionId);
+      if (presence === undefined) return;
+      const known = presence.activities.get(clientId);
+      if (known?.threadId === threadId && known.typing === typing) return;
+      if (threadId === null) presence.activities.delete(clientId);
+      else presence.activities.set(clientId, { threadId, typing });
+      yield* signal("live");
+    }),
+    messageContext: (threadId) => {
+      if (threadId !== undefined && room.away[threadId] !== undefined) return { aside: true };
+      const missed = threadId === undefined ? undefined : room.missed[threadId];
+      return {
+        agent: { name: room.agent.name, style: room.agent.style },
+        ...(missed === undefined ? {} : { missed }),
+      };
+    },
+    messageSent: Effect.fn("Room.messageSent")(
+      function* ({ threadId, room: sent, name, text }) {
+        if (sent.aside) {
+          const said = { name, text: text.slice(0, MISSED_TEXT_MAX_CHARS) };
+          yield* save((current) => ({
+            ...current,
+            missed: {
+              ...current.missed,
+              [threadId]: [...(current.missed[threadId] ?? []), said].slice(-MISSED_MESSAGES_MAX),
+            },
+          }));
+        } else if (sent.missed !== undefined) {
+          const heard = sent.missed;
+          yield* save((current) => {
+            // Someone may have said more since this message was put together.
+            const left = (current.missed[threadId] ?? []).filter((said) => !heard.includes(said));
+            const rest = without(current.missed, threadId);
+            return { ...current, missed: left.length === 0 ? rest : { ...rest, [threadId]: left } };
+          });
+        }
+      },
+      Effect.catchCause((cause) => Effect.logWarning("Could not save the room.", cause)),
+    ),
+  });
+});
+
+export const layer = Layer.effect(Room, make);
