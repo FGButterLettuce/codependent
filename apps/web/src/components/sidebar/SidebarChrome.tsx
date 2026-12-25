@@ -207,15 +207,24 @@ function SidebarUtilityItem({
   onClick: () => void;
 }) {
   return (
-    <SidebarMenuItem className="shrink-0">
-      <SharedTooltipTrigger
-        render={
-          <SidebarMenuButton aria-label={label} onClick={onClick} size="icon">
-            {icon}
-          </SidebarMenuButton>
-        }
-        label={label}
-      />
+    <SidebarMenuItem className="min-w-fit flex-1 @max-[14.5rem]:min-w-0">
+      <button
+        type="button"
+        aria-label={label}
+        onClick={onClick}
+        className="group/utility-item flex w-full cursor-pointer flex-col items-center gap-1 rounded-lg py-1 text-2xs font-medium text-sidebar-foreground outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+      >
+        <span className="relative grid h-8 w-full max-w-12 place-items-center rounded-full bg-(--room-wash) transition-colors group-hover/utility-item:bg-(--room-wash-hover) [&_svg]:size-4.5">
+          {icon}
+        </span>
+        {/* An undo notice borrows the line of names while it shows. */}
+        <span
+          className="max-w-full truncate transition-opacity group-has-[[data-thread-undo]:not([inert])]/utility:opacity-0"
+          dir="auto"
+        >
+          {label}
+        </span>
+      </button>
     </SidebarMenuItem>
   );
 }
@@ -266,8 +275,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
   };
 
   return (
-    // Keep room for undo and updates at the minimum sidebar width.
-    <SidebarMenu className="flex-row items-center @max-[14.5rem]:has-[[data-host-pressure]]:[&_[data-size=icon]]:max-w-6">
+    <SidebarMenu className="group/utility relative flex-row items-center">
       {isOnUtilityPage ? (
         <SidebarMenuItem className="min-w-0 flex-1">
           <SidebarMenuButton onClick={handleBackClick}>
@@ -286,7 +294,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
                 {hasMcpFailures ? (
                   <span
                     aria-hidden
-                    className="absolute right-1 top-1 size-2 rounded-full bg-warning ring-2 ring-sidebar"
+                    className="absolute end-1.5 top-0.5 size-2.5 rounded-full border-2 border-sidebar bg-warning"
                   />
                 ) : null}
               </>
@@ -317,7 +325,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
           ) : null}
         </>
       )}
-      <SidebarThreadUndoNotice />
+      <SidebarThreadUndoNotice overNames={!isOnUtilityPage} />
       <SidebarUpdatePill />
       <SidebarHostPressureWarning />
     </SidebarMenu>

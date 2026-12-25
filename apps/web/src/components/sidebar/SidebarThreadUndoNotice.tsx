@@ -56,8 +56,13 @@ const SHORT_SUMMARY = {
     )}`,
 };
 
-/** Fills the free space in the sidebar footer's utility row, so it never moves or covers the list. */
-export function SidebarThreadUndoNotice() {
+/** Sits in the sidebar footer's utility row, so it never moves or covers the list. */
+export function SidebarThreadUndoNotice({
+  overNames,
+}: {
+  /** Take the place of the names under the buttons, which hide for as long as this shows. */
+  readonly overNames: boolean;
+}) {
   const notice = useThreadUndoNotice((state) => state.notice);
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
   const m = useMessages();
@@ -72,7 +77,11 @@ export function SidebarThreadUndoNotice() {
 
   return (
     <SidebarMenuItem
-      className="@container flex min-w-0 flex-1"
+      data-thread-undo=""
+      className={cn(
+        "@container flex min-w-0",
+        overNames ? "absolute inset-x-2 -bottom-0.5" : "flex-1",
+      )}
       aria-hidden={!summary}
       inert={!summary}
     >
