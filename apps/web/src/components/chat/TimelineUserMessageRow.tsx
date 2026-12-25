@@ -981,7 +981,7 @@ function UserTimelineRow({
       />
     ) : null;
   const voteBlock = voting ? (
-    <div className="mt-1.5 flex w-96 max-w-full flex-col gap-2 pb-1">
+    <div className="mt-1.5 flex w-80 max-w-full flex-col gap-2 pb-1">
       <div className="grid grid-cols-2 gap-1.5">
         {regularImages.map((image, index) => (
           <div key={image.id} className="overflow-hidden rounded-xl bg-(--room-wash)">
@@ -1216,7 +1216,7 @@ function UserTimelineRow({
           "-mb-3 flex",
           fromOther ? "justify-start" : "justify-end",
           note ? "max-w-full shrink-0" : "w-full max-w-[80%] pe-1",
-          floatActions && "@min-[37rem]:hidden",
+          floatActions && "@min-[30rem]:hidden",
           ACTIONS_REVEAL_CLASS_NAME,
         )}
       >
@@ -1300,7 +1300,7 @@ function UserTimelineRow({
       ) : null}
       <div
         className={cn(
-          "relative min-w-0 max-w-[92%] rounded-2xl text-message-foreground @min-[37rem]:max-w-[80%]",
+          "relative min-w-0 max-w-[92%] rounded-2xl text-message-foreground @min-[30rem]:max-w-[80%]",
           (mediaAboveText || filesAboveText || row.groupedWithPrevious) &&
             (fromOther ? "rounded-tl-md" : "rounded-tr-md"),
           fromOther ? "rounded-bl-md" : "rounded-br-md",
@@ -1514,7 +1514,7 @@ function UserTimelineRow({
           <div
             className={cn(
               fromOther ? "start-full ms-2" : "end-full me-2",
-              "absolute top-1/2 hidden w-max max-w-[calc(20cqw-0.5rem)] -translate-y-1/2 @min-[37rem]:flex",
+              "absolute top-1/2 hidden w-max max-w-[calc(20cqw-0.5rem)] -translate-y-1/2 @min-[30rem]:flex",
               ACTIONS_REVEAL_CLASS_NAME,
             )}
           >

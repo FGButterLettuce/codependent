@@ -1952,6 +1952,8 @@ const ConversationTimeline = memo(function ConversationTimeline({
               dataVersion={`${readyCitationRequest?.key ?? listIdentityKey}:${alwaysRenderKeys.join(",")}`}
               {...(alwaysRender ? { alwaysRender } : {})}
               onLoad={handleListLoad}
+              // A short chat sits by the message box. A new prompt still opens at the top.
+              alignItemsAtEnd={!anchoredEndSpace}
               {...(anchoredEndSpace ? { anchoredEndSpace } : {})}
               contentInsetEndAdjustment={anchoredEndSpace ? contentInsetEndAdjustment : 0}
               maintainScrollAtEnd={maintainScrollAtEnd}
