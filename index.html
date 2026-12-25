@@ -49,7 +49,7 @@
             "description": "Codependent is a free, open source Mac app that turns a coding agent into a group chat. A few people share one thread with Claude Code or Codex, everyone sees it live, and the thread runs on whichever person's computer you pick.",
             "applicationCategory": "DeveloperApplication",
             "operatingSystem": "macOS 13 or later",
-            "softwareVersion": "0.1.17",
+            "softwareVersion": "0.1.18",
             "downloadUrl": "https://github.com/FGButterLettuce/codependent/releases/latest",
             "license": "https://opensource.org/license/mit",
             "isBasedOn": "https://github.com/pingdotgg/t3code",
@@ -99,14 +99,6 @@
               },
               {
                 "@type": "Question",
-                "name": "Why does macOS say it can't check the app?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Because I haven't sent it to Apple to be checked. The code is public if you want to look first. Go to System Settings, then Privacy & Security, scroll down and click Open Anyway. You only do it once per version."
-                }
-              },
-              {
-                "@type": "Question",
                 "name": "Can the agent tell who's talking?",
                 "acceptedAnswer": {
                   "@type": "Answer",
@@ -142,217 +134,287 @@
         ]
       }
     </script>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css" />
     <script defer src="demo.js"></script>
   </head>
   <body>
     <header>
-        <a href="./" aria-label="Codependent home"
-          ><picture
-            ><source srcset="lockup-dark.svg" media="(prefers-color-scheme: dark)" />
-            <img src="lockup-light.svg" width="215" height="32" alt="Codependent" /></picture
-        ></a>
-        <nav aria-label="Main">
-          <a href="#setup">Set up</a><a href="#safety">Safety</a><a href="#questions">Questions</a
-          ><a class="keep" href="https://github.com/FGButterLettuce/codependent">GitHub ↗</a>
-        </nav>
-      </header>
-      <main>
-    <div class="hero">
-      <span class="float"><img src="faces/grit.webp" alt="" width="128" height="128"></span><span class="float"><img src="faces/mono.webp" alt="" width="128" height="128"></span><span class="float"><img src="faces/snooze.webp" alt="" width="128" height="128"></span><span class="float"><img src="faces/peep.webp" alt="" width="128" height="128"></span><span class="float"><img src="faces/loop.webp" alt="" width="128" height="128"></span><span class="float"><img src="faces/snip.webp" alt="" width="128" height="128"></span>
-      <h1>A group chat for<br> coding with <em>friends</em></h1>
-      <p>Share one live thread with Claude Code or Codex.<br> You pick whose computer it runs on.</p>
-      <a class="download" href="https://github.com/FGButterLettuce/codependent/releases/download/codependent-v0.1.17/Codependent-0.1.17-arm64.dmg"><svg width="21" height="24" viewBox="0 0 24 26" aria-hidden="true" fill="currentColor"><path d="M16.8 0c.2 2.9-2.1 5.8-5 5.8C11.6 3 14 .2 16.8 0ZM21 8.9c-4.6 3-3.5 8.3.7 10-1.1 3-3.5 6.8-5.7 6.7-1.6 0-2.6-1-4.3-1-1.9 0-3 1-4.3 1C4.2 25.6.5 18.7.5 13.9c0-4.6 2.9-7.6 6.5-7.6 1.8 0 3.4 1.1 4.7 1.1C13 7.4 14.8 6.2 17 6.2c1.7 0 3.1.8 4 2.7Z"/></svg>Download for Mac</a>
-      <div class="fine">Apple silicon <span>·</span> macOS 13+ <span>·</span> <a href="https://github.com/FGButterLettuce/codependent/releases/download/codependent-v0.1.17/Codependent-0.1.17-x64.dmg">Intel download</a></div>
-    </div>
-    <section class="demo" aria-label="Scripted group chat demo">
-      <div class="bar"><span class="dots" aria-hidden="true"></span><strong>Confetti on build</strong><small>Scripted demo</small><span class="host"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M1 20h22"/></svg>Sam’s Mac</span></div>
-      <div class="wall">
-        <div class="msg sam"><i>S</i><p><b>Sam</b>can we get confetti when the build passes?</p></div>
-        <div class="msg priya"><i>P</i><p><b>Priya</b>straight out of the terminal please</p></div>
-        <div class="msg agent"><img src="faces/huff.webp" width="66" height="66" alt="Walter’s face"><p aria-live="polite"><b>Walter</b><span id="reply">Done. Run the build, Sam.</span></p></div>
-      </div>
-      <div class="controls" hidden>
-        <button id="build"><svg width="13" height="14" viewBox="0 0 13 14" fill="currentColor" aria-hidden="true"><path d="M1 0 13 7 1 14Z"/></svg>Run build</button>
-        <button id="clap">👏 Clap</button>
-        <button id="away">Shoo Walter</button>
-        <button id="pick" aria-expanded="false" aria-controls="picker"><img width="26" height="26" alt="" src="faces/huff.webp">Change face</button>
-        <div id="picker" role="group" aria-label="Walter’s face" hidden></div>
-      </div>
-    </section>
-    <aside><a href="#safety"><svg width="19" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 1 2 4Q1 15 10 19Q19 15 18 4Z"/><path d="M10 6v5m0 2v1.7"/></svg>An invite gives that person your computer. <u>Read this first</u> ↗</a></aside>
-    <section class="about" aria-labelledby="what">
-    <div><h2 id="what">I made this so a few of us could work on the same thing</h2>
-    <p>Codependent is free and open source. Your friends can join from a browser. Everyone has a name and a picture, and the agent knows who said what.</p>
-    <p>Give your agent a name, a colour and one of 24 faces. You can clap for it or send it away while you talk.</p>
-    <p>The thread uses the files and the Claude or ChatGPT plan on the computer you pick. Move it to a friend’s computer and the conversation and unfinished work go with it.</p></div>
-    <picture
-            ><source srcset="app-dark.webp" media="(prefers-color-scheme: dark)" />
-            <img
-              class="shot"
-              src="app-light.webp"
-              width="2200"
-              height="1400"
-              loading="lazy"
-              alt="The Codependent app. Sam and Priya are in one thread about an invite email with an agent called Walter. Everyone has their own color and picture, and Walter answers them both by name."
-          /></picture>
-        </section>
-
-        <section id="safety" aria-labelledby="safety-h">
-          <div class="safe">
-            <h2 id="safety-h">Read this before you invite anyone</h2>
-            <p class="big">
-              An invite gives that person your computer. They can see every thread in your
-              Codependent, and they can run commands and read files as you.
-            </p>
-            <p>
-              Only invite people you'd hand your laptop to. If there are files they shouldn't reach,
-              run Codependent on a spare machine or under a separate user account.
-            </p>
-            <p>
-              There's no Codependent account, and the app doesn't send me any usage data. Your
-              threads stay in a folder on your computer called <code>.codependent</code>. The agents
-              still talk to Anthropic or OpenAI the way they normally do.
-            </p>
-            <p>
-              If you find a security problem, please
-              <a href="https://github.com/FGButterLettuce/codependent/security/advisories/new"
-                >report it privately on GitHub</a
-              >.
-            </p>
-          </div>
-        </section>
-
-        <section id="setup" aria-labelledby="setup-h">
-          <div class="two">
-            <div>
-              <h2 id="setup-h">Get it running</h2>
-              <ol class="steps">
-                <li>
-                  <b>Download it and drag it into Applications</b>Take the Intel one if your Mac is
-                  from before the M1.
-                </li>
-                <li>
-                  <b>Let macOS open it</b>Apple hasn't checked it, so macOS blocks it the first
-                  time. Go to System Settings, then Privacy &amp; Security, scroll down and click
-                  Open Anyway.
-                </li>
-                <li>
-                  <b>Turn on Tailscale</b><a href="https://tailscale.com/download">Tailscale</a> is
-                  a free private network between your computers. It's how your friends' computers
-                  find yours.
-                </li>
-              </ol>
-            </div>
-            <div>
-              <h2>Link up with your friends</h2>
-              <ol class="steps">
-                <li>
-                  <b>Click Invite people</b>It's at the bottom of the sidebar. If it asks, turn on
-                  sharing.
-                </li>
-                <li>
-                  <b>Type their name and send the invite</b>It gives you a message to paste to them.
-                  The link works once and lasts an hour. If they have their own Tailscale account,
-                  share your computer with them there too.
-                </li>
-                <li>
-                  <b>They open it</b>The link works in a browser. If they have the app, they paste
-                  it under Join someone.
-                </li>
-                <li>
-                  <b>Do the same the other way</b>Once they invite you back, you can run threads on
-                  their computer too.
-                </li>
-              </ol>
-            </div>
-          </div>
-        </section>
-
-        <section id="questions" aria-labelledby="q">
-          <h2 id="q">Questions</h2>
-          <div class="faq">
-            <details open>
-              <summary>What is Codependent?</summary>
-              <p>
-                Codependent is a free, open source Mac app that turns a coding agent into a group
-                chat. A few people share one thread with Claude Code or Codex, everyone sees it
-                live, and the thread runs on whichever person's computer you pick.
-              </p>
-            </details>
-            <details>
-              <summary>Is it free?</summary>
-              <p>
-                Yes. Codependent is free and MIT licensed. You need your own Claude or ChatGPT plan
-                for the agent, and the thread uses the plan of whoever's computer it's running on.
-                Check that your plan's terms are fine with the way you share it.
-              </p>
-            </details>
-            <details>
-              <summary>Does it work on Windows or Linux?</summary>
-              <p>
-                The download is only for Macs right now. Someone on Windows or Linux can still join
-                your thread from a browser with the invite link.
-              </p>
-            </details>
-            <details>
-              <summary>Do I need a server or API keys?</summary>
-              <p>
-                No. Each person runs it on their own computer and uses the Claude Code or Codex
-                they're already signed in to. Tailscale connects the computers, so you don't have to
-                open any ports.
-              </p>
-            </details>
-            <details>
-              <summary>Why does macOS say it can't check the app?</summary>
-              <p>
-                Because I haven't sent it to Apple to be checked. The code is public if you want to
-                look first. Go to System Settings, then Privacy &amp; Security, scroll down and
-                click Open Anyway. You only do it once per version.
-              </p>
-            </details>
-            <details>
-              <summary>Can the agent tell who's talking?</summary>
-              <p>
-                Yes. Each invite carries a name, the server puts that name on every message, and the
-                agent sees it.
-              </p>
-            </details>
-            <details>
-              <summary>How do I move a thread to another computer?</summary>
-              <p>
-                Link both computers first, in Settings under Environments. Then open the thread,
-                press Command K and choose Continue on another machine. Both computers need a copy
-                of the same Git repository.
-              </p>
-            </details>
-            <details>
-              <summary>How do I update it?</summary>
-              <p>
-                Download the new version from GitHub and drag it over the old one. Your threads stay
-                where they are.
-              </p>
-            </details>
-            <details>
-              <summary>Is this the same as T3 Code?</summary>
-              <p>
-                It's an unofficial fork of T3 Code with the group chat part added. T3 Tools doesn't
-                make it or support it. You can have both installed, because Codependent keeps its
-                own data and doesn't pick up your T3 Code threads.
-              </p>
-            </details>
-          </div>
-        </section>
-      </main>
-      <footer>
+      <a href="./" aria-label="Codependent home"
+        ><picture
+          ><source srcset="lockup-dark.svg" media="(prefers-color-scheme: dark)" />
+          <img src="lockup-light.svg" width="215" height="32" alt="Codependent" /></picture
+      ></a>
+      <nav aria-label="Main">
+        <a href="#setup">Set up</a><a href="#safety">Safety</a><a href="#questions">Questions</a
+        ><a class="keep" href="https://github.com/FGButterLettuce/codependent">GitHub ↗</a>
+      </nav>
+    </header>
+    <main>
+      <div class="hero">
+        <span class="float"><img src="faces/grit.webp" alt="" width="128" height="128" /></span
+        ><span class="float"><img src="faces/mono.webp" alt="" width="128" height="128" /></span
+        ><span class="float"><img src="faces/snooze.webp" alt="" width="128" height="128" /></span
+        ><span class="float"><img src="faces/peep.webp" alt="" width="128" height="128" /></span
+        ><span class="float"><img src="faces/loop.webp" alt="" width="128" height="128" /></span
+        ><span class="float"><img src="faces/snip.webp" alt="" width="128" height="128" /></span>
+        <h1>
+          A group chat for<br />
+          coding with <em>friends</em>
+        </h1>
         <p>
-          Unofficial fork based on the T3 Code source code. Not affiliated with, endorsed by, or maintained by T3 Tools, Inc.
+          Share one live thread with Claude Code or Codex.<br />
+          You pick whose computer it runs on.
         </p>
-        <p>
-          <a href="https://github.com/FGButterLettuce/codependent">Source on GitHub</a>, MIT
-          licensed.
-          <a href="https://github.com/FGButterLettuce/codependent/issues">Report a problem</a>.
-        </p>
-      </footer>
+        <a
+          class="download"
+          href="https://github.com/FGButterLettuce/codependent/releases/download/codependent-v0.1.18/Codependent-0.1.18-arm64.dmg"
+          ><svg width="21" height="24" viewBox="0 0 24 26" aria-hidden="true" fill="currentColor">
+            <path
+              d="M16.8 0c.2 2.9-2.1 5.8-5 5.8C11.6 3 14 .2 16.8 0ZM21 8.9c-4.6 3-3.5 8.3.7 10-1.1 3-3.5 6.8-5.7 6.7-1.6 0-2.6-1-4.3-1-1.9 0-3 1-4.3 1C4.2 25.6.5 18.7.5 13.9c0-4.6 2.9-7.6 6.5-7.6 1.8 0 3.4 1.1 4.7 1.1C13 7.4 14.8 6.2 17 6.2c1.7 0 3.1.8 4 2.7Z"
+            /></svg
+          >Download for Mac</a
+        >
+        <div class="fine">
+          Apple silicon <span>·</span> macOS 13+ <span>·</span>
+          <a
+            href="https://github.com/FGButterLettuce/codependent/releases/download/codependent-v0.1.18/Codependent-0.1.18-x64.dmg"
+            >Intel download</a
+          >
+        </div>
+      </div>
+      <section class="demo" aria-label="Scripted group chat demo">
+        <div class="bar">
+          <span class="dots" aria-hidden="true"></span><strong>Confetti on build</strong
+          ><small>Scripted demo</small
+          ><span class="host"
+            ><svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="1.7"
+              fill="none"
+              aria-hidden="true"
+            >
+              <rect x="3" y="4" width="18" height="13" rx="2" />
+              <path d="M1 20h22" /></svg
+            >Sam’s Mac</span
+          >
+        </div>
+        <div class="wall">
+          <div class="msg sam">
+            <i>S</i>
+            <p><b>Sam</b>can we get confetti when the build passes?</p>
+          </div>
+          <div class="msg priya">
+            <i>P</i>
+            <p><b>Priya</b>straight out of the terminal please</p>
+          </div>
+          <div class="msg agent">
+            <img src="faces/huff.webp" width="66" height="66" alt="Walter’s face" />
+            <p aria-live="polite"><b>Walter</b><span id="reply">Done. Run the build, Sam.</span></p>
+          </div>
+        </div>
+        <div class="controls" hidden>
+          <button id="build">
+            <svg width="13" height="14" viewBox="0 0 13 14" fill="currentColor" aria-hidden="true">
+              <path d="M1 0 13 7 1 14Z" /></svg
+            >Run build
+          </button>
+          <button id="clap">👏 Clap</button>
+          <button id="away">Shoo Walter</button>
+          <button id="pick" aria-expanded="false" aria-controls="picker">
+            <img width="26" height="26" alt="" src="faces/huff.webp" />Change face
+          </button>
+          <div id="picker" role="group" aria-label="Walter’s face" hidden></div>
+        </div>
+      </section>
+      <aside>
+        <a href="#safety"
+          ><svg
+            width="19"
+            height="20"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            aria-hidden="true"
+          >
+            <path d="M10 1 2 4Q1 15 10 19Q19 15 18 4Z" />
+            <path d="M10 6v5m0 2v1.7" /></svg
+          >An invite gives that person your computer. <u>Read this first</u> ↗</a
+        >
+      </aside>
+      <section class="about" aria-labelledby="what">
+        <div>
+          <h2 id="what">I made this so a few of us could work on the same thing</h2>
+          <p>
+            Codependent is free and open source. Your friends can join from a browser. Everyone has
+            a name and a picture, and the agent knows who said what.
+          </p>
+          <p>
+            Give your agent a name, a colour and one of 24 faces. You can clap for it or send it
+            away while you talk.
+          </p>
+          <p>
+            The thread uses the files and the Claude or ChatGPT plan on the computer you pick. Move
+            it to a friend’s computer and the conversation and unfinished work go with it.
+          </p>
+        </div>
+        <picture
+          ><source srcset="app-dark.webp" media="(prefers-color-scheme: dark)" />
+          <img
+            class="shot"
+            src="app-light.webp"
+            width="2200"
+            height="1400"
+            loading="lazy"
+            alt="The Codependent app. Sam and Priya are in one thread about an invite email with an agent called Walter. Everyone has their own color and picture, and Walter answers them both by name."
+        /></picture>
+      </section>
+
+      <section id="safety" aria-labelledby="safety-h">
+        <div class="safe">
+          <h2 id="safety-h">Read this before you invite anyone</h2>
+          <p class="big">
+            An invite gives that person your computer. They can see every thread in your
+            Codependent, and they can run commands and read files as you.
+          </p>
+          <p>
+            Only invite people you'd hand your laptop to. If there are files they shouldn't reach,
+            run Codependent on a spare machine or under a separate user account.
+          </p>
+          <p>
+            There's no Codependent account, and the app doesn't send me any usage data. Your threads
+            stay in a folder on your computer called <code>.codependent</code>. The agents still
+            talk to Anthropic or OpenAI the way they normally do.
+          </p>
+          <p>
+            If you find a security problem, please
+            <a href="https://github.com/FGButterLettuce/codependent/security/advisories/new"
+              >report it privately on GitHub</a
+            >.
+          </p>
+        </div>
+      </section>
+
+      <section id="setup" aria-labelledby="setup-h">
+        <div class="two">
+          <div>
+            <h2 id="setup-h">Get it running</h2>
+            <ol class="steps">
+              <li>
+                <b>Download it and drag it into Applications</b>Take the Intel one if your Mac is
+                from before the M1.
+              </li>
+              <li>
+                <b>Turn on Tailscale</b><a href="https://tailscale.com/download">Tailscale</a> is a
+                free private network between your computers. It's how your friends' computers find
+                yours.
+              </li>
+            </ol>
+          </div>
+          <div>
+            <h2>Link up with your friends</h2>
+            <ol class="steps">
+              <li>
+                <b>Click Invite people</b>It's at the bottom of the sidebar. If it asks, turn on
+                sharing.
+              </li>
+              <li>
+                <b>Type their name and send the invite</b>It gives you a message to paste to them.
+                The link works once and lasts an hour. If they have their own Tailscale account,
+                share your computer with them there too.
+              </li>
+              <li>
+                <b>They open it</b>The link works in a browser. If they have the app, they paste it
+                under Join someone.
+              </li>
+              <li>
+                <b>Do the same the other way</b>Once they invite you back, you can run threads on
+                their computer too.
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section id="questions" aria-labelledby="q">
+        <h2 id="q">Questions</h2>
+        <div class="faq">
+          <details open>
+            <summary>What is Codependent?</summary>
+            <p>
+              Codependent is a free, open source Mac app that turns a coding agent into a group
+              chat. A few people share one thread with Claude Code or Codex, everyone sees it live,
+              and the thread runs on whichever person's computer you pick.
+            </p>
+          </details>
+          <details>
+            <summary>Is it free?</summary>
+            <p>
+              Yes. Codependent is free and MIT licensed. You need your own Claude or ChatGPT plan
+              for the agent, and the thread uses the plan of whoever's computer it's running on.
+              Check that your plan's terms are fine with the way you share it.
+            </p>
+          </details>
+          <details>
+            <summary>Does it work on Windows or Linux?</summary>
+            <p>
+              The download is only for Macs right now. Someone on Windows or Linux can still join
+              your thread from a browser with the invite link.
+            </p>
+          </details>
+          <details>
+            <summary>Do I need a server or API keys?</summary>
+            <p>
+              No. Each person runs it on their own computer and uses the Claude Code or Codex
+              they're already signed in to. Tailscale connects the computers, so you don't have to
+              open any ports.
+            </p>
+          </details>
+          <details>
+            <summary>Can the agent tell who's talking?</summary>
+            <p>
+              Yes. Each invite carries a name, the server puts that name on every message, and the
+              agent sees it.
+            </p>
+          </details>
+          <details>
+            <summary>How do I move a thread to another computer?</summary>
+            <p>
+              Link both computers first, in Settings under Environments. Then open the thread, press
+              Command K and choose Continue on another machine. Both computers need a copy of the
+              same Git repository.
+            </p>
+          </details>
+          <details>
+            <summary>How do I update it?</summary>
+            <p>
+              Download the new version from GitHub and drag it over the old one. Your threads stay
+              where they are.
+            </p>
+          </details>
+          <details>
+            <summary>Is this the same as T3 Code?</summary>
+            <p>
+              It's an unofficial fork of T3 Code with the group chat part added. T3 Tools doesn't
+              make it or support it. You can have both installed, because Codependent keeps its own
+              data and doesn't pick up your T3 Code threads.
+            </p>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <p>
+        Unofficial fork based on the T3 Code source code. Not affiliated with, endorsed by, or
+        maintained by T3 Tools, Inc.
+      </p>
+      <p>
+        <a href="https://github.com/FGButterLettuce/codependent">Source on GitHub</a>, MIT licensed.
+        <a href="https://github.com/FGButterLettuce/codependent/issues">Report a problem</a>.
+      </p>
+    </footer>
   </body>
 </html>
