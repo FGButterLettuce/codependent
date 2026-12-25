@@ -12,7 +12,7 @@
   <img src="./assets/github/chat.svg" width="880" alt="The thread moves from Priya’s Mac to Sam’s and back. Sam asks Walter to add confetti to the build. Priya says only if it passes. Walter wishes she’d said that sooner. The friends clap for Walter, shoo him away and talk on their own." />
 </picture>
 
-<p align="center"><strong><a href="https://github.com/FGButterLettuce/codependent/releases/latest">Download for Mac</a></strong> · <a href="https://fgbutterlettuce.github.io/codependent/">Website</a></p>
+<p align="center"><strong><a href="https://github.com/FGButterLettuce/codependent/releases/latest">Download for Mac</a></strong> · <a href="https://codependent.niranjanrakesh.me/">Website</a></p>
 
 > Unofficial fork based on the T3 Code source code. Not affiliated with, endorsed by, or maintained by T3 Tools, Inc. Please don't report problems with this fork to them.
 

@@ -1,11 +1,11 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://fgbutterlettuce.github.io/codependent/schema/codependent.json",
+  "$id": "https://codependent.niranjanrakesh.me/schema/codependent.json",
   "type": "object",
   "properties": {
     "$schema": {
       "type": "string",
-      "description": "URL of the JSON Schema for this file, typically \"https://fgbutterlettuce.github.io/codependent/schema/codependent.json\"."
+      "description": "URL of the JSON Schema for this file, typically \"https://codependent.niranjanrakesh.me/schema/codependent.json\"."
     },
     "iconPath": {
       "type": "string",
@@ -112,5 +112,5 @@
   },
   "additionalProperties": false,
   "title": "Codependent project file",
-  "description": "Checked-in project configuration for Codependent (codependent.json at the repository root). See https://fgbutterlettuce.github.io/codependent for documentation."
+  "description": "Checked-in project configuration for Codependent (codependent.json at the repository root). See https://codependent.niranjanrakesh.me for documentation."
 }
