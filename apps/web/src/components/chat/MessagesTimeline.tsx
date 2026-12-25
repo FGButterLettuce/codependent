@@ -1,3 +1,4 @@
+import type { TerminalContextSelection } from "../../lib/terminalContext";
 import type { ProviderMentionSkill } from "@t3tools/client-runtime/providerSkills";
 import { readAloudController } from "../../speech/readAloud";
 import { WhileYouWereOut } from "../room/WhileYouWereOut";
@@ -357,6 +358,7 @@ interface MessagesTimelineProps {
   onRevertToTurnCount: (targetTurnCount: number, messageId: MessageId) => void;
   onUseArtifactTemplate?: (template: CodexArtifactTemplate) => void;
   onSendAppMessage?: (text: string) => Promise<void>;
+  onQuoteOutput?: (selection: TerminalContextSelection) => void;
   /** Opens everything that changed; absent where there is nothing to compare with. */
   onOpenChanges?: () => void;
   onRunShellCommand?: (command: string) => void;
@@ -482,6 +484,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
   onRevertToTurnCount,
   onUseArtifactTemplate = NOOP_USE_ARTIFACT_TEMPLATE,
   onSendAppMessage,
+  onQuoteOutput,
   onOpenChanges,
   onRunShellCommand,
   isRevertingCheckpoint,
@@ -1535,6 +1538,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
     onFileOpen,
     onUseArtifactTemplate,
     onSendAppMessage,
+    onQuoteOutput,
     onAppFullscreenChange,
     onFileDownload,
     openPullRequest,

@@ -1,6 +1,12 @@
 import * as Schema from "effect/Schema";
 
-import { MessageId, RuntimeRequestId, ThreadId, TrimmedNonEmptyString } from "./baseSchemas.ts";
+import {
+  MessageId,
+  NonNegativeInt,
+  RuntimeRequestId,
+  ThreadId,
+  TrimmedNonEmptyString,
+} from "./baseSchemas.ts";
 
 /**
  * The room is what everyone sharing one computer sees around their threads: who is here, how each
@@ -474,6 +480,31 @@ export const RoomAsk = Schema.Struct({
 });
 export type RoomAsk = typeof RoomAsk.Type;
 
+export const ROOM_SPLIT_MIN_JOBS = 2;
+export const ROOM_SPLIT_MAX_JOBS = 12;
+export const ROOM_JOB_MAX_CHARS = 300;
+const RoomJobText = TrimmedNonEmptyString.check(Schema.isMaxLength(ROOM_JOB_MAX_CHARS));
+
+/** Who has a job when it is the agent. People's keys never look like this. */
+export const ROOM_AGENT_KEY = "agent";
+
+/** A list in one message, shared out between the people in the room and the agent. */
+export const RoomSplit = Schema.Struct({
+  threadId: ThreadId,
+  messageId: MessageId,
+  /** In the order the message lists them. */
+  jobs: Schema.Array(
+    Schema.Struct({
+      text: RoomJobText,
+      /** The key of who took it. */
+      by: Schema.optionalKey(TrimmedNonEmptyString),
+      done: Schema.optionalKey(Schema.Literal(true)),
+    }),
+  ).check(Schema.isMinLength(ROOM_SPLIT_MIN_JOBS), Schema.isMaxLength(ROOM_SPLIT_MAX_JOBS)),
+});
+export type RoomSplit = typeof RoomSplit.Type;
+export type RoomJob = RoomSplit["jobs"][number];
+
 /** The pictures with the most picks. More than one is a tie, none means nobody picked. */
 export function roomBallotLeaders(ballot: Pick<RoomBallot, "pictures" | "picks">): string[] {
   const picks = Object.values(ballot.picks);
@@ -501,6 +532,8 @@ export const RoomEvent = Schema.Union([
     type: Schema.Literal("board"),
     ballots: Schema.Array(RoomBallot),
     asks: Schema.Array(RoomAsk),
+    /** Left out by a computer whose version cannot split lists. */
+    splits: Schema.optionalKey(Schema.Array(RoomSplit)),
   }),
   Schema.Struct({
     type: Schema.Literal("scene"),
@@ -529,6 +562,24 @@ export const RoomChange = Schema.Union([
     type: Schema.Literal("pick"),
     messageId: MessageId,
     picture: Schema.NullOr(RoomPictureId),
+  }),
+  Schema.Struct({
+    type: Schema.Literal("split"),
+    threadId: ThreadId,
+    messageId: MessageId,
+    jobs: Schema.Array(RoomJobText).check(
+      Schema.isMinLength(ROOM_SPLIT_MIN_JOBS),
+      Schema.isMaxLength(ROOM_SPLIT_MAX_JOBS),
+    ),
+    /** `rest` hands the agent every job nobody took. */
+    state: Schema.Literals(["open", "rest", "gone"]),
+  }),
+  /** The caller takes a free job, puts one back, or finishes one. Someone else's stays theirs. */
+  Schema.Struct({
+    type: Schema.Literal("job"),
+    messageId: MessageId,
+    job: NonNegativeInt,
+    state: Schema.Literals(["mine", "open", "done"]),
   }),
   /** The caller asks `to`. Null once the request is answered or no longer needs them. */
   Schema.Struct({

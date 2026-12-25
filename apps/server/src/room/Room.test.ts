@@ -146,6 +146,34 @@ it.layer(layerTest)("Room", (it) => {
     }),
   );
 
+  it.effect("shares out a list, and lets nobody take or tick someone else's job", () =>
+    Effect.gen(function* () {
+      const room = yield* Room.Room;
+      const messageId = MessageId.make("message");
+      const jobs = Effect.map(
+        room.events(sam, Effect.succeed([priya]), true).pipe(Stream.take(3), Stream.runCollect),
+        (events) => (events[2]?.type === "board" ? events[2].splits?.[0]?.jobs : undefined),
+      );
+      const split = { type: "split", threadId, messageId, jobs: ["Chrome", "Safari"] } as const;
+      yield* room.change(sam, { ...split, state: "open" });
+      yield* room.change(sam, { type: "job", messageId, job: 0, state: "mine" });
+      yield* room.change(priya, { ...split, state: "open" });
+      yield* room.change(priya, { type: "job", messageId, job: 0, state: "mine" });
+      yield* room.change(priya, { type: "job", messageId, job: 0, state: "done" });
+      yield* room.change(priya, { type: "job", messageId, job: 1, state: "done" });
+      expect(yield* jobs).toEqual([{ text: "Chrome", by: "host" }, { text: "Safari" }]);
+      yield* room.change(sam, { ...split, state: "rest" });
+      yield* room.change(priya, { type: "job", messageId, job: 1, state: "done" });
+      yield* room.change(sam, { type: "job", messageId, job: 0, state: "open" });
+      expect(yield* jobs).toEqual([
+        { text: "Chrome" },
+        { text: "Safari", by: "agent", done: true },
+      ]);
+      yield* room.change(priya, { ...split, state: "gone" });
+      expect(yield* jobs).toBeUndefined();
+    }),
+  );
+
   it.effect("keeps one ask per request, and sends none to an older client", () =>
     Effect.gen(function* () {
       const room = yield* Room.Room;

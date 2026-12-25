@@ -1,3 +1,4 @@
+import { RoomWatchers } from "../room/RoomWatchers";
 import { AgentName } from "../room/AgentName";
 import { TimelinePendingApprovalRow } from "./TimelinePendingApprovalRow";
 import {
@@ -396,7 +397,7 @@ export function WorkDisclosure({
 }
 
 export function WorkingTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "working" }> }) {
-  const { onToggleWorkGroup } = use(TimelineRowCtx);
+  const { onToggleWorkGroup, activeThreadEnvironmentId, threadRef } = use(TimelineRowCtx);
   const { isCompacting, isPreparingWorktree, backgroundWorktreeSetup } =
     use(TimelineRowActivityCtx);
   const compacting = row.compacting === true || isCompacting;
@@ -437,6 +438,14 @@ export function WorkingTimelineRow({ row }: { row: Extract<TimelineRow, { kind: 
             {label}
             {shimmer ? <ActivityShimmerOverlay>{label}</ActivityShimmerOverlay> : null}
           </span>
+        )}
+        {threadRef === null ? null : (
+          <RoomWatchers
+            environmentId={activeThreadEnvironmentId}
+            threadId={threadRef.threadId}
+            named
+            className="ms-1.5"
+          />
         )}
         {backgroundWorktreeSetup ? (
           <BackgroundWorktreeSetupChip snapshot={backgroundWorktreeSetup} />

@@ -10,6 +10,8 @@ import {
   RoomError,
   type RoomEvent,
   RoomLook,
+  RoomSplit,
+  ROOM_AGENT_KEY,
   type RoomMessageContext,
   roomHelper,
   roomHelperId,
@@ -37,6 +39,7 @@ const MISSED_TEXT_MAX_CHARS = 2_000;
 const HELPERS_MAX = 20;
 const BALLOTS_MAX = 100;
 const ASKS_MAX = 50;
+const SPLITS_MAX = 100;
 const HELPER_TASK_MAX_CHARS = 120;
 
 const RoomFile = Schema.Struct({
@@ -53,6 +56,8 @@ const RoomFile = Schema.Struct({
   ),
   /** Oldest first. A file from before there were votes has none. */
   ballots: Schema.optionalKey(Schema.Array(RoomBallot)),
+  /** Oldest first. */
+  splits: Schema.optionalKey(Schema.Array(RoomSplit)),
 });
 type RoomFile = typeof RoomFile.Type;
 const RoomFileJson = Schema.fromJsonString(RoomFile);
@@ -249,7 +254,12 @@ export const make = Effect.gen(function* () {
                   value === "live"
                     ? liveEvent()
                     : value === "board"
-                      ? { type: "board", ballots: room.ballots ?? [], asks }
+                      ? {
+                          type: "board",
+                          ballots: room.ballots ?? [],
+                          asks,
+                          splits: room.splits ?? [],
+                        }
                       : value,
                 );
           // Pictures are large, so a look that did not change is not sent again.
@@ -329,6 +339,49 @@ export const make = Effect.gen(function* () {
             const picks = without(known.picks, roomPersonKey(person));
             if (picture !== null) picks[roomPersonKey(person)] = picture;
             return replace({ ...known, picks });
+          });
+          return yield* signal("board");
+        }
+        if (change.type === "split" || change.type === "job") {
+          yield* save((current) => {
+            const splits = current.splits ?? [];
+            const known = splits.find((split) => split.messageId === change.messageId);
+            const withJobs = (jobs: RoomSplit["jobs"]): RoomFile => ({
+              ...current,
+              splits: splits.map((split) => (split === known ? { ...split, jobs } : split)),
+            });
+            if (change.type === "split") {
+              const { threadId, messageId, jobs, state } = change;
+              if (state === "open") {
+                // Two people can split the same list at once.
+                if (known !== undefined) return current;
+                const opened = { threadId, messageId, jobs: jobs.map((text) => ({ text })) };
+                return { ...current, splits: [...splits, opened].slice(-SPLITS_MAX) };
+              }
+              if (known === undefined) return current;
+              return state === "gone"
+                ? { ...current, splits: splits.filter((split) => split !== known) }
+                : withJobs(
+                    known.jobs.map((job) =>
+                      job.by === undefined ? { ...job, by: ROOM_AGENT_KEY } : job,
+                    ),
+                  );
+            }
+            const job = known?.jobs[change.job];
+            if (known === undefined || job === undefined) return current;
+            const you = roomPersonKey(person);
+            const free = job.by === undefined;
+            // The agent cannot tick a box, so anyone does that for it.
+            const yours = job.by === you || job.by === ROOM_AGENT_KEY;
+            if (change.state === "mine" ? !free && job.by !== you : !yours) return current;
+            const { text } = job;
+            const next =
+              change.state === "open"
+                ? { text }
+                : change.state === "mine"
+                  ? { text, by: you }
+                  : { ...job, done: true as const };
+            return withJobs(known.jobs.map((entry) => (entry === job ? next : entry)));
           });
           return yield* signal("board");
         }

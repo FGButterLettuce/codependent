@@ -67,10 +67,12 @@ import {
   SnapShotAttachmentDetails,
 } from "./SnapShotAttachmentDetails";
 import { GuestMessageName, guestBubbleClassName } from "./guestMessageStyle";
-import { useSender } from "~/state/room";
+import { useRoomSplit, useSender } from "~/state/room";
 import { colorForName } from "../room/roomColors";
 import { PersonFace } from "../room/Face";
 import { canVoteOnPictures, PictureVoteBar, PicturePick } from "../room/PictureVote";
+import { textWithoutJobs } from "../room/listJobs";
+import { SplitList, SplitListButton } from "../room/SplitList";
 import { MessageCopyButton } from "./MessageCopyButton";
 import { promptLinkFor } from "../promptLinks/copyPromptLink";
 import { PierreEntryIcon } from "./PierreEntryIcon";
@@ -819,6 +821,8 @@ function UserTimelineRow({
     otherUserFiles.length > 0;
   const fileCopyMarkdown = (file: ChatFileAttachment) =>
     attachmentReferences.find((reference) => reference.attachmentId === file.id)?.source;
+  // The shared-out list stands under the message, so the message does not say it again.
+  const shared = useRoomSplit(ctx.activeThreadEnvironmentId, row.message.id) !== null;
   const plainText = replaceComposerContextReferences(
     resolvedContext.text,
     (reference) => reference.label,
@@ -1118,6 +1122,14 @@ function UserTimelineRow({
         {typeof revertTurnCount === "number" && (
           <RevertUserMessageButton turnCount={revertTurnCount} messageId={row.message.id} />
         )}
+        {folded || ctx.threadRef === null || !ctx.canOperateThread ? null : (
+          <SplitListButton
+            environmentId={ctx.activeThreadEnvironmentId}
+            threadId={ctx.threadRef.threadId}
+            messageId={row.message.id}
+            text={body.text}
+          />
+        )}
         {copyText && (
           <MessageCopyButton
             text={contextClipboardFragment ? copyText : plainText}
@@ -1410,7 +1422,7 @@ function UserTimelineRow({
               {fileCardsOnly || audioOnly ? null : (
                 <div onCopyCapture={onBodyCopyCapture}>
                   <CollapsibleUserMessageBody
-                    text={body.text}
+                    text={(shared ? textWithoutJobs(body.text) : null) ?? body.text}
                     quotes={body.quotes}
                     renderContextReference={renderContextReference}
                     skills={ctx.skills}
@@ -1442,6 +1454,15 @@ function UserTimelineRow({
           onTell={ctx.onSendAppMessage}
         />
       ) : null}
+      {folded || ctx.threadRef === null ? null : (
+        <SplitList
+          environmentId={ctx.activeThreadEnvironmentId}
+          threadId={ctx.threadRef.threadId}
+          messageId={row.message.id}
+          onTell={ctx.onSendAppMessage}
+          readOnly={!ctx.canOperateThread}
+        />
+      )}
       <UserMessageProjectedStatus row={row} />
       {note ? (
         <div className="flex w-full max-w-[80%] min-w-0 flex-wrap-reverse items-center justify-end gap-x-2 pe-1">

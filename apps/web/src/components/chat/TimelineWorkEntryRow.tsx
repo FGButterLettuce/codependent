@@ -914,6 +914,7 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
               cwd={ctx.markdownCwd}
               workspaceRoot={workspaceRoot}
               onOpenToolDiff={ctx.onOpenToolDiff}
+              onQuoteOutput={ctx.canOperateThread ? ctx.onQuoteOutput : undefined}
               onImageExpand={expandImage}
               source={ctx.turnItemSource}
               rowLabel={previewText}

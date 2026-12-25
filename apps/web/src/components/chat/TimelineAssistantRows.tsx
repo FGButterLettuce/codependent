@@ -24,6 +24,7 @@ import { ProposedPlanCard } from "./ProposedPlanCard";
 import { HtmlRenderFrame } from "./HtmlRenderFrame";
 import { McpAppFrame } from "./McpAppFrame";
 import { readResponseSubagents, useAssistantMessageText } from "../../state/entities";
+import { SplitList, SplitListButton } from "../room/SplitList";
 import { MessageCopyButton } from "./MessageCopyButton";
 import { AssistantCitationSource } from "./AssistantCitationSource";
 import { resolveAssistantMessageCopyState } from "./MessagesTimeline.logic";
@@ -123,6 +124,16 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
             />
           </AssistantCitationSource>
         </div>
+        {ctx.threadRef === null ? null : (
+          <SplitList
+            environmentId={ctx.activeThreadEnvironmentId}
+            threadId={ctx.threadRef.threadId}
+            messageId={row.message.id}
+            onTell={ctx.onSendAppMessage}
+            readOnly={!ctx.canOperateThread}
+            className="mt-2"
+          />
+        )}
         {!row.showAssistantMeta &&
         !row.assistantMetaBelow &&
         row.projectedItem?.item.status === "interrupted" ? (
@@ -313,6 +324,14 @@ function AssistantMessageMeta({
       ) : null}
       {!message.streaming && projectedItem ? (
         <AssistantReplyButton message={message} itemId={projectedItem.sourceItemId} />
+      ) : null}
+      {!message.streaming && ctx.threadRef !== null && ctx.canOperateThread ? (
+        <SplitListButton
+          environmentId={ctx.activeThreadEnvironmentId}
+          threadId={ctx.threadRef.threadId}
+          messageId={message.id}
+          text={message.text}
+        />
       ) : null}
       {!copyStreaming && message.text?.trim() && (
         <ReadAloudButton id={`${ctx.routeThreadKey}:${message.id}`} text={message.text} />

@@ -11414,6 +11414,8 @@
   "de5c52c3f47ff209": "Wysłane przez T3 Code",
   "ded43a280aed9f20": "Otwórz wątek",
   "7635dd64bbbe10ec": "Otwórz automatyzację",
+  "480180a130a790d0": "Quote this failure in your message",
+  "e5e1a2367c051caa": "Quote",
   "6f0e108a57a89d78": "Pull requesty niedostępne",
   "41a63028636d3638": "Zaktualizuj serwer T3 Code tego środowiska, aby przeglądać pull requesty.",
   "9d4dd7d1d3c2c1bf": "Zgłoszenia niedostępne",
@@ -17105,6 +17107,47 @@
     },
     " away"
   ],
+  "7934302b51cbf4a8": ["Here now: ", ["names"]],
+  "c743a36033f65208": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " is watching"
+  ],
+  "aee05198ea86b5b5": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " are watching"
+  ],
+  "097bb7712d71a213": "Split this list up",
+  "889977c14ee9b7df": "Someone",
+  "ce9ba949c06577d7": "These are yours:",
+  "4d6ca14f72afca8b": "We have these, so leave them alone:",
+  "460d6257ef878256": [["name"], " did not get the list"],
+  "b6acc0a775760884": ["Take: ", ["job"]],
+  "7853f5967c58f877": ["Give back: ", ["job"]],
+  "c304ad9597e5a37c": [["name"], " has: ", ["job"]],
+  "b635ab41ad9623ec": ["Done: ", ["job"]],
+  "51eee4b16cad5ca0": [
+    "Give ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " all of it"
+  ],
+  "9c2d7a7fc248e4ef": [
+    "Give ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " the rest"
+  ],
+  "a279495f2e62d261": "Put it away",
   "2681ea0aff601e2c": "While you were out",
   "c0de91054a9a8cb7": [
     [

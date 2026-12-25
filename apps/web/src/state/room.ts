@@ -4,6 +4,8 @@ import { createRoomEnvironmentAtoms, type RoomState } from "@t3tools/client-runt
 import {
   type EnvironmentId,
   type MemberMessageAttribution,
+  type MessageId,
+  type OrchestrationV2AppThread,
   type RoomPerson,
   type RoomAgent,
   type RoomPresence,
@@ -45,6 +47,50 @@ export const useRoomBoard = (environmentId: EnvironmentId | null | undefined) =>
 export const useRoomScene = (environmentId: EnvironmentId | null | undefined) =>
   useAtomValue(environmentId ? sceneAtom(environmentId) : NOTHING);
 
+/** How the list in one message is shared out, or null when it is not. */
+export const useRoomSplit = (environmentId: EnvironmentId, messageId: MessageId) =>
+  useAtomValue(
+    boardAtom(environmentId),
+    (board) => board?.splits?.find((split) => split.messageId === messageId) ?? null,
+  );
+
+/** Whether lists can be split here: the computer knows how, and you are not on your own. */
+export function useCanSplitLists(environmentId: EnvironmentId): boolean {
+  const known = useAtomValue(boardAtom(environmentId), (board) => board?.splits !== undefined);
+  const company = useAtomValue(lookAtom(environmentId), (look) => (look?.people.length ?? 0) > 1);
+  return known && company;
+}
+
+const NOBODY: ReadonlyArray<RoomPerson> = [];
+const othersInThreadAtom = Atom.family((key: string) => {
+  const [environmentId, threadId] = JSON.parse(key) as [EnvironmentId, ThreadId];
+  let last = NOBODY;
+  return Atom.make((get) => {
+    const look = get(lookAtom(environmentId));
+    const online = get(liveAtom(environmentId))?.online ?? [];
+    const next =
+      look?.people.filter(
+        (person) =>
+          person.key !== look.you &&
+          online.some(
+            (presence) => presence.key === person.key && presence.viewing.includes(threadId),
+          ),
+      ) ?? NOBODY;
+    // `live` changes with every pause in typing. The same people keep the same list, so rows rest.
+    if (next.length !== last.length || next.some((person, index) => person !== last[index])) {
+      last = next;
+    }
+    return last;
+  }).pipe(Atom.withLabel(`room:others:${key}`));
+});
+
+/** Everyone but you who has a thread open now. */
+export const useOthersInThread = (
+  environmentId: EnvironmentId,
+  threadId: ThreadId,
+): ReadonlyArray<RoomPerson> =>
+  useAtomValue(othersInThreadAtom(JSON.stringify([environmentId, threadId])));
+
 const awayAtom = Atom.family((key: string) =>
   Atom.make((get) => {
     const [environmentId, threadId] = JSON.parse(key) as [EnvironmentId, ThreadId];
@@ -62,10 +108,11 @@ export function useThreadAgent(
     environmentId && threadId
       ? environmentThreadDetails.threadAtom(scopeThreadRef(environmentId, threadId))
       : NOTHING,
-    (detail) =>
-      detail?.projection.thread.lineage.relationshipToParent === "subagent"
-        ? detail.projection.thread.title
-        : null,
+    (detail) => {
+      // A detail that is still loading can lack its thread.
+      const thread: Partial<OrchestrationV2AppThread> | undefined = detail?.projection.thread;
+      return thread?.lineage?.relationshipToParent === "subagent" ? (thread.title ?? null) : null;
+    },
   );
   return title !== null && threadId ? roomHelper(threadId, title) : agent;
 }

@@ -36,6 +36,8 @@ import { ChatMarkdownAssetImage } from "./ChatMarkdownMedia";
 import { RenderErrorBoundary } from "../RenderErrorBoundary";
 import { FileReadResult } from "./FileReadResult";
 import { FileSearchResults } from "./FileSearchResults";
+import type { TerminalContextSelection } from "../../lib/terminalContext";
+import { QuoteOutputButton, QuoteStreamedOutputButton } from "./QuoteOutputButton";
 import { CommandOutputPanel, useCommandOutputStreaming } from "./CommandOutputPanel";
 import { resolveExternalWebLinkHref } from "./externalLinkContextMenu";
 import type { ExpandedImagePreview } from "./ExpandedImagePreview";
@@ -54,6 +56,7 @@ interface V2ItemInspectorProps {
   readonly cwd?: string | undefined;
   readonly workspaceRoot?: string | undefined;
   readonly onOpenToolDiff?: ((target: ToolCallDiffTarget) => void) | undefined;
+  readonly onQuoteOutput?: ((selection: TerminalContextSelection) => void) | undefined;
   readonly onImageExpand?: ((preview: ExpandedImagePreview) => void) | undefined;
   readonly source?: TurnItemSource | undefined;
   readonly rowLabel?: string | undefined;
@@ -418,11 +421,30 @@ export const V2ItemInspector = memo(function V2ItemInspector(props: V2ItemInspec
           command={item.input}
           status={
             item.exitCode !== undefined && item.exitCode !== 0 ? (
-              <span className="shrink-0 font-mono text-destructive">
-                <T>
-                  exit <Var>{item.exitCode}</Var>
-                </T>
-              </span>
+              <>
+                <span className="shrink-0 font-mono text-destructive">
+                  <T>
+                    exit <Var>{item.exitCode}</Var>
+                  </T>
+                </span>
+                {props.onQuoteOutput === undefined ? null : streamsOutput ? (
+                  <QuoteStreamedOutputButton
+                    environmentId={props.environmentId}
+                    threadId={props.projectedItem.sourceThreadId}
+                    itemId={props.projectedItem.sourceItemId}
+                    source={props.source?.commandOutput}
+                    command={item.input}
+                    onQuote={props.onQuoteOutput}
+                  />
+                ) : (
+                  <QuoteOutputButton
+                    itemId={props.projectedItem.sourceItemId}
+                    command={item.input}
+                    output={item.output}
+                    onQuote={props.onQuoteOutput}
+                  />
+                )}
+              </>
             ) : null
           }
         >
