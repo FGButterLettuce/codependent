@@ -393,6 +393,27 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
     }),
   );
 
+  it.effect("signs a mac build without a provisioning profile using plain entitlements", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const mac = (signed: boolean) =>
+        createBuildConfig("mac", "dmg", "0.0.33", signed, false, undefined, undefined).pipe(
+          Effect.map(
+            (config) => config.mac as { entitlements?: string; provisioningProfile?: string },
+          ),
+        );
+
+      assert.isUndefined((yield* mac(false)).entitlements);
+      const signed = yield* mac(true);
+      assert.isUndefined(signed.provisioningProfile);
+      const entitlements = yield* fs.readFileString(signed.entitlements ?? "");
+      assert.include(entitlements, "com.apple.security.device.audio-input");
+      // macOS refuses to launch an app claiming these without a matching profile.
+      assert.notInclude(entitlements, "com.apple.developer.");
+      assert.notInclude(entitlements, "keychain-access-groups");
+    }),
+  );
+
   it.effect("names updatable AppImages without a version and apart per channel", () =>
     Effect.gen(function* () {
       const appImageName = (version: string) =>

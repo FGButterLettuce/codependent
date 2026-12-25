@@ -3044,7 +3044,9 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
             entitlements: macPasskeySigning.entitlementsPath,
             provisioningProfile: macPasskeySigning.provisioningProfilePath,
           }
-        : {}),
+        : signed
+          ? { entitlements: path.join(repoRoot, "scripts/entitlements.mac.plist") }
+          : {}),
     };
   }
 
@@ -4143,7 +4145,13 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
   const configuredMacPasskeySigning =
     options.platform === "mac" && options.signed
       ? yield* Effect.try({
-          try: () => resolveMacPasskeySigningConfiguration(loadRepoEnv({ repoRoot })),
+          try: () => {
+            const env = loadRepoEnv({ repoRoot });
+            // Passkeys need a provisioning profile; signing and notarizing do not.
+            return env.T3CODE_MACOS_PROVISIONING_PROFILE?.trim()
+              ? resolveMacPasskeySigningConfiguration(env)
+              : undefined;
+          },
           catch: MacPasskeySigningConfigurationResolutionError.fromCause,
         })
       : undefined;
