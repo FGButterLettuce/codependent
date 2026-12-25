@@ -1103,10 +1103,20 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
     outline: none;
   }
 
+  /* The side panel's content sits on a rounded card inside a tinted frame, so the panel reads
+     apart from the chat without a rule between them. */
+  [data-preview-panel-mode="inline"] [data-right-panel-surface-content] {
+    --background: var(--panel-paper);
+    margin-inline: calc(var(--spacing) * 2);
+    margin-bottom: calc(var(--spacing) * 2);
+    overflow: hidden;
+    border-radius: 1rem;
+    background: var(--background);
+  }
   [data-preview-panel-mode="inline"] [data-right-panel-surface-content] [data-surface-subheader] {
-    height: calc(var(--spacing) * 7);
-    min-height: calc(var(--spacing) * 7);
-    margin-bottom: calc(var(--spacing) * 3);
+    height: calc(var(--spacing) * 10);
+    min-height: calc(var(--spacing) * 10);
+    margin-bottom: 0;
     border-bottom-color: transparent;
   }
 
@@ -1634,7 +1644,6 @@ html[data-theme-token-probe] *::after {
    roles explicit prevents the thread toolbar from falling back to the default
    dark-mode whites while preserving the same theme file across clients. */
 html[data-theme-id] [data-chat-header] {
-  background-color: var(--toolbar-background);
   color: var(--contrast-toolbar-foreground);
 }
 
@@ -3318,11 +3327,14 @@ html.dark:not([data-theme-id]) .room-wallpaper:not([data-room-color], [data-room
 /* The bubbles, the message box and the pills on the wallpaper share one paper. It is solid, so the
    drawings never run under words. The wash marks what sits on that paper. */
 body {
+  --panel-frame: color-mix(in oklab, var(--sidebar), var(--sidebar-control-surface) 75%);
+  --panel-paper: var(--card);
   --room-card: #fff;
   --room-wash: color-mix(in oklab, var(--foreground) 6%, var(--sidebar));
   --room-wash-hover: color-mix(in oklab, var(--foreground) 12%, var(--sidebar));
 }
 .dark body {
+  --panel-paper: var(--background);
   --room-card: oklch(from var(--background) 0.341 c h);
   --room-wash: color-mix(in oklab, var(--foreground) 10%, var(--room-card));
   --room-wash-hover: color-mix(in oklab, var(--foreground) 18%, var(--room-card));
@@ -3335,6 +3347,36 @@ html.dark:not([data-theme-id], [data-room-color]) body {
   --room-card: #342e45;
   --room-wash: #49405c;
   --room-wash-hover: #574d6d;
+}
+/* The terminal is a dark card in light mode too. Other themes bring their own terminal colors. */
+html:not([data-theme-id]) [data-thread-terminal-drawer] {
+  color-scheme: dark;
+  --terminal-background: #241d2e;
+  --terminal-foreground: #f7f2f0;
+  --terminal-cursor: #ff9fb0;
+  --terminal-selection-background: rgb(255 159 176 / 28%);
+  --background: var(--terminal-background);
+  --foreground: var(--terminal-foreground);
+  --contrast-foreground: var(--terminal-foreground);
+  --muted-foreground: #b3a8b8;
+  --contrast-muted-foreground: #b3a8b8;
+  --accent: rgb(255 255 255 / 12%);
+  --contrast-accent: rgb(255 255 255 / 12%);
+  --muted: rgb(255 255 255 / 8%);
+  --border: rgb(255 255 255 / 16%);
+  --contrast-border: rgb(255 255 255 / 16%);
+  --app-scrollbar-thumb: rgb(255 255 255 / 22%);
+  --app-scrollbar-thumb-hover: rgb(255 255 255 / 36%);
+  color: var(--foreground);
+}
+html.dark:not([data-theme-id]) [data-thread-terminal-drawer] {
+  --terminal-background: #120e17;
+}
+html[data-room-color]:not([data-theme-id]) [data-thread-terminal-drawer] {
+  --terminal-background: oklch(0.25 0.04 var(--room-hue));
+}
+html.dark[data-room-color]:not([data-theme-id]) [data-thread-terminal-drawer] {
+  --terminal-background: oklch(0.17 0.025 var(--room-hue));
 }
 .room-agent-bubble {
   background-color: var(--room-card);

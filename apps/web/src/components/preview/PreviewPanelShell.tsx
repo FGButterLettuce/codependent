@@ -188,13 +188,9 @@ function PreviewPanelShellFrame(
       onMouseDown={props.onMouseDown}
       onMouseUp={props.onMouseUp}
       className={cn(
-        "relative flex h-full min-h-0 min-w-0 max-w-full flex-col self-stretch bg-background",
-        isInline
-          ? maximized
-            ? // Maximizing meets the sidebar border or window edge; omit the duplicate border.
-              "flex-1"
-            : "shrink-0 border-l border-border"
-          : "w-full",
+        "relative flex h-full min-h-0 min-w-0 max-w-full flex-col self-stretch",
+        isInline ? "bg-(--panel-frame)" : "w-full bg-background",
+        isInline && (maximized ? "flex-1" : "shrink-0"),
         collapsible &&
           "[[data-panel-animations=true]_&]:transition-[width] [[data-panel-animations=true]_&]:duration-(--panel-animation-duration) [[data-panel-animations=true]_&]:ease-out",
         collapsible && open && "[[data-panel-animations=true]_&]:starting:w-0!",
@@ -233,9 +229,7 @@ function PreviewPanelShellFrame(
             collapsible && !maximized && "shrink-0 [--resizable-width:inherit]",
           )}
           style={
-            collapsible && !maximized
-              ? { width: `calc(var(${RESIZABLE_WIDTH_PROPERTY}) - 1px)` }
-              : undefined
+            collapsible && !maximized ? { width: `var(${RESIZABLE_WIDTH_PROPERTY})` } : undefined
           }
         >
           {props.children}

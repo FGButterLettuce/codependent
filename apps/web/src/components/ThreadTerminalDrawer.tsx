@@ -2102,7 +2102,7 @@ export default function ThreadTerminalDrawer({
 
   const drawerClassName = cn(
     "relative flex min-w-0 flex-col overflow-hidden bg-background",
-    isPanel ? "h-full flex-1" : "z-45 shrink-0 border-t border-foreground/17",
+    isPanel ? "h-full flex-1" : "z-45 mx-3 mb-3 shrink-0 rounded-2xl",
   );
 
   if (normalizedTerminalIds.length === 0) {
@@ -2200,7 +2200,7 @@ export default function ThreadTerminalDrawer({
       <div className="min-h-0 w-full flex-1">
         <div
           className={cn(
-            "flex h-full min-h-0 bg-(--terminal-background)",
+            "flex h-full min-h-0 bg-(--terminal-background) p-2.5",
             hasTerminalSidebar && "gap-1.5",
           )}
         >
