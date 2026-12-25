@@ -117,6 +117,7 @@ export function SidebarNewThreadButton({
         <Button
           type="button"
           size="xl"
+          data-new-thread=""
           aria-label={gt`New thread`}
           disabled={disabled}
           onClick={onNewThread}
