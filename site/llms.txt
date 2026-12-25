@@ -29,10 +29,6 @@ The download is only for Macs right now. Someone on Windows or Linux can still j
 
 No. Each person runs it on their own computer and uses the Claude Code or Codex they're already signed in to. Tailscale connects the computers, so you don't have to open any ports.
 
-### Why does macOS say it can't check the app?
-
-Because I haven't sent it to Apple to be checked. The code is public if you want to look first. Go to System Settings, then Privacy & Security, scroll down and click Open Anyway. You only do it once per version.
-
 ### Can the agent tell who's talking?
 
 Yes. Each invite carries a name, the server puts that name on every message, and the agent sees it.

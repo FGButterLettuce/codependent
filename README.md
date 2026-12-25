@@ -43,8 +43,7 @@ You need macOS 13 or later, and Claude Code or Codex signed in on your Mac.
 1. Download the `.dmg` from the [latest release](https://github.com/FGButterLettuce/codependent/releases/latest).
    Take `arm64` if your Mac has an M chip, or `x64` if it has an Intel one.
 2. Open it and drag Codependent into Applications.
-3. Open Codependent. Apple hasn't checked it, so macOS blocks it the first time. Go to **System
-   Settings → Privacy & Security**, scroll down and click **Open Anyway**.
+3. Open Codependent.
 4. Install [Tailscale](https://tailscale.com/download) and sign in. It's a free private network
    between your computers, and it's how your friends' computers find yours.
 
@@ -85,8 +84,7 @@ with the way you share it.
 
 ## Update
 
-Download the new version and drag it over the old one. Your threads stay where they are, and macOS
-asks for **Open Anyway** again.
+Download the new version and drag it over the old one. Your threads stay where they are.
 
 ## Good to know
 
