@@ -406,6 +406,18 @@ export function roomHelper(
   };
 }
 
+/** Who answers in a thread: someone of its own, until the room dresses up one agent for them all. */
+export function roomThreadAgent(agent: RoomAgent, threadId: string): RoomAgent {
+  const dressed =
+    agent.name !== DEFAULT_ROOM_AGENT.name ||
+    agent.style !== DEFAULT_ROOM_AGENT.style ||
+    agent.character !== undefined ||
+    agent.picture !== null;
+  if (dressed) return agent;
+  const { name, character, color } = roomHelper(threadId);
+  return { name, character, color, style: agent.style, picture: null };
+}
+
 /** One line for places that only take text. */
 export function roomHelperTitle(id: string, title: string | null | undefined): string {
   const { name, task } = roomHelper(id, title);

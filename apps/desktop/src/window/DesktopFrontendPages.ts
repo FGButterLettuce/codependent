@@ -21,12 +21,12 @@ const styles = `
   --text: light-dark(#211a1c, #f7f2f0);
   --muted: light-dark(#75666a, #ab9a9f);
   --border: light-dark(#d6c8c5, #443a3d);
-  --accent: light-dark(#c14844, #c64c47);
+  --accent: light-dark(#d23f37, #d23f37);
   --warning: light-dark(#92400e, #fbbf24);
 }
 * { box-sizing: border-box; }
 body, h1, p { margin: 0; }
-body { color: var(--text); background: light-dark(#fcf9f7, #171113); }
+body { color: var(--text); background: light-dark(#fcf9f7, #18131d); }
 h1 { font-size: 18px; font-weight: 600; }
 input, button {
   height: 34px; border: 1px solid var(--border); border-radius: 8px;

@@ -154,7 +154,7 @@ it("shares recent searches across tabs and keeps them for the session when stora
   await expect.element(recent).not.toBeInTheDocument();
 });
 
-it("widens the header icon buttons' touch targets without covering each other", async () => {
+it("widens the projects button's touch target without covering its neighbours", async () => {
   const touch = async (enabled: boolean) => {
     await cdp().send("Emulation.setTouchEmulationEnabled", { enabled, maxTouchPoints: 1 });
   };
@@ -165,10 +165,14 @@ it("widens the header icon buttons' touch targets without covering each other", 
   const projectsLocator = page.getByRole("combobox", { name: "Projects" });
   await expect.element(projectsLocator).toBeVisible();
   const projects = projectsLocator.element();
-  const newThread = page.getByRole("button", { name: "New thread" }).element();
-  const hit = (x: number, y: number) => document.elementFromPoint(x, y)?.closest("button");
-  const box = newThread.getBoundingClientRect();
-  expect(hit(box.left + box.width / 2, box.bottom + 8)).toBe(newThread);
-  const edge = projects.getBoundingClientRect();
-  expect(hit(edge.right - 2, edge.top + edge.height / 2)).toBe(projects);
+  const hit = (x: number, y: number) => document.elementFromPoint(x, y)?.closest("button, input");
+  const box = projects.getBoundingClientRect();
+  expect(hit(box.left + box.width / 2, box.bottom + 8)).toBe(projects);
+  // The search field and the filter chips next to it keep their own edges.
+  const search = page.getByRole("combobox", { name: "Search threads" }).element();
+  const field = search.getBoundingClientRect();
+  expect(hit(field.right - 2, field.top + field.height / 2)).toBe(search);
+  const settled = page.getByRole("button", { name: "Settled" }).first().element();
+  const chip = settled.getBoundingClientRect();
+  expect(hit(chip.left + chip.width / 2, chip.top + 2)).toBe(settled);
 });

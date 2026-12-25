@@ -7945,6 +7945,9 @@
   "90ed733a01d81862": ["Nenhuma thread ativa em ", ["project"]],
   "88ebc386a522f422": "Ainda não há threads nestes projetos",
   "cbe7b2d6bc34a814": ["Ainda não há threads em ", ["project"]],
+  "9aa39755495da158": "Nobody is working right now",
+  "699225b94f8e4227": "You're all caught up",
+  "f964a1d1bbbbe14a": "Nothing settled yet",
   "9d9449dceadb1b2c": [
     [
       "count",
@@ -15729,6 +15732,7 @@
   "5a5b08e47da60660": "who touched the config",
   "9a35651bf184aa5a": "Back to the drawn face",
   "97374eb4a78274b3": ["People here: ", ["names"]],
+  "4f53d709332adff0": "you",
   "c4c06908a41356f0": [
     {
       "i": 1,
@@ -15796,6 +15800,10 @@
     },
     " are watching"
   ],
+  "8e39ec8a1539a65f": "Change your look",
+  "3eb2284fa10ebba4": ["Go to the thread ", ["name"], " is in"],
+  "f08f61b0b2b0f0ec": "Invite people",
+  "ec9a764943834808": "Invite",
   "097bb7712d71a213": "Split this list up",
   "889977c14ee9b7df": "Someone",
   "ce9ba949c06577d7": "These are yours:",
@@ -16229,7 +16237,7 @@
   "9e63ae73ea8df3f1": "Escopos do link de pareamento",
   "dbe183a9dbab32db": "Mostrar link",
   "ed2bb78baf496744": "Link de pareamento do app hospedado",
-  "1beaf4a85c14844b": "Código de pareamento",
+  "1beaf4a85c14844b": "Pairing code",
   "e4492a691453dc80": "Não é possível copiar para a área de transferência aqui. Abra ou copie manualmente este link do app hospedado no dispositivo que você quer conectar.",
   "433cae14fadad2c9": "Não é possível copiar para a área de transferência aqui. Abra ou copie manualmente esta URL de pareamento completa no dispositivo que você quer conectar.",
   "d9f4dc4452ea2a59": "Não é possível copiar para a área de transferência aqui. Copie manualmente este código em outro cliente.",
@@ -21887,6 +21895,9 @@
   "4845d80ee1fe19a3": "Até resolver",
   "8ecce321b138f497": "Por 1 hora",
   "ade891d044b9530c": "Até amanhã",
+  "9694b73a13ae14ac": "All",
+  "dbac40bbfe8fbc61": "Unread",
+  "f90f0350d232b28f": "Filter threads",
   "7737f15cc36390b8": ", precisa de você",
   "47b0ec14afc8d78e": ", falhou",
   "d65c42826207b5ea": ", pronto",
@@ -21909,6 +21920,7 @@
   "fb3e47fd490abb12": "Limpar pesquisa de threads",
   "dc86c8aff6df73a3": ["Nova thread no projeto atual: Shift+clique (", ["shortcut"], ")"],
   "632c589328065f7f": "Nova thread no projeto atual: Shift+clique",
+  "aed763efb0a6d555": "New thread",
   "0470729a34dd357e": [
     "Usando ",
     ["usage"],

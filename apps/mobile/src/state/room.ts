@@ -8,6 +8,7 @@ import {
   type RoomAgent,
   type RoomPresence,
   roomHelper,
+  roomThreadAgent,
   roomPersonKey,
   type ThreadId,
 } from "@t3tools/contracts";
@@ -48,7 +49,7 @@ const awayAtom = Atom.family((key: string) =>
   }).pipe(Atom.withLabel(`room:away:${key}`)),
 );
 
-/** Who answers in a thread: a subagent under its own name, or the room's agent. */
+/** Who answers in a thread: a subagent under its own name, or the chat's agent. */
 export function useThreadAgent(
   environmentId: EnvironmentId | null | undefined,
   threadId: ThreadId | null | undefined,
@@ -63,7 +64,8 @@ export function useThreadAgent(
         ? detail.projection.thread.title
         : null,
   );
-  return title !== null && threadId ? roomHelper(threadId, title) : agent;
+  if (agent === null || !threadId) return agent;
+  return title === null ? roomThreadAgent(agent, threadId) : roomHelper(threadId, title);
 }
 
 /** Who sent the agent away from a thread, or null while it is here. */

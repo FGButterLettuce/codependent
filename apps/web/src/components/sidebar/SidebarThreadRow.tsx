@@ -33,12 +33,15 @@ import {
 import { scopeThreadRef, scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { secondTick, toServerClock } from "@t3tools/client-runtime/clock";
 import {
+  DEFAULT_ROOM_AGENT,
+  roomThreadAgent,
   AuthOrchestrationOperateScope,
   type ContextMenuSource,
   type EnvironmentId,
   type EnvironmentMachineKind,
   type ProjectIconColor,
   type ScopedThreadRef,
+  type ThreadId,
 } from "@t3tools/contracts";
 
 import type { TimestampFormat } from "@t3tools/contracts/settings";
@@ -97,7 +100,10 @@ import type { SidebarThreadSummary } from "../../types";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import { cn } from "~/lib/utils";
 import { textDirection } from "~/textDirection";
+import { AgentFace } from "../room/Face";
 import { RoomWatchers } from "../room/RoomWatchers";
+import type { AgentReaction } from "@t3tools/client-runtime/room/agent-reaction";
+import { useAgentAway, useRoomLook } from "~/state/room";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
 import {
   AlarmClockFilledIcon,
@@ -597,6 +603,46 @@ type SortableThreadRowBag = Pick<
 
 export const draftSurfaceClassName = "bg-warning/4 hover:bg-warning/8";
 export const draftPenClassName = "size-3 shrink-0 text-warning-foreground";
+
+/** Who answers in a chat, showing how it is going. Still, since a list holds many of them. */
+function SidebarAgentFace(props: {
+  environmentId: EnvironmentId;
+  threadId: ThreadId;
+  status: ThreadListStatus;
+  isUnread: boolean;
+}) {
+  const agent = useRoomLook(props.environmentId)?.agent ?? DEFAULT_ROOM_AGENT;
+  const away = useAgentAway(props.environmentId, props.threadId);
+  return (
+    <span className="absolute inset-y-0 start-2.5 flex items-center">
+      <AgentFace
+        agent={roomThreadAgent(agent, props.threadId)}
+        reaction={faceForStatus(props.status, props.isUnread)}
+        away={away !== null}
+        moves={false}
+        className="size-9"
+      />
+    </span>
+  );
+}
+
+function faceForStatus(status: ThreadListStatus, isUnread: boolean): AgentReaction {
+  switch (status) {
+    case "preparing":
+    case "working":
+    case "waiting":
+      return "thinking";
+    case "approval":
+    case "input":
+    case "action":
+    case "request":
+      return "confused";
+    case "failed":
+      return "error";
+    default:
+      return isUnread ? "done" : "rest";
+  }
+}
 
 /** A card's height in rem, from the lines it shows; summed in px at the 16px default. */
 export function sidebarCardHeightRem(input: {
@@ -1306,14 +1352,14 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   };
 
   const rowSurfaceClassName = cn(
-    "group/sidebar-row relative w-full cursor-pointer overflow-hidden rounded-md text-left outline-none select-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+    "group/sidebar-row relative w-full cursor-pointer overflow-hidden rounded-xl text-left outline-none select-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
     variantAction === "unsettle" &&
       !props.isActive &&
       "[&:not(:hover):not(:focus-within)_*:not(.live-activity-focus_*)]:text-secondary-label",
     props.isActive
-      ? "bg-sidebar-row-active text-sidebar-foreground light:ring-1 light:ring-inset light:ring-sidebar-border/70 forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2"
+      ? "bg-sidebar-row-active text-sidebar-foreground forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2"
       : isSelected || props.sweepAction !== null
-        ? "bg-sidebar-row-selected text-sidebar-foreground light:ring-1 light:ring-inset light:ring-sidebar-border/70"
+        ? "bg-sidebar-row-selected text-sidebar-foreground"
         : hasUnsentDraft
           ? cn(draftSurfaceClassName, "text-sidebar-foreground")
           : shouldRecede
@@ -1862,6 +1908,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       )}
     >
       {renderLine("bottom", tokensFor("bottom"))}
+      {inFolderVariant ? null : herePeople}
     </div>
   );
   const titleLineItems = renderLine("middle", tokensFor("middle"));
@@ -2216,11 +2263,17 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             unstyled contents would overflow a fixed height onto the next card. */}
         <div
           className={cn(
-            "relative z-10 px-(--sidebar-row-content-inset) py-(--sidebar-content-inset)",
+            "relative z-10 py-(--sidebar-content-inset) ps-14 pe-(--sidebar-row-content-inset)",
             titleGrows ? "min-h-(--sidebar-card-height)" : "h-(--sidebar-card-height)",
           )}
           style={{ "--sidebar-card-height": cardHeight } as CSSProperties}
         >
+          <SidebarAgentFace
+            environmentId={thread.environmentId}
+            threadId={thread.id}
+            status={status}
+            isUnread={isUnread}
+          />
           <div
             className={cn(
               "flex min-w-0 gap-1.5",
@@ -2242,7 +2295,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
               {pinIndicator}
               {hostPressureIcon}
               {renderLine("top", topTokens.slice(leadingTopTokens))}
-              {herePeople}
+              {bottomFolds ? herePeople : null}
             </div>
             {sortable?.isDragging ? (
               dragDestination

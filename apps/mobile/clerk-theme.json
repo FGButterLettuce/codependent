@@ -1,6 +1,6 @@
 {
   "colors": {
-    "primary": "#c14844",
+    "primary": "#d23f37",
     "background": "#fcf9f7",
     "input": "#ffffff",
     "danger": "#c10007",
@@ -12,13 +12,13 @@
     "inputForeground": "#211a1c",
     "neutral": "#f8f3f1",
     "border": "#e7dcd9",
-    "ring": "#c14844",
+    "ring": "#d23f37",
     "muted": "#f8f3f1",
     "shadow": "#000000"
   },
   "darkColors": {
-    "primary": "#c64c47",
-    "background": "#171113",
+    "primary": "#d23f37",
+    "background": "#18131d",
     "input": "#211b1d",
     "danger": "#ff6467",
     "success": "#34d399",
@@ -29,7 +29,7 @@
     "inputForeground": "#f7f2f0",
     "neutral": "#211b1d",
     "border": "#2d2427",
-    "ring": "#c64c47",
+    "ring": "#d23f37",
     "muted": "#211b1d",
     "shadow": "#000000"
   },

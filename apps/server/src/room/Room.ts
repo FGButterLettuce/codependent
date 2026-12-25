@@ -15,6 +15,7 @@ import {
   type RoomMessageContext,
   roomHelper,
   roomHelperId,
+  roomThreadAgent,
   roomPersonKey,
   RoomWallpaper,
   spareHelperNames,
@@ -414,16 +415,18 @@ export const make = Effect.gen(function* () {
       const { name, style } =
         threadId !== undefined && thread?.isSubagent
           ? roomHelper(threadId, thread.title)
-          : room.agent;
+          : threadId === undefined
+            ? room.agent
+            : roomThreadAgent(room.agent, threadId);
       const helpers = (thread?.subagents ?? []).map((subagent) => {
         const helper = roomHelper(roomHelperId(subagent), subagent.title);
         const task = helper.task || subagent.prompt.trim();
         return { name: helper.name, task: task.slice(0, HELPER_TASK_MAX_CHARS) };
       });
-      const helperNames = spareHelperNames(
-        threadId ?? "",
-        helpers.map((helper) => helper.name),
-      );
+      const helperNames = spareHelperNames(threadId ?? "", [
+        name,
+        ...helpers.map((helper) => helper.name),
+      ]);
       return {
         agent: { name, style },
         helperNames,

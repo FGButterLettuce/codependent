@@ -31,7 +31,7 @@ import { isMacPlatform } from "@t3tools/shared/keybindings";
 import { AsyncResult } from "effect/reactivity";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 
 import { act, fakeTimers, render, stubGlobal } from "../../test/render";
 import { openCommandPalette } from "../commandPaletteBus";
@@ -95,7 +95,7 @@ vi.mock("../commandPaletteBus", () => ({
 }));
 vi.mock("./sidebar/SidebarChrome", () => ({
   SidebarChromeHeader: () => null,
-  SidebarChromeFooter: () => null,
+  SidebarChromeFooter: ({ newThread }: { newThread?: ReactNode }) => newThread ?? null,
 }));
 
 function project(id: string): Project {
@@ -950,13 +950,13 @@ describe("sidebar thread card layout", () => {
   const RUNNING_TERMINALS = ["term-1"];
   // Heights per thread state, in the order above, including the li's py-0.5.
   it.each([
-    { name: "default", layout: {}, heights: [82, 82, 82, 82, 82] },
+    { name: "default", layout: {}, heights: [58, 58, 58, 58, 58] },
     // Heights are measured back at the 16px default, so the card must scale with its contents.
     {
       name: "default, 20px interface font",
       layout: {},
       fontSize: 20,
-      heights: [82, 82, 82, 82, 82],
+      heights: [58, 58, 58, 58, 58],
     },
     {
       name: "everything on one line",
@@ -1126,7 +1126,7 @@ describe("sidebar thread card layout", () => {
         middle: [],
         bottom: ["branch", "spacer", "pullRequest", "agents"],
       },
-      heights: [40, 58, 58, 58, 58],
+      heights: [58, 58, 58, 58, 58],
       environments: 2,
     },
   ])("$name: every card fits the height it reserves", async (row) => {
@@ -1147,7 +1147,11 @@ describe("sidebar thread card layout", () => {
     stack.defer(() => style.remove());
     const previousSettings = getClientSettings();
     stack.defer(() => __setClientSettingsForTests(previousSettings));
-    __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, sidebarRowLayout: layout });
+    __setClientSettingsForTests({
+      ...DEFAULT_CLIENT_SETTINGS,
+      sidebarWorkingShelfEnabled: true,
+      sidebarRowLayout: layout,
+    });
     const shortProject = project("web");
     const longName = "a-project-name-long-enough-to-crowd-any-line-it-is-placed-on";
     const remoteId = EnvironmentId.make("remote");
@@ -1301,7 +1305,7 @@ describe("sidebar thread card layout", () => {
         }
       }
       if ("top" in layout && layout.top.at(-1) === "time") {
-        const inlineTime = card.querySelector(":scope > div:first-child > .tabular-nums");
+        const inlineTime = card.querySelector(":scope > div:first-of-type > .tabular-nums");
         expect(inlineTime, `${state}: time outside the status slot`).toBeNull();
       }
       if (state === "working") {
@@ -1316,7 +1320,8 @@ describe("sidebar thread card layout", () => {
         while (working === null && walker.nextNode()) {
           if (walker.currentNode.textContent === "Working") working = walker.currentNode;
         }
-        const lines = [...card.children];
+        // The first child is the agent's face, beside the lines.
+        const lines = [...card.children].slice(1);
         const statusLine = lines.findIndex((line) => line.contains(working));
         expect(statusLine, "working: line holding the status").toBe(
           timeLine === "top" ? 0 : timeLine === "bottom" ? lines.length - 1 : 1,

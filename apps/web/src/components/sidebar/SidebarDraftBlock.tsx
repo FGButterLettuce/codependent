@@ -65,7 +65,7 @@ function draftCardHeightRem(layout: SidebarRowLayout): number {
     titleLine,
     reservesWrappedTitle: titleWraps && (titleLine === "top" || layout.keepLines.length > 0),
   });
-  return Math.max(threadCardHeight, 60 / 16);
+  return Math.max(threadCardHeight, 54 / 16);
 }
 
 const EMPTY_COMPOSER_PARTS = {
@@ -228,7 +228,7 @@ const SidebarDraftRow = memo(function SidebarDraftRow(props: {
         aria-current={accessibility.current}
         data-testid="sidebar-draft-row"
         className={cn(
-          "group/sidebar-row relative w-full cursor-pointer overflow-hidden rounded-md text-left text-sidebar-foreground outline-none select-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+          "group/sidebar-row relative w-full cursor-pointer overflow-hidden rounded-xl text-left text-sidebar-foreground outline-none select-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
           props.isActive
             ? "bg-sidebar-row-active forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2"
             : draftSurfaceClassName,
@@ -240,23 +240,20 @@ const SidebarDraftRow = memo(function SidebarDraftRow(props: {
         onKeyDown={handleKeyDown}
       >
         <div
-          className="relative z-10 h-(--sidebar-card-height) px-(--sidebar-row-content-inset) py-(--sidebar-content-inset)"
+          className="relative z-10 h-(--sidebar-card-height) py-(--sidebar-content-inset) ps-14 pe-(--sidebar-row-content-inset)"
           style={{ "--sidebar-card-height": props.cardHeight } as CSSProperties}
         >
+          <span className="absolute inset-y-0 start-2.5 flex items-center">
+            <span className="room-squircle grid size-9 place-items-center bg-sidebar-control-surface">
+              <SquarePenIcon aria-hidden className={draftPenClassName} />
+            </span>
+          </span>
           <div className="flex h-5 min-w-0 items-center gap-1.5">
-            <SquarePenIcon aria-hidden className={draftPenClassName} />
-            {props.project ? (
-              <ProjectFavicon
-                project={props.project}
-                fallbackProjects={props.projectIconFallbacks}
-                className="size-4 shrink-0"
-              />
-            ) : null}
             <span
-              className="min-w-0 flex-1 truncate text-xs font-medium text-secondary-label"
-              dir={props.projectDisplayName ? textDirection(props.projectDisplayName) : undefined}
+              className="min-w-0 flex-1 truncate text-start text-sm font-medium text-foreground/90"
+              dir={markdownProseDirection(preview)}
             >
-              {props.projectDisplayName}
+              {preview}
             </span>
             <span
               className={cn(
@@ -284,11 +281,20 @@ const SidebarDraftRow = memo(function SidebarDraftRow(props: {
               {props.jumpLabel ? <JumpHintBadge label={props.jumpLabel} /> : null}
             </span>
           </div>
-          <div
-            className="mt-0.5 truncate text-start text-sm font-medium text-foreground/90"
-            dir={markdownProseDirection(preview)}
-          >
-            {preview}
+          <div className="mt-0.5 flex h-4 min-w-0 items-center gap-1.5">
+            {props.project ? (
+              <ProjectFavicon
+                project={props.project}
+                fallbackProjects={props.projectIconFallbacks}
+                className="size-4 shrink-0"
+              />
+            ) : null}
+            <span
+              className="min-w-0 flex-1 truncate text-xs text-secondary-label"
+              dir={props.projectDisplayName ? textDirection(props.projectDisplayName) : undefined}
+            >
+              {props.projectDisplayName}
+            </span>
           </div>
         </div>
       </div>

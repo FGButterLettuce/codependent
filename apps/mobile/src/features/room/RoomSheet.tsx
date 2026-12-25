@@ -9,6 +9,7 @@ import {
   ROOM_COLORS,
   type RoomAgent,
   roomAgentCharacter,
+  roomThreadAgent,
   type RoomColor,
   type RoomLook,
   type RoomWallpaper as Wallpaper,
@@ -64,7 +65,9 @@ export function RoomSheet({
   const gt = useGT();
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
-  const look = useRoomLook(environmentId);
+  const room = useRoomLook(environmentId);
+  // Until one agent is dressed up for the whole room, you start from the one in this chat.
+  const look = room && { ...room, agent: roomThreadAgent(room.agent, threadId) };
   const [view, setView] = useState<RoomView>("here");
   const close = () => navigation.goBack();
   const title = gt`The room`;

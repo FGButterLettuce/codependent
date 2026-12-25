@@ -1,10 +1,21 @@
-import type { EnvironmentId, RoomLook, ThreadId } from "@t3tools/contracts";
+import {
+  type EnvironmentId,
+  type RoomLook,
+  roomThreadAgent,
+  type ThreadId,
+} from "@t3tools/contracts";
 import { ChevronRightIcon } from "lucide-react";
-import { T, useGT, Var } from "gt-react";
+import { T, useGT, useLocale, Var } from "gt-react";
 import { type ReactNode, useEffect, useRef } from "react";
 
 import { cn } from "~/lib/utils";
-import { useAgentAway, useRoomLive, useRoomLook, useThreadAgent } from "~/state/room";
+import {
+  useAgentAway,
+  useOthersInThread,
+  useRoomLive,
+  useRoomLook,
+  useThreadAgent,
+} from "~/state/room";
 import { openPeopleDialog } from "../people/peopleDialogStore";
 import { Button } from "../ui/button";
 import { Popover, PopoverClose, PopoverPopup, PopoverTrigger } from "../ui/popover";
@@ -16,11 +27,16 @@ import { useRoomChange } from "./useRoomChange";
 
 const FACES_SHOWN = 4;
 
-/** Who is around, at the top of a thread. Opens the list of people and the agent's controls. */
+/**
+ * The agent of a thread, or the people around it, at the top of the thread. Either opens the list
+ * of people and the agent's controls.
+ */
 export function RoomFaces({
   environmentId,
   threadId,
+  show,
 }: {
+  readonly show: "agent" | "people";
   readonly environmentId: EnvironmentId;
   /** Null for a thread that has not started, which has no agent to send away yet. */
   readonly threadId: ThreadId | null;
@@ -30,13 +46,12 @@ export function RoomFaces({
   const away = useAgentAway(environmentId, threadId);
   const change = useRoomChange(environmentId);
   const gt = useGT();
-  useOwnLook(environmentId);
   const agent = useThreadAgent(environmentId, threadId);
   const reaction = useAgentReaction(environmentId, threadId);
   if (look === null || agent === null || live === null) return null;
 
   // A subagent's name and face are its own for good.
-  const canDressUp = agent === look.agent;
+  const canDressUp = threadId === null || agent.name === roomThreadAgent(look.agent, threadId).name;
   const people = look.people.map((person) => {
     const presence = live.online.find((entry) => entry.key === person.key);
     return {
@@ -57,36 +72,41 @@ export function RoomFaces({
         render={
           <button
             type="button"
-            aria-label={gt`People here: ${{ names: summary }}`}
-            className="flex h-7 shrink-0 cursor-pointer items-center rounded-full px-1 transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            aria-label={show === "agent" ? agent.name : gt`People here: ${{ names: summary }}`}
+            className="flex h-9 shrink-0 cursor-pointer items-center rounded-full px-1 transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
           />
         }
       >
-        <span className="flex -space-x-1.5">
-          {shown.map((person) => (
-            <PersonFace
-              key={person.key}
-              name={person.name}
-              color={person.color}
-              picture={person.picture}
-              className={cn("size-6", !person.here && threadId !== null && "opacity-45")}
-            />
-          ))}
-        </span>
-        {online.length > shown.length ? (
-          <span className="ms-1 text-xs text-muted-foreground tabular-nums">
-            +{online.length - shown.length}
-          </span>
-        ) : null}
-        <AgentFace
-          agent={agent}
-          reaction={reaction}
-          away={away !== null}
-          lively
-          className="ms-1.5 size-6"
-        />
+        {show === "agent" ? (
+          <AgentFace
+            agent={agent}
+            reaction={reaction}
+            away={away !== null}
+            lively
+            className="size-8"
+          />
+        ) : (
+          <>
+            <span className="flex -space-x-1.5">
+              {shown.map((person) => (
+                <PersonFace
+                  key={person.key}
+                  name={person.name}
+                  color={person.color}
+                  picture={person.picture}
+                  className={cn("size-6", !person.here && threadId !== null && "opacity-45")}
+                />
+              ))}
+            </span>
+            {online.length > shown.length ? (
+              <span className="ms-1 text-xs text-muted-foreground tabular-nums">
+                +{online.length - shown.length}
+              </span>
+            ) : null}
+          </>
+        )}
       </PopoverTrigger>
-      <PopoverPopup align="end" width="md" padding="none">
+      <PopoverPopup align={show === "agent" ? "start" : "end"} width="md" padding="none">
         <ul className="p-2">
           {people.map((person) => (
             <li key={person.key} className="flex items-center gap-2.5 rounded-md px-2 py-1.5">
@@ -169,6 +189,33 @@ export function RoomFaces({
         </div>
       </PopoverPopup>
     </Popover>
+  );
+}
+
+/** Everyone reading along, under the title: "Walter, Priya and you". */
+export function RoomNames({
+  environmentId,
+  threadId,
+}: {
+  readonly environmentId: EnvironmentId;
+  readonly threadId: ThreadId;
+}) {
+  const agent = useThreadAgent(environmentId, threadId);
+  const away = useAgentAway(environmentId, threadId);
+  const others = useOthersInThread(environmentId, threadId);
+  const locale = useLocale();
+  const gt = useGT();
+  useOwnLook(environmentId);
+  if (agent === null) return null;
+  const names = new Intl.ListFormat(locale, { type: "conjunction" }).format([
+    ...(away === null ? [agent.name] : []),
+    ...others.map((person) => person.name),
+    gt({ context: "you, at the end of a list of the people in a chat" })`you`,
+  ]);
+  return (
+    <p className="truncate text-xs leading-4 text-muted-foreground" dir="auto">
+      {names}
+    </p>
   );
 }
 

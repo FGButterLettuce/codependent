@@ -6,18 +6,21 @@ import {
   ROOM_AGENT_CHARACTERS,
   ROOM_AGENT_STYLES,
   roomAgentCharacter,
+  roomThreadAgent,
   ROOM_COLORS,
   type RoomAgent,
   type RoomColor,
   type RoomLook,
   type RoomWallpaper,
 } from "@t3tools/contracts";
+import { useParams } from "@tanstack/react-router";
 import { CheckIcon, ImagePlusIcon } from "lucide-react";
 import { T, useGT, useMessages, Var } from "gt-react";
 import { type ReactNode, useRef, useState } from "react";
 
 import { cn } from "~/lib/utils";
 import { useRoomLook } from "~/state/room";
+import { resolveThreadRouteTarget } from "~/threadRoutes";
 import { Button } from "../ui/button";
 import {
   Dialog,
@@ -43,9 +46,15 @@ type LookEvent = NonNullable<ReturnType<typeof useRoomLook>>;
 
 export function RoomDialog() {
   const open = useAtomValue(roomDialogAtom);
-  const look = useRoomLook(open?.environmentId);
+  const room = useRoomLook(open?.environmentId);
+  const route = resolveThreadRouteTarget(useParams({ strict: false }));
   const gt = useGT();
-  if (open === null || look === null) return null;
+  if (open === null || room === null) return null;
+  // Until one agent is dressed up for the whole room, you start from the one in this chat.
+  const look =
+    route?.kind === "server"
+      ? { ...room, agent: roomThreadAgent(room.agent, route.threadRef.threadId) }
+      : room;
   const { environmentId, view } = open;
   return (
     <Dialog open onOpenChange={(next) => (next ? undefined : closeRoomDialog())}>

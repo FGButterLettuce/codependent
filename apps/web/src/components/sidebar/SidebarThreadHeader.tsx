@@ -1,5 +1,5 @@
-import { useGT } from "gt-react";
-import { SearchIcon, SquarePenIcon, XIcon } from "lucide-react";
+import { T, useGT } from "gt-react";
+import { PlusIcon, SearchIcon, XIcon } from "lucide-react";
 import {
   type ComponentProps,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -17,11 +17,6 @@ import { textDirection } from "~/textDirection";
 export interface SidebarThreadHeaderProps {
   hasProjects: boolean;
   projectScope: ReactNode;
-  onNewThread: (event: ReactMouseEvent) => void;
-  newThreadDisabled: boolean;
-  newThreadShortcutLabel: string | null | undefined;
-  newThreadInProjectShortcutLabel: string | null | undefined;
-  showNewThreadInProjectHint: boolean;
   searchInputRef: RefObject<HTMLInputElement | null>;
   searchQuery: string;
   onSearchQueryChange: (value: string) => void;
@@ -36,11 +31,6 @@ export interface SidebarThreadHeaderProps {
 export function SidebarThreadHeader({
   hasProjects,
   projectScope,
-  onNewThread,
-  newThreadDisabled,
-  newThreadShortcutLabel,
-  newThreadInProjectShortcutLabel,
-  showNewThreadInProjectHint,
   searchInputRef,
   searchQuery,
   onSearchQueryChange,
@@ -56,13 +46,10 @@ export function SidebarThreadHeader({
   // Shrinking results can remove the active option; never leave aria-activedescendant pointing at it.
   const activeResultExists =
     activeSearchResultIndex >= 0 && activeSearchResultIndex < searchResultCount;
-  const newThreadLabel = newThreadShortcutLabel
-    ? gt`New thread (${{ shortcut: newThreadShortcutLabel }})`
-    : gt`New thread`;
 
   return (
     <div className="isolate flex items-center gap-1">
-      <div className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium text-sidebar-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-within:bg-sidebar-row-hover focus-within:text-sidebar-foreground focus-within:ring-1 focus-within:ring-inset focus-within:ring-ring/70">
+      <div className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-xl bg-sidebar-control-surface px-3 text-sm font-medium text-sidebar-muted-foreground hover:text-sidebar-foreground focus-within:text-sidebar-foreground focus-within:ring-1 focus-within:ring-inset focus-within:ring-ring/70">
         <SearchIcon className="size-4 shrink-0 text-(--sidebar-icon-color)" />
         <SidebarInput
           ref={searchInputRef}
@@ -102,31 +89,58 @@ export function SidebarThreadHeader({
           </Button>
         ) : null}
       </div>
-      <div className="flex shrink-0 items-center">
-        {hasProjects ? projectScope : null}
-        <SidebarHeaderIconButton
-          label={gt`New thread`}
-          tooltip={
-            showNewThreadInProjectHint ? (
-              <span className="flex flex-col gap-0.5">
-                <span>{newThreadLabel}</span>
-                <span className="text-muted-foreground">
-                  {newThreadInProjectShortcutLabel
-                    ? gt`New thread in current project: Shift+click (${{ shortcut: newThreadInProjectShortcutLabel }})`
-                    : gt`New thread in current project: Shift+click`}
-                </span>
-              </span>
-            ) : (
-              newThreadLabel
-            )
-          }
-          disabled={newThreadDisabled}
-          onClick={onNewThread}
-        >
-          <SquarePenIcon />
-        </SidebarHeaderIconButton>
-      </div>
+      {hasProjects ? <div className="flex shrink-0 items-center">{projectScope}</div> : null}
     </div>
+  );
+}
+
+/** The one button everybody looks for, at the foot of the sidebar. */
+export function SidebarNewThreadButton({
+  onNewThread,
+  disabled,
+  shortcutLabel,
+  inProjectShortcutLabel,
+  showInProjectHint,
+}: {
+  onNewThread: (event: ReactMouseEvent) => void;
+  disabled: boolean;
+  shortcutLabel: string | null | undefined;
+  inProjectShortcutLabel: string | null | undefined;
+  showInProjectHint: boolean;
+}) {
+  const gt = useGT();
+  const label = shortcutLabel ? gt`New thread (${{ shortcut: shortcutLabel }})` : gt`New thread`;
+  return (
+    <SharedTooltipTrigger
+      side="top"
+      render={
+        <Button
+          type="button"
+          size="lg"
+          aria-label={gt`New thread`}
+          disabled={disabled}
+          onClick={onNewThread}
+          className="w-full [-webkit-app-region:no-drag]"
+        />
+      }
+      label={
+        showInProjectHint ? (
+          <span className="flex flex-col gap-0.5">
+            <span>{label}</span>
+            <span className="text-muted-foreground">
+              {inProjectShortcutLabel
+                ? gt`New thread in current project: Shift+click (${{ shortcut: inProjectShortcutLabel }})`
+                : gt`New thread in current project: Shift+click`}
+            </span>
+          </span>
+        ) : (
+          label
+        )
+      }
+    >
+      <PlusIcon aria-hidden />
+      <T>New thread</T>
+    </SharedTooltipTrigger>
   );
 }
 

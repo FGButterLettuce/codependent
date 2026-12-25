@@ -48,7 +48,7 @@ const STANDARD_THEME_PREVIEW_COLORS: Record<
     ...SHARED_STANDARD_THEME_PREVIEW_COLORS.light,
   },
   dark: {
-    sidebar: "#171113",
+    sidebar: "#18131d",
     surface: "#211b1d",
     accentSurface: "#2a2124",
     messageSurface: "#38272c",

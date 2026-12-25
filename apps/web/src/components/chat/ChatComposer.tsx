@@ -1400,6 +1400,12 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const [composerMenuAnchor, setComposerMenuAnchor] = useState<HTMLDivElement | null>(null);
   const [hasWrappedPrompt, observeWrappedPrompt] = useComposerMultilinePrompt();
   const hasMultilinePrompt = prompt.includes("\n") || hasWrappedPrompt;
+  // One line until the prompt needs more. It then keeps its room until the message box is empty, so
+  // the controls do not jump while you type.
+  const [promptNeedsRoom, setPromptNeedsRoom] = useState(hasMultilinePrompt);
+  if (hasMultilinePrompt !== promptNeedsRoom && (hasMultilinePrompt || prompt === "")) {
+    setPromptNeedsRoom(hasMultilinePrompt);
+  }
   // A pending question stays expanded: its card moves into the banner dock,
   // so collapsing would leave the surface empty and squashed beneath it.
   const isComposerCollapsedMobile =
@@ -4953,9 +4959,17 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
           <div
             ref={composerSurfaceRef}
             data-chat-composer-surface="true"
+            data-one-line={
+              !isComposerCollapsedMobile &&
+              !promptNeedsRoom &&
+              keys.length === 0 &&
+              pendingUserInputs.length === 0
+                ? "true"
+                : undefined
+            }
             data-chat-composer-mobile-collapsed={isComposerCollapsedMobile ? "true" : "false"}
             className={cn(
-              "rounded-2xl transition-[background-color] duration-200",
+              "rounded-3xl transition-[background-color] duration-200",
               "in-data-[thread-context-over]:bg-accent/45 in-data-[thread-context-over]:ring-1 in-data-[thread-context-over]:ring-inset in-data-[thread-context-over]:ring-primary/70",
               isDragOverComposer ? "bg-accent/45 ring-1 ring-inset ring-primary/70" : null,
               projectSelectionRequired ? "opacity-75" : null,
