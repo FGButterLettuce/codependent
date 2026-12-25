@@ -284,12 +284,7 @@ export const ChatHeader = memo(function ChatHeader({
         fallbackProjects={iconFallbacks}
         className="size-3.5"
       />
-      <MiddleTruncate
-        data-slot="workspace-breadcrumb-text"
-        value={activeProjectName ?? ""}
-        showTitle={false}
-        variant="cap-aligned"
-      />
+      <MiddleTruncate value={activeProjectName ?? ""} showTitle={false} />
     </>
   ) : null;
   return (
@@ -297,7 +292,7 @@ export const ChatHeader = memo(function ChatHeader({
       ref={breadcrumbContainerRef}
       className={cn(
         "flex min-w-0 flex-1 items-center gap-2 sm:gap-3",
-        rightPanelOpen ? "pr-10" : "pr-24",
+        rightPanelOpen ? "pr-10" : "pr-28",
       )}
       onContextMenu={handleHeaderContextMenu}
     >
@@ -309,47 +304,8 @@ export const ChatHeader = memo(function ChatHeader({
       <div className="flex min-w-0 flex-1 flex-col">
         <WorkspaceBreadcrumb
           ariaLabel={gt`Thread breadcrumb`}
-          className="overflow-clip [overflow-clip-margin:2px]"
+          className="overflow-clip [overflow-clip-margin:2px] [&_ol]:text-lg"
         >
-          {activeProject ? (
-            <>
-              <WorkspaceBreadcrumbItem className="shrink">
-                {onNewThreadInProject === undefined ? (
-                  <SharedTooltipTrigger
-                    render={
-                      <span className="inline-flex min-w-0 max-w-full items-center gap-1.5 text-muted-foreground" />
-                    }
-                    label={activeProjectName}
-                  >
-                    {projectLabel}
-                  </SharedTooltipTrigger>
-                ) : (
-                  <SharedTooltipTrigger
-                    render={
-                      <button
-                        type="button"
-                        aria-label={gt`New thread in ${{ project: activeProjectName }}`}
-                        onClick={onNewThreadInProject}
-                        className="inline-flex min-w-0 max-w-full cursor-pointer items-center gap-1.5 rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-                      />
-                    }
-                    label={
-                      <>
-                        <T>
-                          New thread in <Var>{activeProjectName}</Var>
-                        </T>
-                      </>
-                    }
-                  >
-                    {projectLabel}
-                  </SharedTooltipTrigger>
-                )}
-              </WorkspaceBreadcrumbItem>
-              <WorkspaceBreadcrumbSeparator>
-                <WorkspaceBreadcrumbText>/</WorkspaceBreadcrumbText>
-              </WorkspaceBreadcrumbSeparator>
-            </>
-          ) : null}
           {parentThreadLink ? (
             <>
               <WorkspaceBreadcrumbItem>
@@ -382,13 +338,13 @@ export const ChatHeader = memo(function ChatHeader({
               </WorkspaceBreadcrumbSeparator>
             </>
           ) : null}
-          <WorkspaceBreadcrumbItem current className="min-w-10 flex-1">
+          <WorkspaceBreadcrumbItem current className="min-w-10 flex-1 font-bold">
             {renamingTitle !== null ? (
               <input
                 autoFocus
                 dir="auto"
                 aria-label={gt`Thread title`}
-                className="min-w-0 flex-1 rounded-sm bg-transparent text-sm font-medium text-foreground outline-none ring-1 ring-inset ring-ring/50 focus:ring-ring"
+                className="min-w-0 flex-1 rounded-sm bg-transparent text-lg font-bold text-foreground outline-none ring-1 ring-inset ring-ring/50 focus:ring-ring"
                 defaultValue={renamingTitle}
                 onBlur={(event) => {
                   if (renameCommittedRef.current) return;
@@ -461,9 +417,39 @@ export const ChatHeader = memo(function ChatHeader({
             ) : null}
           </WorkspaceBreadcrumbItem>
         </WorkspaceBreadcrumb>
-        {isServerThread ? (
-          <RoomNames environmentId={activeThreadEnvironmentId} threadId={activeThreadId} />
-        ) : null}
+        <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+          {projectLabel === null ? null : onNewThreadInProject === undefined ? (
+            <SharedTooltipTrigger
+              render={<span className="inline-flex min-w-0 max-w-1/2 items-center gap-1" />}
+              label={activeProjectName}
+            >
+              {projectLabel}
+            </SharedTooltipTrigger>
+          ) : (
+            <SharedTooltipTrigger
+              render={
+                <button
+                  type="button"
+                  aria-label={gt`New thread in ${{ project: activeProjectName }}`}
+                  onClick={onNewThreadInProject}
+                  className="inline-flex min-w-0 max-w-1/2 cursor-pointer items-center gap-1 rounded-sm transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                />
+              }
+              label={
+                <>
+                  <T>
+                    New thread in <Var>{activeProjectName}</Var>
+                  </T>
+                </>
+              }
+            >
+              {projectLabel}
+            </SharedTooltipTrigger>
+          )}
+          {isServerThread ? (
+            <RoomNames environmentId={activeThreadEnvironmentId} threadId={activeThreadId} />
+          ) : null}
+        </div>
       </div>
       {isServerThread ? <GuestShareIndicator threadRef={activeThreadRef} /> : null}
       <RoomFaces

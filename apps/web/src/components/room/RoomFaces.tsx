@@ -73,7 +73,13 @@ export function RoomFaces({
           <button
             type="button"
             aria-label={show === "agent" ? agent.name : gt`People here: ${{ names: summary }}`}
-            className="flex h-9 shrink-0 cursor-pointer items-center rounded-full px-1 transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            className={cn(
+              "flex shrink-0 cursor-pointer items-center focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+              show === "agent"
+                ? "rounded-xl p-0.5 transition-transform hover:scale-105"
+                : // On a phone the title needs the room, and the agent's face opens the same list.
+                  "room-header-pill h-9 rounded-full px-1.5 max-sm:hidden",
+            )}
           />
         }
       >
@@ -83,7 +89,7 @@ export function RoomFaces({
             reaction={reaction}
             away={away !== null}
             lively
-            className="size-8"
+            className="size-10"
           />
         ) : (
           <>
@@ -213,7 +219,7 @@ export function RoomNames({
     gt({ context: "you, at the end of a list of the people in a chat" })`you`,
   ]);
   return (
-    <p className="truncate text-xs leading-4 text-muted-foreground" dir="auto">
+    <p className="min-w-0 truncate" dir="auto">
       {names}
     </p>
   );

@@ -191,7 +191,8 @@ function SidebarBrandMark({ onBackdrop }: { onBackdrop: boolean }) {
   return (
     <CodependentLockup
       aria-hidden
-      className={cn("h-4 w-auto shrink-0", onBackdrop ? "text-white" : "text-foreground")}
+      underlined
+      className={cn("h-5.5 w-auto shrink-0", onBackdrop ? "text-white" : "text-foreground")}
     />
   );
 }

@@ -1,4 +1,4 @@
-import type { SidebarRowToken } from "@t3tools/client-runtime/thread-row-layout";
+import type { SidebarRowLayout, SidebarRowToken } from "@t3tools/client-runtime/thread-row-layout";
 
 export * from "@t3tools/client-runtime/thread-row-layout";
 
@@ -25,4 +25,17 @@ export function sidebarRowItemFlexClassName(token: SidebarRowToken, titleStretch
     default:
       return "shrink-0";
   }
+}
+
+export function withoutSidebarRowItems(
+  layout: SidebarRowLayout,
+  ids: ReadonlyArray<SidebarRowToken["id"]>,
+): SidebarRowLayout {
+  const stays = (token: SidebarRowToken) => !ids.includes(token.id);
+  return {
+    ...layout,
+    top: layout.top.filter(stays),
+    middle: layout.middle.filter(stays),
+    bottom: layout.bottom.filter(stays),
+  };
 }

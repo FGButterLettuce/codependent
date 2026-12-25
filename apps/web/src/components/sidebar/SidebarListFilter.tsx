@@ -92,10 +92,10 @@ export function SidebarListFilterChips({
           aria-pressed={filter === id}
           onClick={() => onChange(filter === id ? "all" : id)}
           className={cn(
-            "h-7 shrink-0 cursor-pointer rounded-full px-2.5 text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+            "h-7 flex-auto cursor-pointer rounded-full px-2 text-xs font-semibold outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
             filter === id
               ? "bg-sidebar-foreground text-sidebar"
-              : "bg-sidebar-control-surface text-sidebar-foreground hover:bg-sidebar-row-active",
+              : "bg-(--room-wash) text-sidebar-foreground hover:bg-(--room-wash-hover)",
           )}
         >
           {label}

@@ -137,7 +137,7 @@ export function useSender(
   const look = useRoomLook(environmentId);
   if (look === null) return { person: null, mine: true };
   if (member === undefined) {
-    return { person: null, mine: true };
+    return { person: look.people.find((person) => person.key === look.you) ?? null, mine: true };
   }
   const key = roomPersonKey(member);
   return {

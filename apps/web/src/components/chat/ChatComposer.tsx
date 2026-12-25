@@ -5002,6 +5002,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                     <span dir="auto" className="block truncate text-start">
                       {offeredPromptSuggestion}
                     </span>
+                  ) : routeKind === "server" ? (
+                    gt`Say something`
                   ) : (
                     gt`Ask anything...`
                   )}
@@ -5206,7 +5208,10 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                               ? gt`Enable a provider in Settings to send a message`
                               : agentAway !== null
                                 ? gt`Message`
-                                : (offeredPromptSuggestion ?? m(DEFAULT_COMPOSER_PLACEHOLDER))
+                                : (offeredPromptSuggestion ??
+                                  (routeKind === "server"
+                                    ? gt`Say something`
+                                    : m(DEFAULT_COMPOSER_PLACEHOLDER)))
                     }
                     placeholderSuffix={
                       offeredPromptSuggestion !== null ? (

@@ -34,11 +34,13 @@ import { formatChatTimestampTooltip, formatDayAwareTimestamp } from "../../times
 import { readEnvironmentThreadsWithFamily, readThreadTurnItems } from "../../state/entities";
 import { useThreadAgent } from "../../state/room";
 import { useV2ItemSupport } from "../../state/v2ItemSupport";
+import { AgentTurnFace } from "./AgentTurnFace";
 import { TimelineRowCtx, TimelineRowActivityCtx, type TimelineRow } from "./timelineRowContext";
 import { MESSAGE_HEADING_LEVEL, MessageAuthorHeading } from "./TimelineRowParts";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
-const AGENT_BUBBLE_CLASS_NAME = "room-agent-bubble w-fit max-w-full rounded-2xl px-3.5 py-2.5";
+const AGENT_BUBBLE_CLASS_NAME =
+  "room-agent-bubble relative w-fit max-w-full rounded-2xl rounded-es-md px-3.5 py-2";
 
 /** Names the agent as everyone in the room sees it. */
 function AgentAuthorHeading() {
@@ -78,6 +80,13 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
               void reading.then(() => toastReadAloudError(readAloudId, gt`Could not read aloud`));
           }}
         >
+          {row.agentReaction === undefined ? null : (
+            <AgentTurnFace
+              reaction={row.agentReaction}
+              endedAt={row.agentEndedAt}
+              className="end-full bottom-0 me-2"
+            />
+          )}
           {row.startsAgentTurn ? <AgentName className="mb-0.5" /> : null}
           <AssistantCitationSource
             messageId={row.message.id}
@@ -123,17 +132,16 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
               mediaSizes={row.message.mediaSizes}
             />
           </AssistantCitationSource>
+          {ctx.threadRef === null ? null : (
+            <SplitList
+              environmentId={ctx.activeThreadEnvironmentId}
+              threadId={ctx.threadRef.threadId}
+              messageId={row.message.id}
+              onTell={ctx.onSendAppMessage}
+              readOnly={!ctx.canOperateThread}
+            />
+          )}
         </div>
-        {ctx.threadRef === null ? null : (
-          <SplitList
-            environmentId={ctx.activeThreadEnvironmentId}
-            threadId={ctx.threadRef.threadId}
-            messageId={row.message.id}
-            onTell={ctx.onSendAppMessage}
-            readOnly={!ctx.canOperateThread}
-            className="mt-2"
-          />
-        )}
         {!row.showAssistantMeta &&
         !row.assistantMetaBelow &&
         row.projectedItem?.item.status === "interrupted" ? (
@@ -143,7 +151,7 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
         ) : null}
         {row.showAssistantMeta ? (
           <AssistantMessageMeta
-            className="-mb-3 mt-1 px-1"
+            className="-mb-4 px-1"
             projectedItem={row.projectedItem}
             message={row.message}
             showCopyButton={row.showAssistantCopyButton}

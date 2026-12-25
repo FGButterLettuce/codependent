@@ -67,6 +67,8 @@ const buttonVariants = cva(
           "[--control-icon-color:currentColor] border-transparent text-warning-foreground/64 [:hover,[data-pressed]]:bg-warning/24 [:hover,[data-pressed]]:text-warning-foreground",
         glass:
           "surface-glass [--control-icon-color:var(--contrast-muted-foreground)] rounded-full border-border/60 text-foreground shadow-sm before:rounded-full [:hover,[data-pressed]]:border-border",
+        ink: "border-transparent bg-foreground text-background [:hover,[data-pressed]]:bg-foreground/85",
+        soft: "[--control-icon-color:currentColor] border-transparent bg-(--room-wash) text-foreground [:hover,[data-pressed]]:bg-(--room-wash-hover)",
         link: "border-transparent underline-offset-4 [:hover,[data-pressed]]:underline",
         "media-action": mediaActionClassName,
         "media-close":

@@ -982,7 +982,7 @@ export function GeneralSettingsPanel() {
           description={
             <T>
               Fold working and monitoring threads into a Working section. They return to the top of
-              the inbox when they need you. The boring sidebar in Labs has no Working section.
+              the inbox when they need you. A sidebar grouped by project has no Working section.
             </T>
           }
           resetAction={

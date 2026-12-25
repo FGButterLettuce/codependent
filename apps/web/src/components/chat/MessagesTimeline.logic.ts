@@ -573,9 +573,9 @@ type AgentDisclosure = {
 const LIVE_ACTIVITY_ROW_ID = "live-activity-row";
 
 export type MessagesTimelineRow = MessagesTimelineRowContent & {
-  /** Shows the agent's face and name above this row. */
+  /** Shows the agent's name on this row. */
   startsAgentTurn?: boolean;
-  /** The face it makes there. */
+  /** Set on the last row of the agent's turn, which shows its face: the face it makes there. */
   agentReaction?: AgentReaction;
   agentEndedAt?: string | undefined;
   /** A closed work line and the reply right after it share one bubble. */
@@ -2957,9 +2957,8 @@ export function deriveMessagesTimelineRows(
   return result.map((unmarked, index) => {
     const row = {
       ...unmarked,
-      ...(startsAgentTurn(result, index)
-        ? { startsAgentTurn: true, ...turnReaction(result, index) }
-        : {}),
+      ...(startsAgentTurn(result, index) ? { startsAgentTurn: true } : {}),
+      ...(endsAgentTurn(result, index) ? turnReaction(result, index) : {}),
       ...(foldJoinsReply(unmarked, result[index + 1]) ? { joinsReply: true } : {}),
       ...(foldJoinsReply(result[index - 1], unmarked) ? { joinsFold: true } : {}),
     };
@@ -2978,21 +2977,19 @@ export function deriveMessagesTimelineRows(
   });
 }
 
-/** What the agent is doing in the turn that starts at `index`, or how it ended. */
+/** What the agent is doing in the turn whose last row is `index`, or how it ended. */
 function turnReaction(
   rows: ReadonlyArray<MessagesTimelineRow>,
   index: number,
 ): Pick<MessagesTimelineRow, "agentReaction" | "agentEndedAt"> {
-  let working = false;
-  let last: MessagesTimelineRow | undefined;
-  for (let at = index; at < rows.length; at++) {
-    const row = rows[at]!;
-    if (row.kind === "message" && row.message.role === "user") break;
-    if (row.kind === "working") working = true;
-    if (rowIsAgents(row)) last = row;
+  const last = rows[index]!;
+  if (last.kind === "working") {
+    const previous = rows[index - 1];
+    const replying = previous?.kind === "message" && previous.message.streaming;
+    return { agentReaction: replying ? "replying" : "thinking" };
   }
-  const reply = last?.kind === "message" ? last : undefined;
-  if (working) return { agentReaction: reply?.message.streaming ? "replying" : "thinking" };
+  const reply = last.kind === "message" ? last : undefined;
+  if (reply?.message.streaming) return { agentReaction: "replying" };
   const agentEndedAt = reply?.message.updatedAt;
   const ended = statusReaction(reply?.projectedItem?.item.status);
   const agentReaction =
@@ -3025,6 +3022,22 @@ function startsAgentTurn(rows: ReadonlyArray<MessagesTimelineRow>, index: number
   }
   // Setting up a new chat also shows as working, before anyone has spoken.
   return row.kind !== "working";
+}
+
+/** The last thing the agent did or said before a person speaks again. */
+function endsAgentTurn(rows: ReadonlyArray<MessagesTimelineRow>, index: number): boolean {
+  const row = rows[index]!;
+  if (!rowIsAgents(row)) return false;
+  for (let after = index + 1; after < rows.length; after++) {
+    const next = rows[after]!;
+    if (next.kind === "message" && next.message.role === "user") break;
+    if (rowIsAgents(next)) return false;
+  }
+  // Setting up a new chat also shows as working, before anyone has spoken.
+  return (
+    row.kind !== "working" ||
+    rows.slice(0, index).some((before) => before.kind === "message" || rowIsAgents(before))
+  );
 }
 
 function rowIsAgents(row: MessagesTimelineRow): boolean {

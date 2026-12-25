@@ -287,7 +287,15 @@ export function WorkspaceTitlebarControls(props: {
           />
         </span>
       ) : null}
-      <div className="pointer-events-auto flex h-full items-center">{props.children}</div>
+      <div
+        className={cn(
+          "pointer-events-auto flex items-center",
+          // Closed, the controls float on the wallpaper; open, they sit in the panel's own bar.
+          rightPanelOpen ? "h-full" : "room-header-pill h-9 rounded-full px-1.5",
+        )}
+      >
+        {props.children}
+      </div>
     </div>
   );
 }

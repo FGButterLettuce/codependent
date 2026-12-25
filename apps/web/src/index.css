@@ -150,7 +150,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --glass-opacity: 80%;
   --glass-saturation: 1.14;
   --desktop-window-right-resize-inset: 0px;
-  --workspace-topbar-height: 52px;
+  --workspace-topbar-height: 60px;
   --workspace-controls-top: 0px;
   --workspace-titlebar-control-size: 2rem;
   --workspace-titlebar-control-gap: 0.75rem;
@@ -190,7 +190,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
 
 .wco {
   --native-titlebar-height: env(titlebar-area-height, 0px);
-  --workspace-topbar-height: max(40px, env(titlebar-area-height, 52px));
+  --workspace-topbar-height: max(40px, env(titlebar-area-height, 60px));
   --workspace-controls-top: env(titlebar-area-y, 0px);
   --workspace-controls-left: calc(env(titlebar-area-x, 0px) + var(--workspace-controls-left-inset));
   --workspace-controls-right: calc(
@@ -1294,7 +1294,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --card-foreground: var(--color-zinc-900);
   --popover: var(--color-white);
   --popover-foreground: var(--color-zinc-900);
-  --primary: #d23f37;
+  --primary: #e0312a;
   --primary-foreground: var(--color-white);
   --secondary: var(--color-zinc-50);
   --secondary-foreground: var(--color-zinc-800);
@@ -1351,7 +1351,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --code-foreground: var(--foreground);
   --terminal-background: var(--background);
   --terminal-foreground: var(--foreground);
-  --terminal-cursor: #d23f37;
+  --terminal-cursor: #e0312a;
   --terminal-selection-background: rgb(193 72 68 / 18%);
 
   @variant dark {
@@ -1364,7 +1364,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
     --card-foreground: var(--color-neutral-100);
     --popover: color-mix(in srgb, var(--color-neutral-950) 97%, var(--color-white));
     --popover-foreground: var(--color-neutral-100);
-    --primary: #d23f37;
+    --primary: #e0312a;
     --secondary: --alpha(var(--color-white) / 3%);
     --secondary-foreground: var(--color-neutral-100);
     --muted: --alpha(var(--color-white) / 3%);
@@ -3070,7 +3070,7 @@ code {
 .dark [data-room-color],
 .dark[data-room-color] {
   --room-name: var(--room-name-dark);
-  --room-bubble: color-mix(in oklab, var(--room-fill) 34%, #1b1718);
+  --room-bubble: color-mix(in oklab, var(--room-fill) 42%, #231e3d);
   --room-bubble-name: var(--room-name);
 }
 
@@ -3264,16 +3264,16 @@ html[data-room-color] [data-app-sidebar] {
 }
 /* Nobody picked a color or a theme: lilac, by day and by night. */
 html:not([data-theme-id]) .room-wallpaper:not([data-room-color], [data-room-away]) {
-  --room-paper: #e7e2fb;
-  --room-line: #3a2f6b;
+  --room-paper: #dfd9ff;
+  --room-line: #2a2153;
 }
 .dark .room-wallpaper {
   --room-paper: oklch(from var(--theme-background) max(l - 0.054, 0.1) c h);
   --room-line: color-mix(in oklab, var(--primary) 20%, var(--foreground));
 }
 html.dark:not([data-theme-id]) .room-wallpaper:not([data-room-color], [data-room-away]) {
-  --room-paper: #1f1a33;
-  --room-line: #cfc6ff;
+  --room-paper: #231e3d;
+  --room-line: #e3dcff;
 }
 .dark .room-wallpaper[data-room-color] {
   --room-paper: color-mix(in oklab, var(--room-fill) 20%, oklch(0.119 0.008 350));
@@ -3281,16 +3281,16 @@ html.dark:not([data-theme-id]) .room-wallpaper:not([data-room-color], [data-room
 }
 .room-wallpaper-ink {
   background-color: var(--room-line);
-  mask-size: 800px;
-  -webkit-mask-size: 800px;
+  mask-size: 540px;
+  -webkit-mask-size: 540px;
   opacity: 0;
   transition: opacity 700ms ease;
 }
 .room-wallpaper-ink[data-shown] {
-  opacity: 0.1;
+  opacity: 0.16;
 }
 .dark .room-wallpaper-ink[data-shown] {
-  opacity: 0.07;
+  opacity: 0.1;
 }
 /* The drawings step back behind the messages and keep their strength at the sides. */
 .room-wallpaper-fade {
@@ -3315,15 +3315,35 @@ html.dark:not([data-theme-id]) .room-wallpaper:not([data-room-color], [data-room
     var(--room-veil)
   );
 }
-/* Solid, so the drawings never run under words. */
+/* The bubbles, the message box and the pills on the wallpaper share one paper. It is solid, so the
+   drawings never run under words. The wash marks what sits on that paper. */
+body {
+  --room-card: #fff;
+  --room-wash: color-mix(in oklab, var(--foreground) 6%, var(--sidebar));
+  --room-wash-hover: color-mix(in oklab, var(--foreground) 12%, var(--sidebar));
+}
+.dark body {
+  --room-card: oklch(from var(--background) 0.341 c h);
+  --room-wash: color-mix(in oklab, var(--foreground) 10%, var(--room-card));
+  --room-wash-hover: color-mix(in oklab, var(--foreground) 18%, var(--room-card));
+}
+html:not([data-theme-id], [data-room-color]) body {
+  --room-wash: #f2edff;
+  --room-wash-hover: #e5dcff;
+}
+html.dark:not([data-theme-id], [data-room-color]) body {
+  --room-card: #342e45;
+  --room-wash: #49405c;
+  --room-wash-hover: #574d6d;
+}
 .room-agent-bubble {
-  background-color: #fff;
+  background-color: var(--room-card);
 }
-.dark .room-agent-bubble {
-  background-color: oklch(from var(--background) 0.341 c h);
+.room-header-pill {
+  background-color: color-mix(in srgb, var(--room-card) 80%, transparent);
 }
-html.dark:not([data-theme-id], [data-room-color]) .room-agent-bubble {
-  background-color: #342e42;
+.room-header-pill:hover {
+  background-color: var(--room-card);
 }
 .room-agent-bubble .chat-markdown {
   color: var(--foreground);
@@ -3363,49 +3383,30 @@ html.dark:not([data-theme-id], [data-room-color]) .room-agent-bubble {
 
 /* On a picture that is voted on. */
 .room-pick {
-  position: absolute;
-  inset-inline: 0.375rem;
-  bottom: 0.375rem;
-  z-index: 1;
   display: flex;
-  min-height: 2rem;
+  width: 100%;
+  min-height: 2.125rem;
   cursor: pointer;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 0.375rem;
-  border-radius: 999px;
-  padding: 0.25rem;
-  /* The same on every picture and in both themes. */
-  background: rgb(255 255 255 / 92%);
-  color: #1d1520;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
 }
 .room-pick:hover:not(:disabled) {
-  background: #fff;
+  background: var(--room-wash-hover);
 }
 .room-pick:disabled {
   cursor: default;
 }
 .room-pick:focus-visible {
   outline: 2px solid var(--color-ring);
-  outline-offset: 1px;
+  outline-offset: -2px;
 }
-.room-pick-number {
-  display: grid;
-  min-width: 1.5rem;
-  height: 1.5rem;
-  place-items: center;
-  border-radius: 999px;
-  font-size: 0.8125rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-.room-pick[aria-pressed="true"] .room-pick-number {
-  background: var(--color-primary);
-  color: var(--color-primary-foreground);
-}
-.room-pick[data-won] .room-pick-number {
-  background: none;
-  font-size: 1.125rem;
+.room-pick[aria-pressed="true"] {
+  background: var(--color-foreground);
+  color: var(--color-background);
 }
 .room-out {
   top: 0.75rem;

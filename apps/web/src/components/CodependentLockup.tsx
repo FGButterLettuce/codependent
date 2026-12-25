@@ -6,8 +6,7 @@ const RED = "#ed574e";
 const PINK = "#ffa4b7";
 
 /**
- * Codependent's logo and name. The two lines mark "code" and "dependent", which share "de"; leave
- * them off at sidebar size, where they are too thin to read.
+ * Codependent's logo and name. The two lines mark "code" and "dependent", which share "de".
  */
 export function CodependentLockup({
   underlined = false,

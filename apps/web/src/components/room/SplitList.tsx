@@ -6,7 +6,7 @@ import {
   type ThreadId,
 } from "@t3tools/contracts";
 import { T, useGT, Var } from "gt-react";
-import { HandIcon } from "lucide-react";
+import { HandIcon, PlusIcon } from "lucide-react";
 import { useState } from "react";
 
 import { cn } from "~/lib/utils";
@@ -58,16 +58,14 @@ export function SplitListButton({ text, ...message }: SplitMessage & { readonly 
   );
 }
 
-/** Under a message whose list is shared out: who has what, and what is done. */
+/** In a message whose list is shared out: who has what, and what is done. */
 export function SplitList({
   onTell,
   readOnly = false,
-  className,
   ...message
 }: SplitMessage & {
   readonly onTell: ((text: string) => Promise<void>) | undefined;
   readonly readOnly?: boolean;
-  readonly className?: string;
 }) {
   const { environmentId, threadId, messageId } = message;
   const split = useRoomSplit(environmentId, messageId);
@@ -111,13 +109,8 @@ export function SplitList({
     setTelling(false);
   };
   return (
-    <div
-      className={cn(
-        "w-full max-w-md rounded-2xl border bg-popover p-1 text-popover-foreground shadow-xs",
-        className,
-      )}
-    >
-      <ul>
+    <div className="mt-1.5 flex max-w-md flex-col gap-2 pb-1">
+      <ul className="flex flex-wrap gap-1.5">
         {jobs.map((job, index) => (
           <Job
             // Jobs never move, and two can say the same.
@@ -129,7 +122,7 @@ export function SplitList({
             name={job.by === undefined ? null : nameOf(job.by)}
             face={
               job.by === ROOM_AGENT_KEY ? (
-                <AgentFace agent={agent} moves={false} className="size-6" />
+                <AgentFace agent={agent} moves={false} className="size-5" />
               ) : (
                 <JobFace person={look.people.find((person) => person.key === job.by)} />
               )
@@ -139,9 +132,9 @@ export function SplitList({
         ))}
       </ul>
       {readOnly ? null : (
-        <div className="flex flex-wrap gap-1.5 p-1.5">
+        <div className="flex flex-wrap gap-1.5">
           {free.length > 0 && away === null && onTell !== undefined ? (
-            <Button size="xs" disabled={telling} onClick={() => void giveRest()}>
+            <Button size="sm-pill" variant="ink" disabled={telling} onClick={() => void giveRest()}>
               {free.length === jobs.length ? (
                 <T>
                   Give <Var>{agent.name}</Var> all of it
@@ -153,7 +146,7 @@ export function SplitList({
               )}
             </Button>
           ) : null}
-          <Button size="xs" variant="ghost" disabled={telling} onClick={() => void set("gone")}>
+          <Button size="sm-pill" variant="soft" disabled={telling} onClick={() => void set("gone")}>
             {jobs.every((job) => job.done) ? <T>Put it away</T> : <T>Call it off</T>}
           </Button>
         </div>
@@ -168,13 +161,13 @@ function JobFace({
   readonly person: React.ComponentProps<typeof PersonFace> | undefined;
 }) {
   return person === undefined ? (
-    <span aria-hidden className="size-6 shrink-0 rounded-full border-2 border-dashed" />
+    <PlusIcon aria-hidden className="size-3.5 shrink-0" />
   ) : (
     <PersonFace
       name={person.name}
       color={person.color}
       picture={person.picture}
-      className="room-pick-face size-6"
+      className="room-pick-face size-5"
     />
   );
 }
@@ -200,7 +193,7 @@ function Job({
   // Nobody else can tick the agent's box for it, so anyone may.
   const canTick = by === you || by === ROOM_AGENT_KEY;
   return (
-    <li className="flex items-center gap-1 rounded-xl has-[button:enabled:hover]:bg-accent/60">
+    <li className="flex min-w-0 items-center rounded-2xl bg-(--room-wash) has-[button:enabled:hover]:bg-(--room-wash-hover)">
       <button
         type="button"
         disabled={disabled || !canTake}
@@ -212,7 +205,7 @@ function Job({
               : gt`${{ name }} has: ${{ job: text }}`
         }
         onClick={() => onSet(by === undefined ? "mine" : "open")}
-        className="flex min-h-9 min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-xl px-1.5 py-1 text-start text-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-default"
+        className="flex min-h-8 min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded-2xl px-2.5 py-1 text-start text-sm font-medium focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-default"
       >
         {face}
         <span
@@ -227,7 +220,7 @@ function Job({
       </button>
       {by === undefined ? null : (
         <Checkbox
-          className="me-2"
+          className="me-2.5"
           checked={done === true}
           aria-label={gt`Done: ${{ job: text }}`}
           disabled={disabled || !canTick}

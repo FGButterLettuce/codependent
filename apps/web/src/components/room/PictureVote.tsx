@@ -22,20 +22,35 @@ interface VotedMessage {
   readonly messageId: MessageId;
 }
 
-const useBallot = ({ environmentId, messageId }: VotedMessage): RoomBallot | null =>
+export const usePictureVote = ({ environmentId, messageId }: VotedMessage): RoomBallot | null =>
   useRoomBoard(environmentId)?.ballots.find((ballot) => ballot.messageId === messageId) ?? null;
 
 /** Whether a message shows few enough pictures to choose between. */
 export const canVoteOnPictures = (count: number): boolean =>
   count >= ROOM_BALLOT_MIN_PICTURES && count <= ROOM_BALLOT_MAX_PICTURES;
 
-/** On a picture that is voted on: its number and who picked it. */
+/** What a picture's file name says about it, or null for a name a camera or a screenshot gave it. */
+function pictureLabel(name: string): string | null {
+  const label = name
+    .replace(/\.[^.]+$/, "")
+    .replaceAll(/[-_]+/g, " ")
+    .trim();
+  if (label === "" || /\d{3}|^(image|img|screenshot|picture|photo)\b/i.test(label)) return null;
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
+/** Under a picture that is voted on: its name and who picked it. */
 export function PicturePick({
   picture,
+  name,
   index,
   ...message
-}: VotedMessage & { readonly picture: string; readonly index: number }) {
-  const ballot = useBallot(message);
+}: VotedMessage & {
+  readonly picture: string;
+  readonly name: string;
+  readonly index: number;
+}) {
+  const ballot = usePictureVote(message);
   const look = useRoomLook(message.environmentId);
   const change = useRoomChange(message.environmentId);
   const gt = useGT();
@@ -67,15 +82,18 @@ export function PicturePick({
         })
       }
     >
-      <span className="room-pick-number">{won ? "👑" : number}</span>
-      <span className="flex min-w-0 -space-x-1.5">
+      {won ? <span aria-hidden>👑</span> : null}
+      <span className="min-w-0 truncate" dir="auto">
+        {pictureLabel(name) ?? number}
+      </span>
+      <span className="flex shrink-0 -space-x-1.5 empty:hidden">
         {voters.map((person) => (
           <PersonFace
             key={person.key}
             name={person.name}
             color={person.color}
             picture={person.picture}
-            className="room-pick-face size-6"
+            className="room-pick-face size-5"
           />
         ))}
       </span>
@@ -98,7 +116,7 @@ export function PictureVoteBar({
   const look = useRoomLook(message.environmentId);
   const agent = useThreadAgent(message.environmentId, threadId);
   const away = useAgentAway(message.environmentId, threadId);
-  const ballot = useBallot(message);
+  const ballot = usePictureVote(message);
   const change = useRoomChange(message.environmentId);
   const gt = useGT();
   const [telling, setTelling] = useState(false);
@@ -116,7 +134,7 @@ export function PictureVoteBar({
     if (look.people.length < 2) return null;
     return (
       <div className="flex">
-        <Button size="xs" variant="outline" onClick={() => void set("open")}>
+        <Button size="sm-pill" variant="soft" onClick={() => void set("open")}>
           <T>Put it to a vote</T>
         </Button>
       </div>
@@ -150,7 +168,8 @@ export function PictureVoteBar({
   return (
     <div className="flex flex-wrap gap-1.5">
       <Button
-        size="xs"
+        size="sm-pill"
+        variant="ink"
         disabled={leaders.length === 0 || telling || onTell === undefined}
         onClick={() => void tell()}
       >
@@ -162,7 +181,7 @@ export function PictureVoteBar({
           <T>Post the result</T>
         )}
       </Button>
-      <Button size="xs" variant="outline" disabled={telling} onClick={() => void set("gone")}>
+      <Button size="sm-pill" variant="soft" disabled={telling} onClick={() => void set("gone")}>
         <T>Call it off</T>
       </Button>
     </div>

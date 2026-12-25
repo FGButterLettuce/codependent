@@ -1,4 +1,5 @@
 import { CollapsibleSectionHeader } from "../ui/collapsible-section-header";
+import { PinIcon } from "lucide-react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { type ReactNode, useLayoutEffect } from "react";
@@ -80,13 +81,26 @@ export function SidebarDragBoundary(props: {
   label: string;
   visible: boolean;
   isDropTarget: boolean;
+  /** Threads in the section, named above it while nothing is dragged. */
+  restingCount?: number;
 }) {
+  const rests = !props.visible && (props.restingCount ?? 0) > 0;
   return (
     <SortableSidebarMarker
       marker={props.marker}
       data-testid={`sidebar-${props.marker}`}
-      className={cn("pointer-events-none relative mx-0.5 -mb-px", props.visible ? "h-6" : "h-0")}
+      className={cn(
+        "pointer-events-none relative mx-0.5 -mb-px",
+        rests ? "h-8" : props.visible ? "h-6" : "h-0",
+      )}
     >
+      {rests ? (
+        <div className="flex h-full items-center gap-2 px-(--sidebar-content-inset) text-xs font-semibold text-sidebar-muted-foreground">
+          <PinIcon aria-hidden className="size-3.5 shrink-0" />
+          <span className="min-w-0 flex-1 truncate">{props.label}</span>
+          <span className="tabular-nums">{props.restingCount}</span>
+        </div>
+      ) : null}
       {props.visible ? (
         <div className="sidebar-drag-boundary-label absolute inset-x-2 top-1 flex h-4 items-center gap-2">
           <span

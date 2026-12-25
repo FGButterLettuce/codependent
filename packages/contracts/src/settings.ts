@@ -568,10 +568,10 @@ export const ClientSettingsSchema = Schema.Struct({
   ),
   proactivePanelsEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   showSkillsInSlashMenu: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
-  boringSidebarEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
-  boringSidebarMultilineRows: Schema.Boolean.pipe(
-    Schema.withDecodingDefault(Effect.succeed(false)),
-  ),
+  // Upstream's boring sidebar, on by default here and drawn with a face on each thread.
+  sidebarProjectFolders: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
+  // One line per folder thread, without its face.
+  sidebarPlainFolderRows: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   threadPopoutWindowsEnabled: Schema.Boolean.pipe(
     Schema.withDecodingDefault(Effect.succeed(false)),
   ),

@@ -25,7 +25,7 @@ export const ComposerFooterModeControls = memo(function ComposerFooterModeContro
   size?: "sm" | "xs";
   hidden?: boolean;
   /** How the permissions chip shows: hidden while the thread matches the user's default. */
-  accessDisplay?: "label" | "icon" | "hidden";
+  accessDisplay?: "icon" | "hidden";
   /** Draw the icon in the label color, not muted (the mode differs from the user's default). */
   emphasized?: boolean;
   onRuntimeModeChange: (mode: RuntimeMode) => void;
@@ -33,7 +33,7 @@ export const ComposerFooterModeControls = memo(function ComposerFooterModeContro
   const gt = useGT();
   const messages = useMessages();
   const size = props.size ?? "sm";
-  const accessDisplay = props.accessDisplay ?? "label";
+  const accessDisplay = props.accessDisplay ?? "icon";
   const composerFloatingLayerProps = useComposerMenuProps();
   const [open, setOpen] = useComposerMenuState(props.hidden);
   const permissionsChipRef = useRef<HTMLButtonElement>(null);
@@ -74,10 +74,7 @@ export const ComposerFooterModeControls = memo(function ComposerFooterModeContro
             // Match the label, not full foreground: the chip's presence already marks the mode.
             {...(props.emphasized ? { className: "text-current" } : {})}
           />
-          <span
-            data-composer-control-label
-            className={accessDisplay === "icon" ? "sr-only" : undefined}
-          >
+          <span data-composer-control-label className="sr-only">
             {runtimeModeOption.label}
           </span>
         </TooltipTrigger>

@@ -99,10 +99,7 @@ import {
   rememberTimelinePosition,
 } from "./timelineScrollAnchoring";
 import { AssistantSelectionToolbar } from "./AssistantSelectionToolbar";
-import { useThreadAgent } from "~/state/room";
-import { type AgentReaction, isBusyReaction } from "@t3tools/client-runtime/room/agent-reaction";
-import { AgentFace } from "../room/Face";
-import { useFinishing } from "../room/useAgentReaction";
+import { AgentTurnFace } from "./AgentTurnFace";
 import { AgentName } from "../room/AgentName";
 import type { AssistantCitationSourceAnchor } from "~/lib/assistantTextSelection";
 import type { ShortcutMatchContext } from "~/keybindings";
@@ -2207,7 +2204,7 @@ const TimelineRowContent = memo(function TimelineRowContent({ row }: { row: Time
   return (
     <div
       className={cn(
-        !fromPerson && row.kind !== "worktree-setup" && "relative ps-10",
+        !fromPerson && row.kind !== "worktree-setup" && "relative ps-11",
         isWorkLogRow || isWorkLogEvent
           ? undefined
           : row.kind === "turn-fold" || row.kind === "working"
@@ -2216,7 +2213,8 @@ const TimelineRowContent = memo(function TimelineRowContent({ row }: { row: Time
               : "pb-1.5"
             : row.kind === "message" && row.groupedWithNext
               ? "pb-1"
-              : (row.kind === "message" &&
+              : fromPerson ||
+                  (row.kind === "message" &&
                     row.message.role === "assistant" &&
                     !row.showAssistantMeta) ||
                   row.kind === "worktree-setup" ||
@@ -2228,8 +2226,8 @@ const TimelineRowContent = memo(function TimelineRowContent({ row }: { row: Time
                   row.kind === "home-widget" ||
                   row.kind === "mcp-app" ||
                   row.kind === "viewed-images"
-                ? "pb-2"
-                : "pb-4",
+                ? "pb-2.5"
+                : "pb-3",
         (row.kind === "message" && row.message.role === "assistant") ||
           row.kind === "assistant-meta"
           ? "group/assistant"
@@ -2242,8 +2240,12 @@ const TimelineRowContent = memo(function TimelineRowContent({ row }: { row: Time
       }
       data-message-role={row.kind === "message" ? row.message.role : undefined}
     >
-      {row.startsAgentTurn ? (
-        <AgentTurnFace reaction={row.agentReaction ?? "rest"} endedAt={row.agentEndedAt} />
+      {row.agentReaction !== undefined && row.kind !== "message" ? (
+        <AgentTurnFace
+          reaction={row.agentReaction}
+          endedAt={row.agentEndedAt}
+          className="start-0 top-0"
+        />
       ) : null}
       {row.startsAgentTurn && !namedInside ? <AgentName className="mb-1 min-h-6" /> : null}
       {isWorkLogRow ? (
@@ -2290,29 +2292,6 @@ const TimelineRowContent = memo(function TimelineRowContent({ row }: { row: Time
     </div>
   );
 });
-
-/** Beside the first thing the agent does or says. Screen readers hear each message's own heading. */
-function AgentTurnFace({
-  reaction,
-  endedAt,
-}: {
-  readonly reaction: AgentReaction;
-  readonly endedAt: string | undefined;
-}) {
-  const { activeThreadEnvironmentId, threadRef } = use(TimelineRowCtx);
-  const agent = useThreadAgent(activeThreadEnvironmentId, threadRef?.threadId);
-  const shown = useFinishing(reaction, endedAt);
-  // The row is a new one once the work ends, so its face picks up where the working one left off.
-  const from = isBusyReaction(shown) ? "rest" : shown === "done" ? "replying" : undefined;
-  return agent === null ? null : (
-    <AgentFace
-      agent={agent}
-      reaction={shown}
-      from={from}
-      className="absolute start-0 top-0 size-8"
-    />
-  );
-}
 
 function WorktreeSetupTimelineRow({
   row,

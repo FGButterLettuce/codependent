@@ -70,7 +70,12 @@ import { GuestMessageName, guestBubbleClassName } from "./guestMessageStyle";
 import { useRoomSplit, useSender } from "~/state/room";
 import { colorForName } from "../room/roomColors";
 import { PersonFace } from "../room/Face";
-import { canVoteOnPictures, PictureVoteBar, PicturePick } from "../room/PictureVote";
+import {
+  canVoteOnPictures,
+  PictureVoteBar,
+  PicturePick,
+  usePictureVote,
+} from "../room/PictureVote";
 import { textWithoutJobs } from "../room/listJobs";
 import { SplitList, SplitListButton } from "../room/SplitList";
 import { MessageCopyButton } from "./MessageCopyButton";
@@ -699,7 +704,6 @@ function UserTimelineRow({
     userMessage.member === undefined
       ? undefined
       : (sender.person?.color ?? colorForName(userMessage.member.name));
-  const aside = row.message.context?.room?.aside === true;
   // Messages from other agents fold to one line so the user's own messages stay easy to find.
   const folded = userMessage.attribution === "agent";
   const [expanded, setExpanded] = useState(false);
@@ -753,9 +757,16 @@ function UserTimelineRow({
   );
   const regularImages = userImages.filter((image) => !isAnnotationScreenshot(image));
   const unchippedFiles = otherUserFiles.filter((file) => !chippedAttachmentIds.has(file.id));
+  // Pictures the room votes on stand inside the bubble, each with its votes under it.
+  const voting =
+    usePictureVote({
+      environmentId: ctx.activeThreadEnvironmentId,
+      messageId: row.message.id,
+    }) !== null && !folded;
   // Images or videos sent without words show as media, not as a bubble around them.
   const mediaOnly =
     !folded &&
+    !voting &&
     userMessage.attribution !== "guest" &&
     resolvedContext.text.trim() === "" &&
     userAudio.length === 0 &&
@@ -765,6 +776,7 @@ function UserTimelineRow({
   // Media sent with words sits above the bubble as its own shape, like a chat app.
   const mediaAboveText =
     !folded &&
+    !voting &&
     userMessage.attribution !== "guest" &&
     !mediaOnly &&
     regularImages.length + userVideos.length > 0;
@@ -821,7 +833,7 @@ function UserTimelineRow({
     otherUserFiles.length > 0;
   const fileCopyMarkdown = (file: ChatFileAttachment) =>
     attachmentReferences.find((reference) => reference.attachmentId === file.id)?.source;
-  // The shared-out list stands under the message, so the message does not say it again.
+  // The shared-out list stands in the bubble, so the message does not say it again.
   const shared = useRoomSplit(ctx.activeThreadEnvironmentId, row.message.id) !== null;
   const plainText = replaceComposerContextReferences(
     resolvedContext.text,
@@ -955,9 +967,60 @@ function UserTimelineRow({
     );
   };
 
-  const votable = standaloneMedia && canVoteOnPictures(regularImages.length);
+  const voteBar =
+    !folded &&
+    ctx.threadRef !== null &&
+    ctx.canOperateThread &&
+    canVoteOnPictures(regularImages.length) ? (
+      <PictureVoteBar
+        environmentId={ctx.activeThreadEnvironmentId}
+        threadId={ctx.threadRef.threadId}
+        messageId={row.message.id}
+        pictures={regularImages}
+        onTell={ctx.onSendAppMessage}
+      />
+    ) : null;
+  const voteBlock = voting ? (
+    <div className="mt-1.5 flex w-96 max-w-full flex-col gap-2 pb-1">
+      <div className="grid grid-cols-2 gap-1.5">
+        {regularImages.map((image, index) => (
+          <div key={image.id} className="overflow-hidden rounded-xl bg-(--room-wash)">
+            <button
+              type="button"
+              className="block aspect-[5/3] w-full cursor-zoom-in"
+              aria-label={gt`Preview ${{ label: image.name }}`}
+              onClick={() => {
+                const preview = buildExpandedImagePreview(regularImages, image.id, copySnapshot);
+                if (preview) ctx.onImageExpand(preview);
+              }}
+            >
+              {image.previewUrl ? (
+                <AttachmentImage
+                  name={image.name}
+                  mimeType={image.mimeType}
+                  src={image.previewUrl}
+                  alt={image.name}
+                  decoding="async"
+                  loading="lazy"
+                  className="block size-full transform-gpu object-cover"
+                />
+              ) : null}
+            </button>
+            <PicturePick
+              environmentId={ctx.activeThreadEnvironmentId}
+              messageId={row.message.id}
+              picture={image.id}
+              name={image.name}
+              index={index}
+            />
+          </div>
+        ))}
+      </div>
+      {voteBar}
+    </div>
+  ) : null;
   const mediaBlock =
-    regularImages.length > 0 || userVideos.length > 0 ? (
+    !voting && (regularImages.length > 0 || userVideos.length > 0) ? (
       <div
         className={cn(
           "grid",
@@ -1059,14 +1122,6 @@ function UserTimelineRow({
                 {image.name}
               </div>
             )}
-            {votable ? (
-              <PicturePick
-                environmentId={ctx.activeThreadEnvironmentId}
-                messageId={row.message.id}
-                picture={image.id}
-                index={index}
-              />
-            ) : null}
             {image.previewUrl && image.source?.kind === "snap-shot" ? (
               <SnapShotAttachmentDetails
                 source={image.source}
@@ -1090,7 +1145,7 @@ function UserTimelineRow({
 
   // Touch shows actions all the time, and narrow lanes have no room beside the
   // bubble, so both keep the actions on their own line.
-  const floatActions = row.groupedWithNext === true && !coarsePointer;
+  const floatActions = !folded && !coarsePointer;
   const messageActions = (
     <div
       className={cn(
@@ -1168,7 +1223,14 @@ function UserTimelineRow({
         {messageActions}
       </div>
     ) : null;
-  // Someone else's face goes beside their first message and their name inside it.
+  // A face goes beside the last message in a row, and someone else's name inside their first.
+  const face =
+    folded ||
+    sender.person === null ||
+    userMessage.attribution === "guest" ||
+    userMessage.attribution === "t3code"
+      ? null
+      : sender.person;
   const newSender = fromOther && !row.groupedWithPrevious ? userMessage.member : undefined;
   const nameInBubble =
     !folded && !standaloneMedia && !fileCardsOnly && !filesAboveText && !audioOnly;
@@ -1177,10 +1239,7 @@ function UserTimelineRow({
       <p
         aria-hidden
         dir="auto"
-        className={cn(
-          "text-xs font-semibold",
-          nameInBubble ? "mb-0.5 text-(--room-bubble-name)" : "text-(--room-name)",
-        )}
+        className={cn("text-xs font-semibold", "text-(--room-name)", nameInBubble && "mb-0.5")}
       >
         {newSender.name}
       </p>
@@ -1190,7 +1249,8 @@ function UserTimelineRow({
       className={cn(
         "group @container relative flex flex-col gap-1",
         fromOther ? "items-start" : "items-end",
-        fromOther && userMessage.member !== undefined && "ps-10",
+        fromOther && userMessage.member !== undefined && "ps-11",
+        !fromOther && face !== null && "pe-11",
       )}
       data-user-message-attribution={folded ? "agent" : undefined}
       data-room-color={senderColor}
@@ -1209,14 +1269,6 @@ function UserTimelineRow({
           <GuestMessageName name={userMessage.guestName} />
         </div>
       ) : null}
-      {newSender === undefined ? null : (
-        <PersonFace
-          name={newSender.name}
-          color={senderColor}
-          picture={sender.person?.picture}
-          className="absolute start-0 top-0 size-8"
-        />
-      )}
       {nameInBubble ? null : senderName}
       {(row.message.inputIntent === "steer" ||
         row.message.inputIntent === "promoted_queued_to_steer") &&
@@ -1248,23 +1300,37 @@ function UserTimelineRow({
       ) : null}
       <div
         className={cn(
-          "relative min-w-0 max-w-[80%] rounded-2xl text-message-foreground",
+          "relative min-w-0 max-w-[92%] rounded-2xl text-message-foreground @min-[37rem]:max-w-[80%]",
           (mediaAboveText || filesAboveText || row.groupedWithPrevious) &&
             (fromOther ? "rounded-tl-md" : "rounded-tr-md"),
-          row.groupedWithNext && (fromOther ? "rounded-bl-md" : "rounded-br-md"),
+          fromOther ? "rounded-bl-md" : "rounded-br-md",
           BUBBLE_CHIP_CLASS_NAME,
           userMessage.attribution === "guest"
             ? guestBubbleClassName(false)
             : !mediaOnly &&
                 !fileCardsOnly &&
                 !audioOnly &&
-                (senderColor === undefined ? "bg-message" : "bg-(--room-bubble)"),
-          aside && !mediaOnly && !fileCardsOnly && "outline-1 outline-dashed outline-foreground/25",
-          !folded && !mediaOnly && !fileCardsOnly && !audioOnly && "px-3.5 py-2.5",
+                (fromOther
+                  ? "room-agent-bubble"
+                  : senderColor === undefined
+                    ? "bg-message"
+                    : "bg-(--room-bubble)"),
+          !folded && !mediaOnly && !fileCardsOnly && !audioOnly && "px-3.5 py-2",
           folded && expanded && "w-full",
         )}
         data-user-message-bubble=""
       >
+        {face === null || row.groupedWithNext ? null : (
+          <PersonFace
+            name={face.name}
+            color={face.color}
+            picture={face.picture}
+            className={cn(
+              "absolute bottom-0 size-9",
+              fromOther ? "end-full me-2" : "start-full ms-2",
+            )}
+          />
+        )}
         {nameInBubble ? senderName : null}
         {/* Outside the fold so a collapsed message still has a heading to navigate to. */}
         {mediaAboveText || filesAboveText ? null : (
@@ -1431,13 +1497,24 @@ function UserTimelineRow({
                   />
                 </div>
               )}
+              {voteBlock}
+              {folded || ctx.threadRef === null ? null : (
+                <SplitList
+                  environmentId={ctx.activeThreadEnvironmentId}
+                  threadId={ctx.threadRef.threadId}
+                  messageId={row.message.id}
+                  onTell={ctx.onSendAppMessage}
+                  readOnly={!ctx.canOperateThread}
+                />
+              )}
             </div>
           </div>
         ) : null}
         {floatActions ? (
           <div
             className={cn(
-              "absolute end-full top-1/2 me-2 hidden w-max max-w-[calc(20cqw-0.5rem)] -translate-y-1/2 @min-[37rem]:flex",
+              fromOther ? "start-full ms-2" : "end-full me-2",
+              "absolute top-1/2 hidden w-max max-w-[calc(20cqw-0.5rem)] -translate-y-1/2 @min-[37rem]:flex",
               ACTIONS_REVEAL_CLASS_NAME,
             )}
           >
@@ -1445,24 +1522,7 @@ function UserTimelineRow({
           </div>
         ) : null}
       </div>
-      {votable && ctx.threadRef !== null && ctx.canOperateThread ? (
-        <PictureVoteBar
-          environmentId={ctx.activeThreadEnvironmentId}
-          threadId={ctx.threadRef.threadId}
-          messageId={row.message.id}
-          pictures={regularImages}
-          onTell={ctx.onSendAppMessage}
-        />
-      ) : null}
-      {folded || ctx.threadRef === null ? null : (
-        <SplitList
-          environmentId={ctx.activeThreadEnvironmentId}
-          threadId={ctx.threadRef.threadId}
-          messageId={row.message.id}
-          onTell={ctx.onSendAppMessage}
-          readOnly={!ctx.canOperateThread}
-        />
-      )}
+      {voting ? null : voteBar}
       <UserMessageProjectedStatus row={row} />
       {note ? (
         <div className="flex w-full max-w-[80%] min-w-0 flex-wrap-reverse items-center justify-end gap-x-2 pe-1">

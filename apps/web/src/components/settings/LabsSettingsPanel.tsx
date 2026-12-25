@@ -119,7 +119,7 @@ function LabsSettings() {
   return (
     <SettingsPageContainer>
       <SettingsSection id="beta" title={gt`Beta`}>
-        <BoringSidebarRow />
+        <ProjectFoldersRow />
         <ThreadGroupsRow />
         <ThreadGroupTintRow />
         <BroadcastModeRow />
@@ -138,27 +138,27 @@ function LabsSettings() {
   );
 }
 
-function BoringSidebarRow() {
+function ProjectFoldersRow() {
   const searchableSetting = useSearchableSetting();
   const settings = useScopedSettings();
   const updateSettings = useUpdateScopedSettings();
   const gt = useGT();
   return (
     <SettingsRow
-      {...searchableSetting("boring-sidebar")}
+      {...searchableSetting("sidebar-project-folders")}
       devicePreference
       description={gt`Group sidebar threads into project folders. Pinned threads stay on top, and Snoozed and Settled stay below the folders.`}
       control={
         <Switch
-          checked={settings.boringSidebarEnabled}
-          onCheckedChange={(checked) => updateSettings({ boringSidebarEnabled: Boolean(checked) })}
-          aria-label={gt`Boring sidebar (group by project)`}
+          checked={settings.sidebarProjectFolders}
+          onCheckedChange={(checked) => updateSettings({ sidebarProjectFolders: Boolean(checked) })}
+          aria-label={gt`Group the sidebar by project`}
         />
       }
     >
-      {settings.boringSidebarEnabled ? (
+      {settings.sidebarProjectFolders ? (
         <div className="mt-2 mb-2 border-l-2 border-border/60 ps-3">
-          <BoringSidebarMultilineRow />
+          <PlainFolderRowsRow />
         </div>
       ) : null}
     </SettingsRow>
@@ -211,24 +211,24 @@ function ThreadGroupTintRow() {
   );
 }
 
-function BoringSidebarMultilineRow() {
+function PlainFolderRowsRow() {
   const searchableSetting = useSearchableSetting();
   const settings = useScopedSettings();
   const updateSettings = useUpdateScopedSettings();
   const gt = useGT();
   return (
     <SettingsRow
-      {...searchableSetting("boring-sidebar-multiline")}
+      {...searchableSetting("plain-folder-rows")}
       devicePreference
       className="px-0 py-2 sm:px-0"
-      description={gt`Show folder threads on two lines: the title, then the items you place on the sidebar thread card in Appearance.`}
+      description={gt`Show each thread in a folder on one line, without its face.`}
       control={
         <Switch
-          checked={settings.boringSidebarMultilineRows}
+          checked={settings.sidebarPlainFolderRows}
           onCheckedChange={(checked) =>
-            updateSettings({ boringSidebarMultilineRows: Boolean(checked) })
+            updateSettings({ sidebarPlainFolderRows: Boolean(checked) })
           }
-          aria-label={gt`Two-line folder rows`}
+          aria-label={gt`Plain folder rows`}
         />
       }
     />

@@ -11,7 +11,7 @@ export const STANDARD_THEME_PREVIEW_COLORS: Readonly<Record<ThemeAppearance, The
     light: {
       canvas: "#fcf9f7",
       accent: "#f2eae7",
-      messageAction: "#d23f37",
+      messageAction: "#e0312a",
     },
     dark: {
       canvas: "#18131d",
