@@ -16,6 +16,7 @@ import { SidebarInset } from "../components/ui/sidebar";
 import { WorkspacePageHeader } from "../components/WorkspacePageHeader";
 import { useDeadlinePassed } from "../hooks/useDeadline";
 import { useNewThreadHandler } from "../hooks/useHandleNewThread";
+import { useScratchProject } from "../hooks/useScratchProject";
 import {
   readProject,
   useAllEnvironmentShellsBootstrapped,
@@ -107,6 +108,22 @@ function IndexDraftLanding() {
       });
   }, [attempt, handleNewThread, mostRecentProject]);
 
+  // With no projects yet, a chat without one opens, so the first thing here is a box to type in.
+  const { scratchEnvironmentId, openScratchProject } = useScratchProject();
+  const scratchTarget =
+    bootstrapped && mostRecentProject === null
+      ? scratchEnvironmentId(primary?.environmentId ?? null)
+      : null;
+  const [withoutProjectFailed, setWithoutProjectFailed] = useState(false);
+  const openScratch = useEffectEvent(openScratchProject);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- opens the no-project home; once it is in the list, the landing above starts a draft in it
+  useEffect(() => {
+    if (scratchTarget === null || !isStillOnIndex()) return;
+    void openScratch(scratchTarget).then((project) => {
+      if (project === null) setWithoutProjectFailed(true);
+    });
+  }, [scratchTarget]);
+
   if (mostRecentProject !== null) {
     return startState.failed ? (
       <DraftStartError
@@ -120,7 +137,8 @@ function IndexDraftLanding() {
     ) : null;
   }
   // A pending environment cannot prove the workspace is empty.
-  return bootstrapped ? <NoProjectsHero /> : null;
+  if (!bootstrapped || (scratchTarget !== null && !withoutProjectFailed)) return null;
+  return <NoProjectsHero />;
 }
 
 function DraftStartError({ onRetry }: { readonly onRetry: () => void }) {

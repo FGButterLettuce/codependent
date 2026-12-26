@@ -1,4 +1,5 @@
 import { useTakeALook } from "./room/RoomAskNotices";
+import { NewThreadFaces, NewThreadIdeas } from "./room/NewThreadRoom";
 import { RoomBackdrop, RoomScene } from "./room/RoomStage";
 import { RoomComposerBar } from "./room/RoomComposerBar";
 import {
@@ -2341,6 +2342,9 @@ export default function ChatView(props: ChatViewProps) {
     scheduleComposerFocusStable();
   };
   const insertArtifactTemplateStable = useStableCallback(insertArtifactTemplate);
+  const startFromIdeaStable = useStableCallback((idea: string) => {
+    if (composerRef.current?.insertTextAtEnd(idea)) scheduleComposerFocusStable();
+  });
   const sendAppMessage = async (text: string) => {
     if (!isServerThread || activeThreadId === null) {
       throw new Error(gt`Messages from apps need a started thread.`);
@@ -4449,6 +4453,10 @@ export default function ChatView(props: ChatViewProps) {
                             : undefined
                         }
                       >
+                        <NewThreadFaces
+                          environmentId={activeThread.environmentId}
+                          draftId={draftId}
+                        />
                         <DraftHeroHeadline
                           draftId={draftId}
                           activeProjectRef={activeProjectRef}
@@ -4759,6 +4767,10 @@ export default function ChatView(props: ChatViewProps) {
                         // Short windows keep the notice in flow so it can use the space above.
                         <div className="absolute inset-x-0 top-full flex flex-col gap-1 pt-4 [@media(max-height:34rem)]:static">
                           <ComposerBannerStack items={composerBannerItems} detached />
+                        </div>
+                      ) : isDraftHeroState && draftId && activeProjectIsScratch ? (
+                        <div className="absolute inset-x-0 top-full pt-4">
+                          <NewThreadIdeas draftId={draftId} onPick={startFromIdeaStable} />
                         </div>
                       ) : null}
                     </div>

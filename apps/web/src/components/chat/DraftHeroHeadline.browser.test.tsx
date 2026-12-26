@@ -107,3 +107,52 @@ it("lays a right-to-left project name out right to left in the project tooltip",
   });
   expect(tooltip.element().closest("[dir]")?.getAttribute("dir")).toBe("rtl");
 });
+
+const SCRATCH = ProjectId.make("project-scratch");
+const IDEA = "Make a silly game for us";
+
+async function openDraft(id: string, projectId: ProjectId) {
+  __setClientSettingsForTests({
+    ...DEFAULT_CLIENT_SETTINGS,
+    onboardingCompletedAt: "2026-01-01T00:00:00.000Z",
+  });
+  const draftId = DraftId.make(id);
+  useComposerDraftStore
+    .getState()
+    .setProjectDraftThreadId(scopeProjectRef(ENVIRONMENT_ID, projectId), draftId);
+  const router = getRouter(createMemoryHistory({ initialEntries: [`/draft/${draftId}`] }));
+  await router.load();
+  return { draftId, app: await render(<AppRoot router={router} />, { router: false }) };
+}
+
+it("picking an idea types it, sends nothing and takes the ideas away", async () => {
+  using _environment = installFakeEnvironment([], {
+    extraProjects: [{ id: SCRATCH, title: "scratch" }],
+    scratchWorkspaceRoot: "/workspace/scratch",
+  });
+  using _scratchRpc = answerRpc(WS_METHODS.projectsEnsureScratch, () =>
+    Effect.succeed({ projectId: SCRATCH }),
+  );
+  const { draftId, app } = await openDraft("draft-ideas", SCRATCH);
+  await using _app = app;
+
+  // A cold start pulls in the whole app.
+  await page.getByRole("button", { name: IDEA }).click({ timeout: 10_000 });
+
+  const editor = page.getByTestId("composer-editor");
+  await vi.waitFor(() => expect(editor.element().textContent).toContain(IDEA));
+  await expect.element(page.getByRole("button", { name: IDEA })).not.toBeInTheDocument();
+  await expect.element(editor).toHaveFocus();
+  expect(useComposerDraftStore.getState().getComposerDraft(draftId)?.prompt).toContain(IDEA);
+});
+
+it("a new thread in a project has no ideas under the message box", async () => {
+  using _environment = installFakeEnvironment([], { scratchWorkspaceRoot: "/workspace/scratch" });
+  const { app } = await openDraft("draft-no-ideas", PROJECT_ID);
+  await using _app = app;
+
+  await expect
+    .element(page.getByRole("button", { name: "or start without a project" }))
+    .toBeVisible();
+  await expect.element(page.getByRole("button", { name: IDEA })).not.toBeInTheDocument();
+});

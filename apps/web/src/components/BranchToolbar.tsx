@@ -910,9 +910,12 @@ export const BranchToolbar = memo(function BranchToolbar({
     );
   }
 
+  const onlyTrailing = !showGitControls && !showEnvironmentIndicator && !offersRepositoryChoice;
+
   return (
     <ComposerSurface.ContextStrip
       ref={attachStrip}
+      bare={onlyTrailing}
       data-compact={labelsOverflow ? "" : undefined}
       className={cn("gap-1 text-xs font-normal text-foreground/70 dark:text-muted-foreground")}
     >
@@ -1002,7 +1005,11 @@ export const BranchToolbar = memo(function BranchToolbar({
           {...(onComposerFocusRequest ? { onComposerFocusRequest } : {})}
         />
       )}
-      {trailing}
+      {onlyTrailing ? (
+        <ComposerSurface.ContextPill>{trailing}</ComposerSurface.ContextPill>
+      ) : (
+        trailing
+      )}
     </ComposerSurface.ContextStrip>
   );
 });

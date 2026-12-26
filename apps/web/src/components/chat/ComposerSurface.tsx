@@ -62,13 +62,28 @@ export function composerMainSurfaceClassName(className?: string) {
   );
 }
 
+/** Holds a lone control in a `bare` strip, so a new thread has no empty bar beside it. */
+function ContextPill({ className, ...props }: ComponentProps<"div">) {
+  return (
+    <div
+      className={cn("room-header-pill ms-auto flex items-center rounded-2xl px-2 py-1", className)}
+      {...props}
+    />
+  );
+}
+
 /** A row under the card (environment, worktree, branch); page-coloured glass hides the timeline scrolling behind it. */
-function ContextStrip({ className, ...props }: ComponentProps<"div">) {
+function ContextStrip({
+  bare = false,
+  className,
+  ...props
+}: ComponentProps<"div"> & { readonly bare?: boolean }) {
   return (
     <div
       data-slot="composer-context-strip"
       className={cn(
-        "group/composer-context surface-glass relative mt-1.5 flex w-full items-center gap-2 overflow-x-clip rounded-2xl px-2 py-1 text-muted-foreground",
+        "group/composer-context relative mt-1.5 flex w-full items-center gap-2 overflow-x-clip text-muted-foreground",
+        !bare && "surface-glass rounded-2xl px-2 py-1",
         className,
       )}
       {...props}
@@ -76,4 +91,4 @@ function ContextStrip({ className, ...props }: ComponentProps<"div">) {
   );
 }
 
-export const ComposerSurface = { Shell, Host, ContextStrip };
+export const ComposerSurface = { Shell, Host, ContextStrip, ContextPill };
