@@ -5,9 +5,10 @@ import {
   Maximize2Icon,
   Minimize2Icon,
 } from "lucide-react";
-import { useGT } from "gt-react";
+import { T, useGT } from "gt-react";
 import { memo, type ReactNode, useLayoutEffect, useRef } from "react";
 
+import { observeResize } from "~/lib/observeResize";
 import { cn } from "~/lib/utils";
 import { useOwnerWindow } from "~/lib/ownerWindow";
 import { requestWorkspaceContentFocus } from "~/lib/workspaceFocus";
@@ -26,6 +27,8 @@ export interface PanelLayoutControlsProps {
   showThreadPanelControl?: boolean;
   showTerminalControl?: boolean;
   showRightPanelControl?: boolean;
+  /** Names each toggle beside its icon, where the header has the room. */
+  showLabels?: boolean;
   terminalAvailable: boolean;
   terminalOpen: boolean;
   terminalShortcutLabel: string | null;
@@ -46,6 +49,7 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
   showThreadPanelControl = true,
   showTerminalControl = true,
   showRightPanelControl = true,
+  showLabels = false,
   terminalAvailable,
   terminalOpen,
   terminalShortcutLabel,
@@ -64,6 +68,7 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
   const gt = useGT();
   const ownerDocument = useOwnerWindow().document;
   const closeFromPanelByPointer = useRef(false);
+  const toggleSize = showLabels ? "default" : "sm";
   const threadPanelToggle = (
     <Toggle
       className="relative shrink-0 [-webkit-app-region:no-drag]"
@@ -71,9 +76,10 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
       onPressedChange={threadPanelPresentation === "popover" ? undefined : onToggleThreadPanel}
       aria-label={gt`Toggle thread details panel`}
       variant="ghost"
-      size="sm"
+      size={toggleSize}
     >
       <SquareMenuIcon className="size-4" />
+      {showLabels ? <T>Details</T> : null}
     </Toggle>
   );
   const threadPanelControl = (
@@ -120,10 +126,11 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
             onPressedChange={onToggleTerminal}
             aria-label={gt`Toggle terminal drawer`}
             variant="ghost"
-            size="sm"
+            size={toggleSize}
             disabled={!terminalAvailable}
           >
             <PanelBottomIcon className="size-4" />
+            {showLabels ? <T>Terminal</T> : null}
           </Toggle>
         </SharedTooltipTrigger>
       ) : null}
@@ -160,10 +167,11 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
             aria-label={gt`Toggle right panel`}
             data-right-panel-toggle
             variant="ghost"
-            size="sm"
+            size={toggleSize}
             disabled={!rightPanelAvailable}
           >
             <PanelRightIcon className="size-4" />
+            {showLabels ? <T>Right panel</T> : null}
           </Toggle>
         </SharedTooltipTrigger>
       ) : null}
@@ -254,6 +262,16 @@ export function WorkspaceTitlebarControls(props: {
     );
     return () => animation.cancel();
   }, [rightPanelOpen, maximized]);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the controls float over the chat header, which keeps their measured width clear of the thread title.
+  useLayoutEffect(() => {
+    const controls = controlsRef.current;
+    const layout = controls?.closest<HTMLElement>("[data-workspace-layout]");
+    if (!controls || !layout) return;
+    const measure = () =>
+      layout.style.setProperty("--panel-controls-inset", `${controls.offsetWidth + 8}px`);
+    measure();
+    return observeResize(controls, measure);
+  }, []);
 
   const mobileSidebarSheetMounted = useMobileSidebarSheetMounted();
   return (
