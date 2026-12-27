@@ -31,11 +31,9 @@ export function RoomComposerBar({
     .flatMap((presence) => look.people.find((person) => person.key === presence.key) ?? []);
   const clap = async () => {
     setClapping(true);
-    try {
-      if (await change({ type: "away", threadId, away: false })) await onClap();
-    } finally {
-      setClapping(false);
-    }
+    await change({ type: "away", threadId, away: false })
+      .then((back) => (back ? onClap() : undefined))
+      .finally(() => setClapping(false));
   };
   return (
     <>
