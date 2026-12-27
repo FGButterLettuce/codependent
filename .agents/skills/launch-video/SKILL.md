@@ -222,8 +222,7 @@ These came from review of the 0.1.11 videos. Each one was a real correction.
   a desktop database client was the right example.
 - **Distinct features read as distinct.** Two features get two numbered captions and two
   clearly separate payoffs, never one blended beat.
-- **Brand.** Production logo only (`logo-prod.png`, from `assets/prod/`), never the blue
-  dev icon. The app's dark palette (below); orange only where the app uses it.
+- **Brand.** The Codependent logo (`logo-prod.png`, from `assets/codependent/`). The app's dark palette (below); orange only where the app uses it.
 - **Only announced things.** Before showing a screen, check it ships enabled. Feature-flagged
   or separately announced work (for 0.1.11: GitHub sign-in and PR tooling, the mobile app)
   stays out, even as background UI. A video whose subject is an opt-in Labs feature is

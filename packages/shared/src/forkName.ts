@@ -43,6 +43,12 @@ const RULES: ReadonlyArray<readonly [RegExp, string]> = [
   [/com\.t3tools\.t3code/gi, FORK_APP_ID],
   [/(?:T3Tools\\{1,2})?(?<![A-Za-z])T3Code(?![a-z])/g, FORK_NAME],
   [/T3 Code/g, FORK_NAME],
+  // German and Swedish join the name to the next word: T3-Code-Server, T3-trådar.
+  [/(?<![\w.[@/-])T3-Code(?=-\p{L})/gu, FORK_NAME],
+  [
+    /(?<![\w.[@/-])T3(?=-(?:\p{Ll}|(?:Chat|Connect|Feedback|Home|Konto|Prozess|Server|Team|Threads?|Tools?|Vorg)(?!-Limit)))/gu,
+    FORK_NAME,
+  ],
   // The same words inside a regular expression literal.
   [/T3\\s\+Code/g, FORK_NAME],
   [/t3-code/g, FORK_ID],

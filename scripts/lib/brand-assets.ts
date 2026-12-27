@@ -1,9 +1,4 @@
 export const BRAND_ASSET_PATHS = {
-  developmentIconComposerProject: "assets/dev/app-icon.icon",
-  developmentIosIconPng: "assets/dev/blueprint-ios-1024.png",
-  developmentUniversalIconPng: "assets/dev/blueprint-universal-1024.png",
-
-  productionIconComposerProject: "assets/prod/app-icon.icon",
   productionIosIconPng: "assets/codependent/icons/ios-1024.png",
   productionMacIconPng: "assets/codependent/icons/macos-1024.png",
   productionLinuxIconPng: "assets/codependent/icons/universal-1024.png",
@@ -15,8 +10,6 @@ export const BRAND_ASSET_PATHS = {
   productionWebIcon192Png: "assets/codependent/icons/icon-192x192.png",
   productionWebIcon512Png: "assets/codependent/icons/icon-512x512.png",
 
-  nightlyIconComposerProject: "assets/nightly/app-icon.icon",
-  nightlyIosIconPng: "assets/nightly/nightly-ios-1024.png",
   nightlyMacIconPng: "assets/codependent/icons/macos-1024.png",
   nightlyLinuxIconPng: "assets/codependent/icons/universal-1024.png",
   nightlyWindowsIconIco: "assets/codependent/icons/windows.ico",
@@ -27,14 +20,14 @@ export const BRAND_ASSET_PATHS = {
   nightlyWebIcon192Png: "assets/codependent/icons/icon-192x192.png",
   nightlyWebIcon512Png: "assets/codependent/icons/icon-512x512.png",
 
-  developmentDesktopIconPng: "assets/dev/blueprint-macos-1024.png",
-  developmentWindowsIconIco: "assets/dev/blueprint-windows.ico",
-  developmentWebFaviconIco: "assets/dev/blueprint-web-favicon.ico",
-  developmentWebFavicon16Png: "assets/dev/blueprint-web-favicon-16x16.png",
-  developmentWebFavicon32Png: "assets/dev/blueprint-web-favicon-32x32.png",
-  developmentWebAppleTouchIconPng: "assets/dev/blueprint-web-apple-touch-180.png",
-  developmentWebIcon192Png: "assets/dev/blueprint-web-icon-192x192.png",
-  developmentWebIcon512Png: "assets/dev/blueprint-web-icon-512x512.png",
+  developmentDesktopIconPng: "assets/codependent/icons/macos-1024.png",
+  developmentWindowsIconIco: "assets/codependent/icons/windows.ico",
+  developmentWebFaviconIco: "assets/codependent/icons/favicon.ico",
+  developmentWebFavicon16Png: "assets/codependent/icons/favicon-16x16.png",
+  developmentWebFavicon32Png: "assets/codependent/icons/favicon-32x32.png",
+  developmentWebAppleTouchIconPng: "assets/codependent/icons/apple-touch-icon.png",
+  developmentWebIcon192Png: "assets/codependent/icons/icon-192x192.png",
+  developmentWebIcon512Png: "assets/codependent/icons/icon-512x512.png",
 } as const;
 
 export type WebAssetBrand = "development" | "nightly" | "production";
@@ -122,8 +115,3 @@ export function resolveWebIconOverrides(
 }
 
 export const DEVELOPMENT_ICON_OVERRIDES = resolveWebIconOverrides("development", "dist/client");
-
-export const DEVELOPMENT_PUBLIC_ICON_OVERRIDES = resolveWebIconOverrides(
-  "development",
-  "apps/web/public",
-);

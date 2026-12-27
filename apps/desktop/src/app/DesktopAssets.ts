@@ -62,16 +62,9 @@ const resolveResourcePath = Effect.fn("desktop.assets.resolveResourcePath")(func
 });
 
 const sourceTreeIconFileNames = {
-  dev: {
-    ico: "blueprint-windows.ico",
-    macPng: "blueprint-macos-1024.png",
-    universalPng: "blueprint-universal-1024.png",
-  },
-  prod: {
-    ico: "windows.ico",
-    macPng: "macos-1024.png",
-    universalPng: "universal-1024.png",
-  },
+  ico: "windows.ico",
+  macPng: "macos-1024.png",
+  universalPng: "universal-1024.png",
 } as const;
 
 function resolveSourceTreeIconPath(
@@ -79,16 +72,13 @@ function resolveSourceTreeIconPath(
   ext: keyof DesktopIconPaths,
 ): string | undefined {
   if (environment.isPackaged || ext === "icns") return undefined;
-  const brand = environment.isDevelopment ? "dev" : "prod";
-  const directory = environment.isDevelopment ? ["dev"] : ["codependent", "icons"];
-  const fileNames = sourceTreeIconFileNames[brand];
   const fileName =
     ext === "ico"
-      ? fileNames.ico
+      ? sourceTreeIconFileNames.ico
       : environment.platform === "darwin"
-        ? fileNames.macPng
-        : fileNames.universalPng;
-  return environment.path.join(environment.rootDir, "assets", ...directory, fileName);
+        ? sourceTreeIconFileNames.macPng
+        : sourceTreeIconFileNames.universalPng;
+  return environment.path.join(environment.rootDir, "assets", "codependent", "icons", fileName);
 }
 
 const resolveIconPath = Effect.fn("desktop.assets.resolveIconPath")(function* (
