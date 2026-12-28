@@ -8,8 +8,8 @@ export const FORK_APP_ID = "io.github.fgbutterlettuce.codependent";
 export const FORK_REPOSITORY = "FGButterLettuce/codependent";
 export const FORK_SITE = "https://codependent.dev";
 
-/** Our own service that gives a computer an address for friends. Empty until there is one. */
-export const FRIEND_TUNNEL_URL = "";
+/** Our own service that gives a computer an address for friends. */
+export const FRIEND_TUNNEL_URL = "https://codependent.dev";
 
 const REPOSITORY_URL = `https://github.com/${FORK_REPOSITORY}`;
 const TOOLS =
