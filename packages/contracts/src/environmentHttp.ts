@@ -546,7 +546,7 @@ export function formatConnectReachable(
   ].join(" · ");
 }
 
-/** Sections of docs/user/t3-connect-troubleshooting.md (GitHub heading anchors). */
+/** Sections of upstream's T3 Connect guide. This fork has no T3 Connect, so they share one page. */
 const T3_CONNECT_TROUBLESHOOTING_SECTIONS = [
   "the-hosts-tunnel-is-offline",
   "port-7844-is-blocked-on-the-host",
@@ -561,8 +561,8 @@ const T3_CONNECT_TROUBLESHOOTING_SECTIONS = [
 export type T3ConnectTroubleshootingSection = (typeof T3_CONNECT_TROUBLESHOOTING_SECTIONS)[number];
 
 /** Clients, the CLI, and server logs link here as "More info". */
-export function t3ConnectTroubleshootingUrl(section: T3ConnectTroubleshootingSection): string {
-  return `https://github.com/pingdotgg/t3code/blob/main/docs/user/t3-connect-troubleshooting.md#${section}`;
+export function t3ConnectTroubleshootingUrl(_section: T3ConnectTroubleshootingSection): string {
+  return "https://github.com/pingdotgg/t3code/blob/main/docs/user/remote-access.md";
 }
 
 const REACHABILITY_SECTION = {
