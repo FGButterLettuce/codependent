@@ -32,6 +32,7 @@ import { isLocalLoopbackHost } from "@t3tools/shared/hostClassification";
 import { encodeOAuthScope } from "@t3tools/shared/oauthScope";
 import * as Context from "effect/Context";
 import * as Digest from "effect/crypto/Digest";
+import * as Signature from "effect/crypto/Signature";
 import * as DateTime from "effect/DateTime";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
@@ -47,7 +48,8 @@ import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import * as ServerConfig from "../config.ts";
 import * as EnvironmentAuthPolicy from "./EnvironmentAuthPolicy.ts";
 import * as PairingGrantStore from "./PairingGrantStore.ts";
-import { isMemberSubject, MEMBER_INVITE_TTL, memberSubject } from "./members.ts";
+import { hasTicket, redeemTicket } from "../tunnel/tunnelLink.ts";
+import { isInvitedSubject, isMemberSubject, MEMBER_INVITE_TTL, memberSubject } from "./members.ts";
 import * as ServerSecretStore from "./ServerSecretStore.ts";
 import * as SessionStore from "./SessionStore.ts";
 import { REUSABLE_DEV_SESSION_EXPIRES_AT, resolveReusableDevAuth } from "./ReusableDevAuth.ts";
@@ -862,6 +864,21 @@ export const make = Effect.gen(function* () {
   const sessions = yield* SessionStore.SessionStore;
   const secretStore = yield* ServerSecretStore.ServerSecretStore;
   const digest = yield* Digest.Digest;
+  const signature = yield* Signature.Signature;
+
+  const consumeCode: PairingGrantStore.PairingGrantStore["Service"]["consume"] = Effect.fn(
+    "EnvironmentAuth.consumeCode",
+  )(function* (credential, input) {
+    if (!hasTicket(credential)) return yield* bootstrapCredentials.consume(credential, input);
+    const code = yield* redeemTicket(secretStore, credential).pipe(
+      Effect.provideService(Digest.Digest, digest),
+      Effect.provideService(Signature.Signature, signature),
+      Effect.tapError((cause) => Effect.logWarning("Refused an invite ticket.", { cause })),
+      Effect.orElseSucceed(() => null),
+    );
+    if (code === null) return yield* new PairingGrantStore.UnknownBootstrapCredentialError({});
+    return yield* bootstrapCredentials.consume(code, { ...input, ticketed: true });
+  });
   const descriptor = yield* policy.getDescriptor();
   const config = yield* ServerConfig.ServerConfig;
   const managedPolicy = yield* ManagedPolicy.ManagedPolicy;
@@ -1047,9 +1064,7 @@ export const make = Effect.gen(function* () {
             Effect.catchIf(SessionStore.isSessionCredentialInvalidError, () => Effect.void),
             Effect.mapError((cause) => new ServerAuthSessionCredentialValidationError({ cause })),
           );
-    const grant = yield* bootstrapCredentials
-      .consume(credential)
-      .pipe(Effect.mapError(toBootstrapExchangeError));
+    const grant = yield* consumeCode(credential).pipe(Effect.mapError(toBootstrapExchangeError));
     const session = yield* issueUnlessOthersRevokedSince(
       revocationsAtStart,
       sessions
@@ -1102,7 +1117,7 @@ export const make = Effect.gen(function* () {
     | ServerAuthConnectApprovalPendingError
   > => {
     if (!devAuth?.matches(credential)) {
-      return bootstrapCredentials.consume(credential, input).pipe(
+      return consumeCode(credential, input).pipe(
         Effect.catchTags({
           BootstrapCredentialConnectApprovalPendingError: (pending) =>
             recordConnectRequest(pending.pairingLinkId, input?.requestMetadata).pipe(
@@ -1898,7 +1913,7 @@ const revokePairedClientsThePolicyDisallows = Effect.fn(
   const links = (yield* stores.pairingLinks.listActive()).filter(
     (link) =>
       disallowed.has(link.subject) ||
-      (!remoteAllowed && isMemberSubject(link.subject)) ||
+      (!remoteAllowed && (isMemberSubject(link.subject) || isInvitedSubject(link.subject))) ||
       // Approval codes let an agent elsewhere sign in, as plain codes do.
       (!remoteAllowed && link.subject.startsWith(MCP_APPROVAL_SUBJECT_PREFIX)),
   );

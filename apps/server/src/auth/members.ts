@@ -15,6 +15,12 @@ export const MEMBER_INVITE_TTL = Duration.hours(1);
  */
 export const MEMBER_SUBJECT_PREFIX = "codependent-member:";
 
+/**
+ * An invite sent through the tunnel service. Its code is worth nothing without a ticket for the
+ * account it was made for, so a link that leaks opens nothing.
+ */
+const INVITED_SUBJECT_PREFIX = "codependent-invited:";
+
 /** One printable line: the name is shown to people and written into the agent's prompt. */
 export const normalizeMemberName = (name: string): string =>
   name
@@ -29,6 +35,18 @@ export const memberSubject = (name: string): string =>
 
 export const isMemberSubject = (subject: string): boolean =>
   subject.startsWith(MEMBER_SUBJECT_PREFIX);
+
+export const invitedSubject = (name: string): string =>
+  `${INVITED_SUBJECT_PREFIX}${normalizeMemberName(name)}`;
+
+export const isInvitedSubject = (subject: string): boolean =>
+  subject.startsWith(INVITED_SUBJECT_PREFIX);
+
+/** Who an invited person is once they are in: a member like any other. */
+export const joinedSubject = (subject: string): string =>
+  isInvitedSubject(subject)
+    ? `${MEMBER_SUBJECT_PREFIX}${subject.slice(INVITED_SUBJECT_PREFIX.length)}`
+    : subject;
 
 /** The person behind a session, the host included. */
 export function personForSubject(

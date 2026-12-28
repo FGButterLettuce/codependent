@@ -262,6 +262,7 @@ import * as UsageService from "./usage/UsageService.ts";
 import * as CodexUsageHistory from "./usage/CodexUsageHistory.ts";
 import * as RuntimeLayer from "./orchestration-v2/runtimeLayer.ts";
 import * as Room from "./room/Room.ts";
+import * as FriendTunnel from "./tunnel/FriendTunnel.ts";
 import * as ThreadViewers from "./orchestration-v2/ThreadViewers.ts";
 import * as WorkflowForge from "./workflows/WorkflowForge.ts";
 import * as ProjectStore from "./orchestration-v2/ProjectStore.ts";
@@ -967,6 +968,7 @@ const layerRuntimeDependencies = layerRuntimeCoreDependencies.pipe(
   // The same layer the event sink uses; memoized, subscriptions and batch ranking share it.
   Layer.provideMerge(ThreadViewers.layer),
   Layer.provideMerge(Room.layer),
+  Layer.provideMerge(FriendTunnel.layer),
   Layer.provideMerge(layerResourceDiagnostics),
   Layer.provideMerge(TraceDiagnostics.layer),
   Layer.provideMerge(TriageService.layer.pipe(Layer.provide(GitVcsDriver.layer))),
@@ -1215,6 +1217,15 @@ const layerMakeServer = Layer.unwrap(
           }),
         ).pipe(Layer.provide(NetService.layer))
       : Layer.empty;
+    const layerFriendTunnelStart = Layer.effectDiscard(
+      ServerActivation.forkParked(
+        Effect.gen(function* () {
+          const { address } = yield* HttpServer.HttpServer;
+          if (typeof address === "string" || !("port" in address)) return;
+          yield* (yield* FriendTunnel.FriendTunnel).start(address.port);
+        }),
+      ),
+    );
     const layerCloudDesiredLinkReconcile = Layer.effectDiscard(
       Effect.gen(function* () {
         const cloudLink = yield* CloudLink.CloudLink;
@@ -1465,6 +1476,7 @@ const layerMakeServer = Layer.unwrap(
       layerDesktopReadySignal,
       layerRuntimeState.pipe(Layer.provide(layerLauncher)),
       layerCloudDesiredLinkReconcile,
+      layerFriendTunnelStart,
       HeapSnapshot.layer,
     );
 

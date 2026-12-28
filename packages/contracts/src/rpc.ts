@@ -49,6 +49,12 @@ import {
   ChatGptHandoffState,
 } from "./providerSetup.ts";
 import * as Schema from "effect/Schema";
+import {
+  FriendTunnelChange,
+  FriendTunnelError,
+  FriendTunnelInvite,
+  FriendTunnelState,
+} from "./friendTunnel.ts";
 import { RoomActivity, RoomChange, RoomError, RoomEvent } from "./room.ts";
 import * as Rpc from "effect/rpc/Rpc";
 import * as RpcGroup from "effect/rpc/RpcGroup";
@@ -816,6 +822,9 @@ export const WS_METHODS = {
   subscribeServerConfig: "subscribeServerConfig",
   subscribeServerLifecycle: "subscribeServerLifecycle",
   subscribeAuthAccess: "subscribeAuthAccess",
+  subscribeFriendTunnel: "subscribeFriendTunnel",
+  friendTunnelChange: "friendTunnel.change",
+  friendTunnelInvite: "friendTunnel.invite",
   subscribeRoom: "subscribeRoom",
   roomChange: "room.change",
   roomSetActivity: "room.setActivity",
@@ -2762,6 +2771,25 @@ const WsSubscribeAuthAccessRpc = Rpc.make(WS_METHODS.subscribeAuthAccess, {
   stream: true,
 });
 
+const WsSubscribeFriendTunnelRpc = Rpc.make(WS_METHODS.subscribeFriendTunnel, {
+  payload: Schema.Struct({}),
+  success: FriendTunnelState,
+  error: EnvironmentAuthorizationError,
+  stream: true,
+});
+
+const WsFriendTunnelChangeRpc = Rpc.make(WS_METHODS.friendTunnelChange, {
+  payload: FriendTunnelChange,
+  success: Schema.Void,
+  error: Schema.Union([FriendTunnelError, EnvironmentAuthorizationError]),
+});
+
+const WsFriendTunnelInviteRpc = Rpc.make(WS_METHODS.friendTunnelInvite, {
+  payload: FriendTunnelInvite,
+  success: Schema.Struct({ link: Schema.String }),
+  error: Schema.Union([FriendTunnelError, EnvironmentAuthorizationError]),
+});
+
 const WsSubscribeRoomRpc = Rpc.make(WS_METHODS.subscribeRoom, {
   /** An older client leaves `board` out and never gets an event it cannot read. */
   payload: Schema.Struct({ board: Schema.optionalKey(Schema.Boolean) }),
@@ -3052,6 +3080,9 @@ export const WsRpcGroup = RpcGroup.make(
   WsSubscribeServerConfigRpc,
   WsSubscribeServerLifecycleRpc,
   WsSubscribeAuthAccessRpc,
+  WsSubscribeFriendTunnelRpc,
+  WsFriendTunnelChangeRpc,
+  WsFriendTunnelInviteRpc,
   WsSubscribeRoomRpc,
   WsRoomChangeRpc,
   WsRoomSetActivityRpc,

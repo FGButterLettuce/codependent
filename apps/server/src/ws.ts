@@ -308,6 +308,7 @@ import {
   personForSubject,
 } from "./auth/members.ts";
 import * as Room from "./room/Room.ts";
+import * as FriendTunnel from "./tunnel/FriendTunnel.ts";
 import { requiredScopeForDeviceList, rpcAuthorizationError } from "./auth/RpcAuthorization.ts";
 import * as RpcAuthorization from "./auth/RpcAuthorization.ts";
 import * as RpcInstrumentation from "./observability/RpcInstrumentation.ts";
@@ -1259,6 +1260,13 @@ export const ServerLifecycleAndTelemetryWsRpcGroup = pickServerWsRpcGroup(
 const AUTH_ACCESS_WS_RPC_TAGS = [WS_METHODS.subscribeAuthAccess] as const;
 export const AuthAccessWsRpcGroup = pickServerWsRpcGroup(AUTH_ACCESS_WS_RPC_TAGS);
 
+const FRIEND_TUNNEL_WS_RPC_TAGS = [
+  WS_METHODS.subscribeFriendTunnel,
+  WS_METHODS.friendTunnelChange,
+  WS_METHODS.friendTunnelInvite,
+] as const;
+const FriendTunnelWsRpcGroup = pickServerWsRpcGroup(FRIEND_TUNNEL_WS_RPC_TAGS);
+
 const ROOM_WS_RPC_TAGS = [
   WS_METHODS.subscribeRoom,
   WS_METHODS.roomChange,
@@ -1305,6 +1313,7 @@ const EXTRACTED_WS_RPC_TAGS = new Set<string>([
   ...SERVER_CONFIG_WS_RPC_TAGS,
   ...SERVER_LIFECYCLE_TELEMETRY_WS_RPC_TAGS,
   ...AUTH_ACCESS_WS_RPC_TAGS,
+  ...FRIEND_TUNNEL_WS_RPC_TAGS,
   ...ROOM_WS_RPC_TAGS,
   ...ORCHESTRATION_READ_WS_RPC_TAGS,
   ...ORCHESTRATION_DISPATCH_WS_RPC_TAGS,
@@ -1315,6 +1324,7 @@ type ExtractedWsRpcTag =
   | (typeof SERVER_CONFIG_WS_RPC_TAGS)[number]
   | (typeof SERVER_LIFECYCLE_TELEMETRY_WS_RPC_TAGS)[number]
   | (typeof AUTH_ACCESS_WS_RPC_TAGS)[number]
+  | (typeof FRIEND_TUNNEL_WS_RPC_TAGS)[number]
   | (typeof ROOM_WS_RPC_TAGS)[number]
   | (typeof ORCHESTRATION_READ_WS_RPC_TAGS)[number]
   | (typeof ORCHESTRATION_DISPATCH_WS_RPC_TAGS)[number]
@@ -3197,6 +3207,18 @@ const FALLBACK_PERSON = { name: "Someone" } as const;
 /** Any subject that is not a member's belongs to the host. */
 const HOST_SUBJECT = "host";
 
+const layerFriendTunnelWsRpc = FriendTunnelWsRpcGroup.toLayer(
+  Effect.gen(function* () {
+    const tunnel = yield* FriendTunnel.FriendTunnel;
+    return FriendTunnelWsRpcGroup.of({
+      [WS_METHODS.subscribeFriendTunnel]: () => tunnel.state,
+      [WS_METHODS.friendTunnelChange]: tunnel.change,
+      [WS_METHODS.friendTunnelInvite]: (invite) =>
+        tunnel.invite(invite).pipe(Effect.map((link) => ({ link }))),
+    });
+  }),
+);
+
 export const layerRoomWsRpc = (session: EnvironmentAuth.AuthenticatedSession) =>
   RoomWsRpcGroup.toLayer(
     Effect.gen(function* () {
@@ -3479,6 +3501,7 @@ const layerWsRpc = (
     }),
     layerServerLifecycleAndTelemetryWsRpc(currentSession.sessionId),
     layerAuthAccessWsRpc(currentSession.sessionId),
+    layerFriendTunnelWsRpc,
     layerRoomWsRpc(currentSession),
     layerOrchestrationReadWsRpc,
     layerOrchestrationDispatchWsRpc({

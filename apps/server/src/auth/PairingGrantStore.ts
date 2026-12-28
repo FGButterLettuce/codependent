@@ -33,6 +33,7 @@ import * as Stream from "effect/Stream";
 import * as ServerConfig from "../config.ts";
 import * as AuthConnectDevices from "../persistence/AuthConnectDevices.ts";
 import * as AuthPairingLinks from "../persistence/AuthPairingLinks.ts";
+import { isInvitedSubject, joinedSubject } from "./members.ts";
 
 export interface BootstrapGrant {
   readonly method: ServerAuthBootstrapMethod;
@@ -303,6 +304,8 @@ export class PairingGrantStore extends Context.Service<
         /** All scopes must be granted; requestedScopes only requires an overlap for OAuth. */
         readonly requiredScopes?: ReadonlyArray<AuthEnvironmentScope>;
         readonly allowedSubject?: string;
+        /** The caller checked the ticket an invite through the tunnel service needs. */
+        readonly ticketed?: boolean;
       },
     ) => Effect.Effect<BootstrapGrant, BootstrapCredentialError>;
   }
@@ -643,6 +646,15 @@ const make = Effect.gen(function* () {
         ? compactCredential.toUpperCase()
         : (parseMcpApprovalCode(credential)?.code ?? credential);
 
+      if (input?.ticketed !== true) {
+        const link = yield* pairingLinks
+          .getByCredential({ credential: pairingCredential })
+          .pipe(Effect.mapError((cause) => new BootstrapCredentialLookupError({ cause })));
+        if (Option.isSome(link) && isInvitedSubject(link.value.subject)) {
+          return yield* new UnknownBootstrapCredentialError({});
+        }
+      }
+
       // Check scopes in the UPDATE so rejected requests cannot spend one-time links.
       const consumed = yield* pairingLinks
         .consumeAvailable({
@@ -665,7 +677,7 @@ const make = Effect.gen(function* () {
         return {
           method: consumed.value.method,
           scopes: consumed.value.scopes,
-          subject: consumed.value.subject,
+          subject: joinedSubject(consumed.value.subject),
           ...(consumed.value.label ? { label: consumed.value.label } : {}),
           ...(consumed.value.proofKeyThumbprint
             ? { proofKeyThumbprint: consumed.value.proofKeyThumbprint }

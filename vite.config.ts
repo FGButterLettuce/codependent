@@ -567,6 +567,11 @@ export default defineConfig({
         rules: { "effecttsgo/global-json-in-effect": "off" },
       },
       {
+        // A small Worker without Effect, which would be most of its size.
+        files: ["infra/tunnels/**"],
+        rules: Object.fromEntries(Object.keys(EFFECT_RULES).map((rule) => [rule, "off" as const])),
+      },
+      {
         // Plain JavaScript is outside the Effect tsconfig.
         files: ["**/*.{js,cjs,mjs,jsx}"],
         rules: Object.fromEntries(Object.keys(EFFECT_RULES).map((rule) => [rule, "off" as const])),

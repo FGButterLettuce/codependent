@@ -1,0 +1,19 @@
+{
+  "name": "@t3tools/tunnels",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vp test run --config ../../vite.config.ts --dir .",
+    "dev": "pnpm dlx wrangler@4 dev",
+    "deploy": "pnpm dlx wrangler@4 deploy"
+  },
+  "dependencies": {
+    "@clerk/backend": "catalog:",
+    "jose": "catalog:"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "catalog:",
+    "@types/node": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}
