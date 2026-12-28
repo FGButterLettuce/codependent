@@ -1,29 +1,16 @@
 import * as NodeFS from "node:fs";
-import * as NodeSqlite from "node:sqlite";
 
 import { exportJWK, generateKeyPair, importJWK, jwtVerify } from "jose";
 import { describe, expect, it } from "vite-plus/test";
 
 import type { Tunnels } from "./cloudflareTunnels.ts";
 import { makeService, maskEmail, sha256 } from "./service.ts";
+import { sqliteD1 } from "./sqliteD1.testkit.ts";
 
 const ORIGIN = "https://join.example.com";
 
-/** The part of D1 the service uses, on the same database engine. */
-function database(): D1Database {
-  const sqlite = new NodeSqlite.DatabaseSync(":memory:");
-  sqlite.exec(
-    NodeFS.readFileSync(new URL("../migrations/0001_start.sql", import.meta.url), "utf8"),
-  );
-  const prepare = (sql: string) => ({
-    bind: (...values: ReadonlyArray<NodeSqlite.SQLInputValue>) => ({
-      first: async () => sqlite.prepare(sql).get(...values) ?? null,
-      all: async () => ({ results: sqlite.prepare(sql).all(...values) }),
-      run: async () => ({ meta: { changes: Number(sqlite.prepare(sql).run(...values).changes) } }),
-    }),
-  });
-  return { prepare } as unknown as D1Database;
-}
+const database = () =>
+  sqliteD1(NodeFS.readFileSync(new URL("../migrations/0001_start.sql", import.meta.url), "utf8"));
 
 async function setUp() {
   const { privateKey } = await generateKeyPair("EdDSA", { crv: "Ed25519", extractable: true });

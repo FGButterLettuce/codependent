@@ -3,7 +3,7 @@ type Kind = "link" | "join";
 const LOGO = `<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><clipPath id="s1"><path d="M0 50C0 10 10 0 50 0S100 10 100 50 90 100 50 100 0 90 0 50Z"/></clipPath><g clip-path="url(#s1)"><rect x="0" y="0" width="100" height="100" fill="#ffa5bc"/><path d="M52 -4C69 23 43 40 43 56C42 71 56 76 48 104H104V-4Z" fill="#ff493d"/><path d="M52 -4C69 23 43 40 43 56C42 71 56 76 48 104" fill="none" stroke="#211612" stroke-width="3.5" stroke-linecap="round"/><g transform="rotate(-9 26 40)"><ellipse cx="15" cy="34" rx="11.5" ry="15.5" fill="#211612"/><ellipse cx="15" cy="34" rx="8.1" ry="12.1" fill="#fff3df"/><ellipse cx="18.5" cy="35" rx="4.9" ry="6" fill="#211612"/><ellipse cx="35" cy="34" rx="11.5" ry="16" fill="#211612"/><ellipse cx="35" cy="34" rx="8.1" ry="12.6" fill="#fff3df"/><ellipse cx="39" cy="35" rx="4.9" ry="6" fill="#211612"/><path d="M10 64Q14 55 21 62T33 59" fill="none" stroke="#211612" stroke-width="5" stroke-linecap="round"/></g><g transform="rotate(10 72 49)"><path d="M55 44Q60 24 68 42M79 42Q85 21 92 41" fill="none" stroke="#211612" stroke-width="5.5" stroke-linecap="round"/><path d="M52 57C50 46 60 54 72 53S96 44 93 56Q89 80 72 80T52 57" fill="#211612"/><path d="M60 69Q65 62 72 66Q81 61 85 68Q74 84 60 69" fill="#ff95ae"/></g></g></svg>`;
 
 /** `pk_live_<base64 of "host$">`. */
-export function clerkHost(publishableKey: string): string {
+function clerkHost(publishableKey: string): string {
   const host = atob(publishableKey.split("_")[2] ?? "").replace(/\$$/u, "");
   if (!/^[a-z0-9.-]+$/iu.test(host)) throw new Error("CLERK_PUBLISHABLE_KEY is not a Clerk key.");
   return host;
@@ -126,19 +126,26 @@ const link = async () => {
     quiet: switchAccount,
   });
 };
-const join = async () => {
+// Asked for again on each press: a ticket lasts minutes, and this page can sit open for longer.
+const accept = async () => {
   const accepted = await call("POST", "/v1/invites/" + (await sha256(secret)) + "/accept");
-  if (accepted === null) return;
-  const pair = accepted.pairUrl + "#token=" + encodeURIComponent(secret + "~" + accepted.ticket);
+  return accepted === null
+    ? null
+    : accepted.pairUrl + "#token=" + encodeURIComponent(secret + "~" + accepted.ticket);
+};
+const join = async () => {
+  if ((await accept()) === null) return;
   show({
     title: "You're in",
     action: { label: "Open in this browser", run: async () => {
-      sessionStorage.removeItem(memory);
-      location.href = pair;
+      const pair = await accept();
+      if (pair !== null) location.href = pair;
     } },
-    quiet: { label: "Copy link for the app", run: async () => {
-      await navigator.clipboard.writeText(pair);
-      el("quiet").textContent = "Copied. Paste it under Join someone";
+    quiet: { label: "Open in the app", run: async () => {
+      const pair = await accept();
+      if (pair === null) return;
+      location.href = "codependent://pair?pairingUrl=" + encodeURIComponent(pair);
+      el("quiet").disabled = false;
     } },
   });
 };

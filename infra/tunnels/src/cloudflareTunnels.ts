@@ -21,7 +21,7 @@ export interface Tunnels {
   }) => Promise<void>;
 }
 
-export class CloudflareError extends Error {
+class CloudflareError extends Error {
   readonly status: number;
   constructor(action: string, status: number) {
     super(`Cloudflare could not ${action} (${status}).`);

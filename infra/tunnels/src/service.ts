@@ -80,7 +80,7 @@ const checkCode = () =>
     (value) => CODE_LETTERS[value % CODE_LETTERS.length],
   ).join("");
 
-export function text(value: unknown, max: number): string {
+function text(value: unknown, max: number): string {
   const trimmed = typeof value === "string" ? value.trim() : "";
   if (trimmed === "" || trimmed.length > max) throw new Refusal(400, "bad_request");
   return trimmed;

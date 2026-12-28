@@ -37,8 +37,6 @@ export const FriendTunnelChange = Schema.Union([
   /** Stops a link that is still waiting, or unlinks the computer. */
   Schema.Struct({ type: Schema.Literal("unlink") }),
   Schema.Struct({ type: Schema.Literal("removeFriend"), id: TrimmedNonEmptyString }),
-  /** Asks the service who has joined since. */
-  Schema.Struct({ type: Schema.Literal("refresh") }),
 ]);
 export type FriendTunnelChange = typeof FriendTunnelChange.Type;
 

@@ -22,7 +22,7 @@ import * as Option from "effect/Option";
 import * as Ref from "effect/Ref";
 import * as Schedule from "effect/Schedule";
 import * as Schema from "effect/Schema";
-import type * as Stream from "effect/Stream";
+import * as Stream from "effect/Stream";
 import * as SubscriptionRef from "effect/SubscriptionRef";
 
 import * as EnvironmentAuth from "../auth/EnvironmentAuth.ts";
@@ -104,7 +104,7 @@ const serviceUrl = Config.String("CODEPENDENT_TUNNEL_URL").pipe(
   ),
 );
 
-export const make = Effect.gen(function* () {
+const make = Effect.gen(function* () {
   const service = yield* serviceUrl;
   const secrets = yield* ServerSecretStore.ServerSecretStore;
   const auth = yield* EnvironmentAuth.EnvironmentAuth;
@@ -191,6 +191,13 @@ export const make = Effect.gen(function* () {
       maxFriends: computer.maxFriends,
     });
   });
+
+  const refreshIfOn = SubscriptionRef.get(state).pipe(
+    Effect.flatMap(({ status }) =>
+      status === "on" ? linked.pipe(Effect.flatMap(refresh)) : Effect.void,
+    ),
+    Effect.catch((cause) => Effect.logDebug("Could not read the friends list.", { cause })),
+  );
 
   const open = Effect.fn("FriendTunnel.open")(function* (link: TunnelLink) {
     yield* SubscriptionRef.set(state, {
@@ -308,7 +315,17 @@ export const make = Effect.gen(function* () {
   });
 
   return FriendTunnel.of({
-    state: SubscriptionRef.changes(state),
+    // Only while someone looks: read the list again now, and each time a person comes in.
+    state: Stream.merge(
+      SubscriptionRef.changes(state),
+      Stream.succeed(null).pipe(
+        Stream.concat(sessions.streamChanges),
+        Stream.debounce("500 millis"),
+        Stream.mapEffect(() => refreshIfOn),
+        Stream.drain,
+      ),
+      { haltStrategy: "left" },
+    ),
     change: Effect.fn("FriendTunnel.change")(function* (change) {
       if (service === null) return;
       switch (change.type) {
@@ -318,8 +335,6 @@ export const make = Effect.gen(function* () {
           return yield* unlink;
         case "removeFriend":
           return yield* removeFriend(change.id);
-        case "refresh":
-          return yield* refresh(yield* linked);
       }
     }),
     invite: Effect.fn("FriendTunnel.invite")(function* ({ name, email }) {
@@ -342,6 +357,8 @@ export const make = Effect.gen(function* () {
           }),
         ),
         Effect.tapError(() => auth.revokePairingLink(issued.id).pipe(Effect.ignore)),
+        // A full group is more than the list on screen may show.
+        Effect.tapError(() => refreshIfOn),
       );
       return `${url}#${issued.credential}`;
     }),

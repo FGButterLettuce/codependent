@@ -56,3 +56,17 @@ export function inviteMessage(input: { readonly link: string; readonly downloadU
     `To run threads on your computer too, get the app and paste the link there instead: ${input.downloadUrl}`,
   ].join("\n");
 }
+
+/** The same, for someone who comes in through the tunnel. They need nothing but a browser. */
+export function tunnelInviteMessage(input: {
+  readonly link: string;
+  readonly email: string;
+  readonly downloadUrl: string;
+}) {
+  return [
+    `Join me on Codependent. Open this link in the next hour and sign in as ${input.email}:`,
+    input.link,
+    "",
+    `To run threads on your computer too, get the app first: ${input.downloadUrl}`,
+  ].join("\n");
+}

@@ -304,6 +304,10 @@
       "types": "./src/room/faceMotion.ts",
       "default": "./src/room/faceMotion.ts"
     },
+    "./state/friend-tunnel": {
+      "types": "./src/state/friendTunnel.ts",
+      "default": "./src/state/friendTunnel.ts"
+    },
     "./state/room": {
       "types": "./src/state/room.ts",
       "default": "./src/state/room.ts"

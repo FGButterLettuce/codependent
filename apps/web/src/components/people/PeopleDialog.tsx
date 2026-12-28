@@ -24,6 +24,7 @@ import {
   refreshDesktopNetworkAccessState,
 } from "~/state/desktopNetworkAccess";
 import { usePrimaryEnvironment } from "~/state/environments";
+import { friendTunnelEnvironment, useFriendTunnel } from "~/state/friendTunnel";
 import { useEnvironmentQuery } from "~/state/query";
 import { useEnvironmentScope } from "~/state/session";
 import { useAtomCommand } from "~/state/use-atom-command";
@@ -43,13 +44,20 @@ import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
 import { toastManager } from "../ui/toast";
 import { Toggle, ToggleGroup } from "../ui/toggle-group";
-import { inviteMessage, type InviteReach, resolveInviteReach } from "./inviteReach";
+import {
+  inviteMessage,
+  type InviteReach,
+  resolveInviteReach,
+  tunnelInviteMessage,
+} from "./inviteReach";
 import {
   closePeopleDialog,
   openPeopleDialog,
   peopleDialogAtom,
   reopenPeopleDialogAfterRestart,
 } from "./peopleDialogStore";
+
+import { TunnelReach, useTunnelProblem } from "./TunnelReach";
 
 const TAILSCALE_DOWNLOAD_URL = "https://tailscale.com/download";
 const TAILSCALE_SHARE_URL = "https://login.tailscale.com/admin/machines";
@@ -166,13 +174,29 @@ function InviteSomeone({
   const createInvite = useAtomCommand(authEnvironment.createPairingCredential, {
     reportFailure: false,
   });
+  const tunnel = useFriendTunnel(environmentId);
+  const createTunnelInvite = useAtomCommand(friendTunnelEnvironment.invite, {
+    reportFailure: false,
+  });
+  const explainTunnel = useTunnelProblem();
+  const [chosenWay, setChosenWay] = useState<"tunnel" | "tailscale" | null>(null);
+  // Someone already set up on Tailscale keeps it until they pick the other way.
+  const viaTunnel =
+    tunnel !== null &&
+    (chosenWay === null
+      ? tunnel.status !== "off" || reach.kind !== "ready"
+      : chosenWay === "tunnel");
+  const canReach = viaTunnel ? tunnel.status === "on" : reach.kind === "ready";
+  const [email, setEmail] = useState("");
   const [ownName, setOwnName] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [invite, setInvite] = useState<{ readonly name: string; readonly message: string } | null>(
-    null,
-  );
+  const [invite, setInvite] = useState<{
+    readonly name: string;
+    readonly message: string;
+    readonly personal: boolean;
+  } | null>(null);
 
   if (!canInvite) {
     return (
@@ -192,9 +216,11 @@ function InviteSomeone({
       <InviteReady
         name={invite.name}
         message={invite.message}
+        personal={invite.personal}
         onAnother={() => {
           setInvite(null);
           setName("");
+          setEmail("");
         }}
       />
     );
@@ -207,10 +233,33 @@ function InviteSomeone({
   };
   const create = async () => {
     const member = name.trim();
-    if (reach.kind !== "ready" || member === "") return;
+    const address = email.trim();
+    if (!canReach || member === "" || (viaTunnel && address === "")) return;
     saveOwnName();
     setCreating(true);
     setError(null);
+    if (viaTunnel) {
+      const result = await createTunnelInvite({
+        environmentId,
+        input: { name: member, email: address },
+      });
+      setCreating(false);
+      if (result._tag === "Success") {
+        setInvite({
+          name: member,
+          message: tunnelInviteMessage({
+            link: result.value.link,
+            email: address,
+            downloadUrl: DESKTOP_DOWNLOAD_URL,
+          }),
+          personal: true,
+        });
+      } else if (!isAtomCommandInterrupted(result)) {
+        setError(explainTunnel(squashAtomCommandFailure(result)));
+      }
+      return;
+    }
+    if (reach.kind !== "ready") return;
     const result = await createInvite({
       environmentId,
       input: { member, scopes: [...AuthMemberClientScopes] },
@@ -223,6 +272,7 @@ function InviteSomeone({
           link: reach.link(result.value.credential),
           downloadUrl: DESKTOP_DOWNLOAD_URL,
         }),
+        personal: false,
       });
       return;
     }
@@ -240,7 +290,24 @@ function InviteSomeone({
       <DialogPanel>
         <ol className="space-y-5">
           <Step step={1} title={gt`Let their computer reach yours`}>
-            <Reach reach={reach} onChanged={refreshDesktopNetworkAccessState} />
+            {viaTunnel ? (
+              <TunnelReach environmentId={environmentId} tunnel={tunnel} />
+            ) : (
+              <Reach reach={reach} onChanged={refreshDesktopNetworkAccessState} />
+            )}
+            {tunnel === null || tunnel.status === "linking" ? null : (
+              <Button
+                size="xs"
+                variant="ghost"
+                className="-ms-2"
+                onClick={() => {
+                  setError(null);
+                  setChosenWay(viaTunnel ? "tailscale" : "tunnel");
+                }}
+              >
+                {viaTunnel ? gt`Use Tailscale instead` : gt`Invite by email instead`}
+              </Button>
+            )}
           </Step>
           <Step step={2} title={gt`Say who is who`}>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -274,6 +341,23 @@ function InviteSomeone({
             <p className="text-xs text-muted-foreground">
               <T>Names show on messages, and the agent sees them too.</T>
             </p>
+            {viaTunnel ? (
+              <label className="block space-y-1 text-xs text-muted-foreground">
+                <T>Their email</T>
+                <Input
+                  type="email"
+                  value={email}
+                  maxLength={254}
+                  placeholder="priya@example.com"
+                  onChange={(event) => setEmail(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+                    event.preventDefault();
+                    void create();
+                  }}
+                />
+              </label>
+            ) : null}
           </Step>
         </ol>
         <Alert variant="warning" size="compact" className="mt-5">
@@ -292,7 +376,9 @@ function InviteSomeone({
       </DialogPanel>
       <DialogFooter>
         <Button
-          disabled={creating || reach.kind !== "ready" || name.trim() === ""}
+          disabled={
+            creating || !canReach || name.trim() === "" || (viaTunnel && email.trim() === "")
+          }
           onClick={() => void create()}
         >
           {creating ? gt`Creating…` : gt`Create invite`}
@@ -434,10 +520,13 @@ function Reach({
 function InviteReady({
   name,
   message,
+  personal,
   onAnother,
 }: {
   readonly name: string;
   readonly message: string;
+  /** Only the invited account can use it. */
+  readonly personal: boolean;
   readonly onAnother: () => void;
 }) {
   const gt = useGT();
@@ -455,17 +544,19 @@ function InviteReady({
           <p className="text-sm text-foreground">{gt`Send this to ${{ name }}:`}</p>
           <Textarea
             readOnly
-            rows={10}
+            rows={personal ? 6 : 10}
             value={message}
             data-broadcast-private
             onFocus={(event) => event.currentTarget.select()}
           />
-          <p className="text-xs text-muted-foreground">
-            <T>
-              Anyone who has the link before it is used can join, so send it privately. You can
-              remove people any time in Settings → Sharing & access.
-            </T>
-          </p>
+          {personal ? null : (
+            <p className="text-xs text-muted-foreground">
+              <T>
+                Anyone who has the link before it is used can join, so send it privately. You can
+                remove people any time in Settings → Sharing & access.
+              </T>
+            </p>
+          )}
         </div>
       </DialogPanel>
       <DialogFooter>
@@ -488,6 +579,9 @@ function JoinSomeone() {
   const [link, setLink] = useState("");
   const [joining, setJoining] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // An invite by email is opened by signing in, which happens in the browser.
+  const signInLink = /https?:\/\/\S+\/join#\w+/u.exec(link)?.[0];
 
   const join = async () => {
     setError(null);
@@ -535,7 +629,7 @@ function JoinSomeone() {
               onChange={(event) => setLink(event.target.value)}
             />
           </label>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-muted-foreground" hidden={signInLink !== undefined}>
             <T>
               Tailscale has to be on, and they need to have shared their computer with you in it.
             </T>{" "}
@@ -551,9 +645,15 @@ function JoinSomeone() {
         </div>
       </DialogPanel>
       <DialogFooter>
-        <Button disabled={joining || link.trim() === ""} onClick={() => void join()}>
-          {joining ? gt`Joining…` : gt`Join`}
-        </Button>
+        {signInLink === undefined ? (
+          <Button disabled={joining || link.trim() === ""} onClick={() => void join()}>
+            {joining ? gt`Joining…` : gt`Join`}
+          </Button>
+        ) : (
+          <Button render={<a href={signInLink} target="_blank" rel="noreferrer noopener" />}>
+            <T>Open sign-in page</T>
+          </Button>
+        )}
       </DialogFooter>
     </>
   );

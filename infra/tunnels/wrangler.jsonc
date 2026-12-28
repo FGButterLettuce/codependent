@@ -1,0 +1,26 @@
+{
+  "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+  "name": "codependent-tunnels",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  // Placeholders until there is a domain. README.md lists the secrets, which never go in here.
+  "routes": [{ "pattern": "tunnels.codependent.invalid", "custom_domain": true }],
+  "vars": {
+    "ORIGIN": "https://tunnels.codependent.invalid",
+    "TUNNEL_DOMAIN": "codependent.invalid",
+    "CLOUDFLARE_ACCOUNT_ID": "",
+    "CLOUDFLARE_ZONE_ID": "",
+    "CLERK_PUBLISHABLE_KEY": "",
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "codependent-tunnels",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+    },
+  ],
+  "ratelimits": [
+    { "name": "LINKS_LIMIT", "namespace_id": "1", "simple": { "limit": 20, "period": 60 } },
+  ],
+}

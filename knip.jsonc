@@ -168,6 +168,13 @@
       "entry": ["alchemy.run.ts!", "src/persistence/schema.ts!", "src/worker.ts!"],
       "vitest": { "entry": ["{src,stories}/**/*.{test,story}.ts"] },
     },
+    "infra/tunnels": {
+      // Wrangler loads the Worker; dev.ts is run by hand.
+      "entry": ["src/worker.ts!", "src/dev.ts"],
+      "vitest": { "entry": ["src/**/*.test.ts"] },
+      // Named in tsconfig.json only.
+      "ignoreDependencies": ["@cloudflare/workers-types"],
+    },
     "packages/*": {
       // These workspace packages are private to this monorepo.
       "includeEntryExports": true,
