@@ -89,7 +89,7 @@ const failed = (answer) => {
   show({
     title,
     text,
-    ...(says[answer.error] ? {} : { action: { label: "Try again", run: start } }),
+    ...(says[answer.error] ? {} : { action: { label: "Try again", run: async () => location.reload() } }),
   });
 };
 const call = async (method, path) => {
