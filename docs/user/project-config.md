@@ -13,11 +13,11 @@ Settings that `codependent.json` can declare resolve in this order (first non-in
 
 ## Schema reference
 
-Add `"$schema": "https://codependent.niranjanrakesh.me/schema/codependent.json"` for editor autocomplete and validation:
+Add `"$schema": "https://codependent.dev/schema/codependent.json"` for editor autocomplete and validation:
 
 ```json
 {
-  "$schema": "https://codependent.niranjanrakesh.me/schema/codependent.json",
+  "$schema": "https://codependent.dev/schema/codependent.json",
   "iconPath": "assets/logo.svg",
   "defaultThreadEnvMode": "worktree",
   "worktreeSubmodules": "top-level",

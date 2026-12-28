@@ -6,6 +6,11 @@
   "workers_dev": false,
   // README.md lists the secrets, which never go in here.
   "routes": [{ "pattern": "codependent.dev", "custom_domain": true }],
+  // The website is served as plain files; the Worker answers only for these.
+  "assets": {
+    "directory": "../../site",
+    "run_worker_first": ["/link", "/join", "/v1/*"],
+  },
   "vars": {
     "ORIGIN": "https://codependent.dev",
     "TUNNEL_DOMAIN": "codependent.dev",

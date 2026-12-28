@@ -19,7 +19,6 @@ export interface Env {
 }
 
 const MAX_BODY = 4_096;
-const SITE = "https://codependent.niranjanrakesh.me";
 
 const bearer = (request: Request) =>
   /^Bearer (\S+)$/u.exec(request.headers.get("authorization") ?? "")?.[1] ?? null;
@@ -80,7 +79,6 @@ export async function route(
 
 const answer = async (request: Request, env: Env): Promise<Response> => {
   const { pathname } = new URL(request.url);
-  if (request.method === "GET" && pathname === "/") return Response.redirect(SITE);
   if (request.method === "GET" && (pathname === "/link" || pathname === "/join")) {
     return page(pathname === "/link" ? "link" : "join", env.CLERK_PUBLISHABLE_KEY);
   }

@@ -28,7 +28,8 @@ chooses who the pages sign in as.
 
 ## Deploy
 
-Use a domain that hosts nothing else. Friends' computers serve their own pages on its subdomains.
+`codependent.dev` also serves the website in `site/`, so deploying publishes both. Keep anything with
+its own sign-in off the domain: friends' computers serve their own pages on its subdomains.
 
 Each linked computer takes one DNS record, and Cloudflare's free plan allows 200 per domain.
 

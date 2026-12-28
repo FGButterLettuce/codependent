@@ -6,7 +6,7 @@ export const FORK_ID = "codependent";
 /** Reverse-DNS id for the Mac app, its settings and its managed policy. */
 export const FORK_APP_ID = "io.github.fgbutterlettuce.codependent";
 export const FORK_REPOSITORY = "FGButterLettuce/codependent";
-export const FORK_SITE = "https://codependent.niranjanrakesh.me";
+export const FORK_SITE = "https://codependent.dev";
 
 /** Our own service that gives a computer an address for friends. Empty until there is one. */
 export const FRIEND_TUNNEL_URL = "";
