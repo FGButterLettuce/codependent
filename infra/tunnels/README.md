@@ -30,11 +30,14 @@ chooses who the pages sign in as.
 
 Use a domain that hosts nothing else. Friends' computers serve their own pages on its subdomains.
 
+Each linked computer takes one DNS record, and Cloudflare's free plan allows 200 per domain.
+
 1. Fill in `wrangler.jsonc`: the domain, the account and zone ids, Clerk's publishable key, and the
    database id from `pnpm dlx wrangler@4 d1 create codependent-tunnels`.
 2. Apply the database: `pnpm dlx wrangler@4 d1 migrations apply codependent-tunnels --remote`.
 3. Set each secret with `pnpm dlx wrangler@4 secret put <name>`:
    - `CLOUDFLARE_API_TOKEN`: may edit Cloudflare Tunnel on the account and DNS on that zone only.
+     Cloudflare cannot narrow the first to some tunnels, so it covers every tunnel on the account.
    - `CLERK_SECRET_KEY`
    - `TICKET_KEY`: an Ed25519 private key as JSON. Changing it signs every linked computer out of
      its invites, so each has to be linked again.
