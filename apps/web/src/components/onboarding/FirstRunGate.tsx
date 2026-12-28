@@ -25,7 +25,7 @@ import {
 import { environmentProjects } from "../../state/projects";
 import { primaryServerConfigAtom, primaryServerWelcomeAtom } from "../../state/server";
 import { allEnvironmentShellsBootstrappedAtom, environmentShell } from "../../state/shell";
-import { useEnvironmentScopeDenied } from "../../state/session";
+import { useEnvironmentScope, useEnvironmentScopeDenied } from "../../state/session";
 import { environmentThreadShells } from "../../state/threads";
 import { Button } from "../ui/button";
 
@@ -155,6 +155,7 @@ export function FirstRunGate({
   const serverCwd = serverConfig?.cwd ?? null;
   const primaryEnvironmentId = serverConfig?.environment.environmentId ?? null;
   // Setup is for the person whose computer this is, not for someone they invited.
+  const isHost = useEnvironmentScope(primaryEnvironmentId, AuthAccessWriteScope);
   const isGuest = useEnvironmentScopeDenied(primaryEnvironmentId, AuthAccessWriteScope);
   const workspaceFresh =
     !isGuest &&
@@ -177,7 +178,8 @@ export function FirstRunGate({
         hydrated,
         completed: onboardingCompletedAt !== null,
         bootstrapped,
-        authoritative: primaryShellLive,
+        // Which of the two it is can arrive after the workspace does, most of all over a tunnel.
+        authoritative: primaryShellLive && (isHost || isGuest),
         workspaceAuthoritative: workspaceEvidenceLive,
         workspaceProvenanceAuthoritative: isFirstRunWorkspaceProvenanceAuthoritative({
           welcomeReceived: serverWelcome !== null,

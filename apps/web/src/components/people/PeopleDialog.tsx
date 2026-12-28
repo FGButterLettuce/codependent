@@ -314,6 +314,10 @@ function InviteSomeone({
               <label className="block space-y-1 text-xs text-muted-foreground">
                 <T>Your name</T>
                 <Input
+                  autoComplete="off"
+                  data-1p-ignore
+                  data-lpignore="true"
+                  data-bwignore
                   value={ownName ?? savedName}
                   maxLength={MEMBER_NAME_MAX_LENGTH}
                   placeholder={gt`e.g. Sam`}
@@ -325,6 +329,10 @@ function InviteSomeone({
               <label className="block space-y-1 text-xs text-muted-foreground">
                 <T>Their name</T>
                 <Input
+                  autoComplete="off"
+                  data-1p-ignore
+                  data-lpignore="true"
+                  data-bwignore
                   value={name}
                   maxLength={MEMBER_NAME_MAX_LENGTH}
                   placeholder={gt`e.g. Priya`}
@@ -345,6 +353,10 @@ function InviteSomeone({
               <label className="block space-y-1 text-xs text-muted-foreground">
                 <T>Their email</T>
                 <Input
+                  autoComplete="off"
+                  data-1p-ignore
+                  data-lpignore="true"
+                  data-bwignore
                   type="email"
                   value={email}
                   maxLength={254}
