@@ -16,7 +16,7 @@
     "TUNNEL_DOMAIN": "codependent.dev",
     "CLOUDFLARE_ACCOUNT_ID": "3334a93acf18923bf3904a3f33500027",
     "CLOUDFLARE_ZONE_ID": "b7400e199701201acb4c1f4392ae8288",
-    "CLERK_PUBLISHABLE_KEY": "pk_test_cG9ldGljLW9jdG9wdXMtMzMxMS5jbGVyay5hY2NvdW50cy5kZXYk",
+    "CLERK_PUBLISHABLE_KEY": "pk_live_Y2xlcmsuY29kZXBlbmRlbnQuZGV2JA",
   },
   "d1_databases": [
     {
