@@ -26,14 +26,14 @@ const palettes = {
     background: "#000000",
     foreground: "#ffffff",
     muted: "#aaa9b2",
-    underline: "#626168",
+    button: "#1f1f23",
     statusBar: "light-content",
   },
   light: {
     background: "#ffffff",
     foreground: "#000000",
     muted: "#6c6b74",
-    underline: "#b4b3ba",
+    button: "#f1f1f4",
     statusBar: "dark-content",
   },
 } as const;
@@ -145,11 +145,12 @@ function Welcome({ isSignedIn }: { readonly isSignedIn: boolean }) {
             accessibilityLabel={connectOwn}
             accessibilityHint={gt`Pair with a QR code or address`}
             onPress={() => navigation.navigate("ConnectionsNew", { mode: "direct" })}
-            className="mt-1.5 min-h-[54px] w-full items-center justify-center px-4 py-3 active:opacity-70"
+            className="mt-3 min-h-[54px] w-full items-center justify-center rounded-[18px] px-4 py-3 active:opacity-75"
+            style={{ backgroundColor: colors.button }}
           >
             <Text
-              className="text-center underline"
-              style={{ fontSize: 15, color: colors.muted, textDecorationColor: colors.underline }}
+              className="text-center font-t3-bold"
+              style={{ fontSize: 17, color: colors.foreground }}
             >
               {connectOwn}
             </Text>
