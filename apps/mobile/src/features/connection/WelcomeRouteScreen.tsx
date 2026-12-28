@@ -9,7 +9,6 @@ import Animated, { FadeIn } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
-import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";
 import { ScreenScrollView } from "../../components/ui/ScreenScrollView";
 import { preloadWelcomeArt, WelcomeIntro } from "../../components/ui/WelcomeIntro";
@@ -18,7 +17,8 @@ import { releaseLaunchSplashForWelcome } from "../../lib/launch-splash";
 import { resetRootStack } from "../../lib/root-stack-reset";
 import { rootNavigationRef, whenRootNavigationReady } from "../../lib/rootNavigation";
 import { environmentCatalog } from "../../connection/catalog";
-import { accountSheetPresentedAtom, openAccount } from "../layout/account-presentation";
+import { hasCloudPublicConfig } from "../cloud/publicConfig";
+import { accountSheetPresentedAtom } from "../layout/account-presentation";
 
 // Backgrounds match the native splash and the edges of the welcome artwork.
 const palettes = {
@@ -39,15 +39,23 @@ const palettes = {
 } as const;
 
 export function WelcomeRouteScreen() {
+  return hasCloudPublicConfig() ? <CloudWelcome /> : <Welcome isSignedIn={false} />;
+}
+
+function CloudWelcome() {
+  const { isSignedIn } = useAuth({ treatPendingAsSignedOut: false });
+  return <Welcome isSignedIn={isSignedIn ?? false} />;
+}
+
+function Welcome({ isSignedIn }: { readonly isSignedIn: boolean }) {
   const gt = useGT();
   const navigation = useNavigation<NativeStackNavigationProp<ReactNavigation.RootParamList>>();
   const insets = useSafeAreaInsets();
-  const signIn = gt`Sign in to ${{ product: "T3 Connect" }}`;
-  const pair = gt`Connect locally instead`;
+  const join = gt`Join someone`;
+  const connectOwn = gt`Connect my own computer`;
   const focused = useIsFocused();
   const accountPresented = useAtomValue(accountSheetPresentedAtom);
   const colors = palettes[useControlTheme().colorScheme];
-  const { isSignedIn } = useAuth({ treatPendingAsSignedOut: false });
   const paired = useAtomValue(
     environmentCatalog.catalogValueAtom,
     (catalog) => catalog.entries.size > 0,
@@ -113,41 +121,28 @@ export function WelcomeRouteScreen() {
       >
         <WelcomeIntro>
           <Text
-            accessibilityRole="header"
-            className="text-center font-t3-bold"
-            style={{ fontSize: 32, lineHeight: 39, letterSpacing: -1.25, color: colors.foreground }}
-          >
-            {gt`Welcome to ${{ product: "T3 Code" }}`}
-          </Text>
-          <Text
-            className="mt-3 max-w-[246px] text-center"
+            className="text-center"
             style={{ fontSize: 17, lineHeight: 24, color: colors.muted }}
           >
-            {gt`Sign in once to connect to all your computers.`}
+            {gt`A group chat for coding with friends`}
           </Text>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={signIn}
-            onPress={openAccount}
-            className="mt-9 min-h-[54px] w-full flex-row items-center justify-center gap-2.5 rounded-[18px] px-4 py-3 active:opacity-75"
+            accessibilityLabel={join}
+            onPress={() => navigation.navigate("ConnectionsNew", { mode: "join" })}
+            className="mt-9 min-h-[54px] w-full items-center justify-center rounded-[18px] px-4 py-3 active:opacity-75"
             style={{ backgroundColor: colors.foreground }}
           >
             <Text
-              className="shrink text-center font-t3-bold"
+              className="text-center font-t3-bold"
               style={{ fontSize: 17, color: colors.background }}
             >
-              {signIn}
+              {join}
             </Text>
-            <SymbolView
-              name="arrow.right"
-              size={17}
-              weight="semibold"
-              tintColor={colors.background}
-            />
           </Pressable>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={pair}
+            accessibilityLabel={connectOwn}
             accessibilityHint={gt`Pair with a QR code or address`}
             onPress={() => navigation.navigate("ConnectionsNew", { mode: "direct" })}
             className="mt-1.5 min-h-[54px] w-full items-center justify-center px-4 py-3 active:opacity-70"
@@ -156,7 +151,7 @@ export function WelcomeRouteScreen() {
               className="text-center underline"
               style={{ fontSize: 15, color: colors.muted, textDecorationColor: colors.underline }}
             >
-              {pair}
+              {connectOwn}
             </Text>
           </Pressable>
         </WelcomeIntro>

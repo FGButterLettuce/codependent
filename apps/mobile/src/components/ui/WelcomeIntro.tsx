@@ -23,31 +23,27 @@ import {
   layers,
   maxLoadWait,
   motion,
+  slot,
   splashLift,
 } from "@t3tools/client-runtime/welcome-motion";
+import { FORK_NAME } from "@t3tools/shared/forkName";
 
 import { useLaunchSplashHidden } from "../../lib/launch-splash";
 import { useControlTheme } from "./useControlTheme";
 
 type Scheme = "light" | "dark";
 type LayerName = (typeof layers)[number]["name"];
+const art = {
+  bubble: require("../../../assets/welcome-motion/bubble.png"),
+  curls: require("../../../assets/welcome-motion/curls.png"),
+  glasses: require("../../../assets/welcome-motion/glasses.png"),
+  agentStartled: require("../../../assets/welcome-motion/agent-startled.png"),
+  agentLaughing: require("../../../assets/welcome-motion/agent-laughing.png"),
+  logo: require("../../../assets/welcome-motion/logo.png"),
+};
 const sources = {
-  dark: {
-    horizon: require("../../../assets/welcome-motion/horizon.jpg"),
-    orbits: require("../../../assets/welcome-motion/orbits.png"),
-    mark: require("../../../assets/welcome-motion/mark.png"),
-    light: require("../../../assets/welcome-motion/light.png"),
-    trail: require("../../../assets/welcome-motion/trail.png"),
-    spark: require("../../../assets/welcome-motion/spark.png"),
-  },
-  light: {
-    horizon: require("../../../assets/welcome-motion/light/horizon.jpg"),
-    orbits: require("../../../assets/welcome-motion/light/orbits.png"),
-    mark: require("../../../assets/welcome-motion/light/mark.png"),
-    light: require("../../../assets/welcome-motion/light/light.png"),
-    trail: require("../../../assets/welcome-motion/light/trail.png"),
-    spark: require("../../../assets/welcome-motion/light/spark.png"),
-  },
+  dark: { ...art, wordmark: require("../../../assets/welcome-motion/wordmark-dark.png") },
+  light: { ...art, wordmark: require("../../../assets/welcome-motion/wordmark-light.png") },
 } satisfies Record<Scheme, Record<LayerName, number>>;
 
 const decoded: Partial<Record<Scheme, Record<LayerName, ImageRef>>> = {};
@@ -89,8 +85,7 @@ function LayerImage({
         { translateX: frame.x * unit },
         { translateY: frame.y * unit },
         { rotate: frame.rotation + "rad" },
-        { scaleX: frame.scaleX },
-        { scaleY: frame.scaleY },
+        { scale: frame.scale },
       ],
     };
   });
@@ -139,7 +134,7 @@ function SplashLift({
       transform: [{ translateY: from.y * lift }, { scale: 1 + (from.scale - 1) * lift }],
     };
   });
-  return <Animated.View style={[{ flex: 1, overflow: "hidden" }, style]}>{children}</Animated.View>;
+  return <Animated.View style={[{ flex: 1 }, style]}>{children}</Animated.View>;
 }
 
 export function WelcomeIntro({ children }: { children: ReactNode }) {
@@ -148,14 +143,14 @@ export function WelcomeIntro({ children }: { children: ReactNode }) {
   const availableHeight = window.height - insets.top - insets.bottom;
   const width = Math.max(
     0,
-    Math.min(window.width, 600, (Math.max(140, availableHeight - 322) * 640) / 380),
+    Math.min(window.width, 600, (Math.max(140, availableHeight - 230) * slot.width) / slot.height),
   );
   const reduced = useReducedMotion();
   const clock = useSharedValue(reduced ? duration : 0);
   const { colorScheme } = useControlTheme();
   const waiting = useRef(layers.length);
   const [ready, setReady] = useState(() => decoded[colorScheme] !== undefined);
-  const art = useRef<ComponentRef<typeof View>>(null);
+  const frame = useRef<ComponentRef<typeof View>>(null);
   // Where the iOS launch splash drew frame 0: full window width, centred in the window.
   const [fromSplash, setFromSplash] = useState<Placement | null>(null);
   const contentStyle = useAnimatedStyle(() => ({ opacity: contentOpacity(clock.get()) }));
@@ -166,7 +161,7 @@ export function WelcomeIntro({ children }: { children: ReactNode }) {
     // Both frames are centred on the window. The Duo's side rail can change its safe area
     // during presentation, so only measure the vertical distance to the slot.
     if (reduced || width <= 0 || clock.get() > 0) return;
-    art.current?.measureInWindow((_, y, w, h) => {
+    frame.current?.measureInWindow((_, y, w, h) => {
       if (w <= 0) return;
       setFromSplash({
         y: window.height / 2 - (y + h / 2),
@@ -192,20 +187,27 @@ export function WelcomeIntro({ children }: { children: ReactNode }) {
 
   const artLayers = layers.map((layer) => (
     <LayerImage
-      key={"index" in layer ? `${layer.name}-${layer.index}` : layer.name}
+      key={layer.name}
       layer={layer}
       scheme={colorScheme}
       clock={clock}
-      unit={width / 640}
+      unit={width / slot.width}
       ready={onLayerLoaded}
     />
   ));
   return (
     <>
       {/* Measured untransformed: measureInWindow reports transformed bounds. */}
-      <View ref={art} pointerEvents="none" style={{ width, height: (width * 380) / 640 }}>
+      <View
+        ref={frame}
+        accessible
+        accessibilityRole="header"
+        accessibilityLabel={FORK_NAME}
+        pointerEvents="none"
+        style={{ width, height: (width * slot.height) / slot.width }}
+      >
         {reduced ? (
-          <View style={{ flex: 1, overflow: "hidden" }}>{artLayers}</View>
+          <View style={{ flex: 1 }}>{artLayers}</View>
         ) : fromSplash ? (
           // A new placement remounts the lift so its first style is that placement.
           <SplashLift key={`${fromSplash.y}:${fromSplash.scale}`} from={fromSplash} clock={clock}>

@@ -1,10 +1,10 @@
+import { slot } from "@t3tools/client-runtime/welcome-motion";
 import { msg } from "gt-i18n";
 import { ScrollView, ScrollViewContent, Text, useRootContext, View } from "nitro-ui-renderer";
 
 import { WelcomeIntro } from "./WelcomeIntro.tsx";
 import { useMessages } from "../../i18n/messages.ts";
 import { useViewControllerSize } from "../../navigation/createSheetStackNavigator.tsx";
-import { Icon } from "../../ui/Icon.tsx";
 import { Pressable } from "../../ui/Pressable.tsx";
 import { useSafeArea } from "../../ui/safeArea.ts";
 import { useTheme } from "../../ui/theme.ts";
@@ -29,8 +29,8 @@ const buttonLayout = {
 } as const;
 
 export function WelcomeScreen(props: {
-  readonly onSignIn: () => void;
-  readonly onPair: () => void;
+  readonly onJoin: () => void;
+  readonly onConnectOwn: () => void;
 }) {
   const m = useMessages();
   const { appearance } = useTheme();
@@ -58,30 +58,22 @@ export function WelcomeScreen(props: {
       >
         <WelcomeIntro
           scheme={appearance}
-          width={Math.min(artWidth, (Math.max(140, availableHeight - 322) * 640) / 380)}
+          width={Math.min(
+            artWidth,
+            (Math.max(140, availableHeight - 230) * slot.width) / slot.height,
+          )}
         >
-          <Text
-            fontSize={32}
-            lineHeight={39}
-            fontWeight="bold"
-            color={colors.foreground}
-            numberOfLines={0}
-            textAlign="center"
-          >
-            {m(msg`Welcome to ${{ product: "T3 Code" }}`)}
-          </Text>
           <Text
             fontSize={17}
             lineHeight={24}
             color={colors.muted}
             numberOfLines={0}
             textAlign="center"
-            layout={{ marginTop: 12, maxWidth: 246 }}
           >
-            {m(msg("Sign in once to connect to all your computers."))}
+            {m(msg("A group chat for coding with friends"))}
           </Text>
           <Pressable
-            onPress={props.onSignIn}
+            onPress={props.onJoin}
             layout={{
               marginTop: 36,
               ...buttonLayout,
@@ -96,14 +88,13 @@ export function WelcomeScreen(props: {
               textAlign="center"
               layout={{ flexShrink: 1 }}
             >
-              {m(msg`Sign in to ${{ product: "T3 Connect" }}`)}
+              {m(msg("Join someone"))}
             </Text>
-            <Icon name="arrow.right" size={17} color={colors.background} />
           </Pressable>
-          <Pressable onPress={props.onPair} layout={{ ...buttonLayout, marginTop: 6 }}>
+          <Pressable onPress={props.onConnectOwn} layout={{ ...buttonLayout, marginTop: 6 }}>
             <View layout={{ maxWidth: "100%" }}>
               <Text fontSize={15} color={colors.muted} numberOfLines={0} textAlign="center">
-                {m(msg("Connect locally instead"))}
+                {m(msg("Connect my own computer"))}
               </Text>
               <View layout={{ height: 1 }} style={{ background: colors.underline }} />
             </View>

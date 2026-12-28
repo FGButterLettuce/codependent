@@ -16,7 +16,7 @@ import type { SettingsRoutes } from "../../routes.ts";
 import { cloudAccountAtom, cloudAccountLoadedAtom } from "../../state/cloud.ts";
 import { environmentCatalog } from "../../state/environmentCatalog.ts";
 import { AddEnvironmentScreen } from "../settings/AddEnvironmentScreen.tsx";
-import { accountSheetOpenAtom, openAccount } from "../settings/T3ConnectProfilePage.tsx";
+import { accountSheetOpenAtom } from "../settings/T3ConnectProfilePage.tsx";
 import { WelcomeScreen } from "./WelcomeScreen.tsx";
 
 type WelcomeRoutes = { Welcome: undefined; AddEnvironment: SettingsRoutes["AddEnvironment"] };
@@ -39,8 +39,8 @@ function Welcome() {
   const navigation = useNavigation<StackNavigationProp<WelcomeRoutes>>();
   return (
     <WelcomeScreen
-      onSignIn={openAccount}
-      onPair={() => navigation.navigate("AddEnvironment", { mode: "direct" })}
+      onJoin={() => navigation.navigate("AddEnvironment", { mode: "direct" })}
+      onConnectOwn={() => navigation.navigate("AddEnvironment", { mode: "direct" })}
     />
   );
 }

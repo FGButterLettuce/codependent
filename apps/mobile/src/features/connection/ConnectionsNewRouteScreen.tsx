@@ -58,7 +58,9 @@ export function ConnectionsNewRouteScreen({
   const routePairingUrl = pairingLinksAllowed() ? (params.pairingUrl?.trim() ?? "") : "";
   const known = useAtomValue(linkedEnvironmentPrefillAtom);
   const linked = known !== null && known.environmentId === params.linked ? known : null;
-  const Form = hasCloudPublicConfig() && params.mode !== "direct" ? CloudPairingForm : PairingForm;
+  const joining = params.mode === "join";
+  const local = joining || params.mode === "direct" || !hasCloudPublicConfig();
+  const Form = local ? PairingForm : CloudPairingForm;
   // A new prefill link replaces whatever the form held.
   return (
     <Form
@@ -66,11 +68,14 @@ export function ConnectionsNewRouteScreen({
       routePairingUrl={routePairingUrl}
       routeFor={params.routeFor ?? linked?.environmentId}
       linked={linked}
+      joining={joining}
     />
   );
 }
 
 type PairingFormProps = {
+  /** Opened from an invite, which arrives as a link to paste. */
+  readonly joining: boolean;
   readonly routePairingUrl: string;
   readonly routeFor: EnvironmentId | undefined;
   readonly linked: { readonly label: string; readonly host: string | null } | null;
@@ -90,6 +95,7 @@ function PairingForm({
   routePairingUrl,
   routeFor,
   linked,
+  joining,
   account,
 }: PairingFormProps & { readonly account?: "loading" | "signed-in" | "signed-out" }) {
   const m = useMessages();
@@ -242,14 +248,31 @@ function PairingForm({
     </View>
   ) : null;
 
+  const scan = (
+    <PairingScanCard
+      compact={signInFirst || joining}
+      cameraActive={cameraActive}
+      onScan={handleQrScan}
+      onScanPress={() => void handleScanPress()}
+    />
+  );
+
   return (
     <SettingsScreen
-      title={linked ? gt`Connect to ${{ environment: linked.label }}` : gt`Add environment`}
+      title={
+        linked
+          ? gt`Connect to ${{ environment: linked.label }}`
+          : joining
+            ? gt`Join someone`
+            : gt`Add environment`
+      }
       actions={[
         {
           accessibilityLabel: connecting
             ? gt({ context: "connection status" })`Connecting`
-            : gt`Add environment`,
+            : joining
+              ? gt`Join someone`
+              : gt`Add environment`,
           loading: connecting,
           icon: "checkmark",
           tintColor: headerIconColor,
@@ -275,16 +298,11 @@ function PairingForm({
       >
         <View collapsable={false} className="gap-6.5">
           {signInFirst ? signIn : null}
-          <PairingScanCard
-            compact={signInFirst}
-            cameraActive={cameraActive}
-            onScan={handleQrScan}
-            onScanPress={() => void handleScanPress()}
-          />
+          {joining ? null : scan}
 
           <View collapsable={false} className="gap-2">
             <Text className="px-4 text-sm font-t3-medium text-foreground-muted">
-              {gt`Or enter the address and code`}
+              {joining ? gt`Paste the link they sent you` : gt`Or enter the address and code`}
             </Text>
             <View
               collapsable={false}
@@ -326,6 +344,7 @@ function PairingForm({
             </Text>
           </View>
 
+          {joining ? scan : null}
           {account === "signed-in" ? <T3ConnectSection /> : null}
           {!signInFirst ? signIn : null}
         </View>

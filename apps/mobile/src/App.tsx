@@ -268,8 +268,18 @@ const SPLASH_WAIT_MS = 1_500;
 // Bundled images decode in a few frames; Welcome must open before the splash hold ends.
 const WELCOME_PRELOAD_MS = 1_500;
 
-function ConnectLaunch() {
+function CloudWelcomeLaunch() {
   const { isLoaded, isSignedIn } = useAuth({ treatPendingAsSignedOut: false });
+  return <WelcomeLaunch isLoaded={isLoaded} isSignedIn={isSignedIn ?? false} />;
+}
+
+function WelcomeLaunch({
+  isLoaded,
+  isSignedIn,
+}: {
+  readonly isLoaded: boolean;
+  readonly isSignedIn: boolean;
+}) {
   const empty = useAtomValue(environmentCatalog.catalogValueAtom, (catalog) =>
     catalog.isReady ? catalog.entries.size === 0 : undefined,
   );
@@ -303,11 +313,7 @@ function ConnectLaunch() {
   return <SplashScreenCoordinator welcomePending={pending} />;
 }
 
-function SplashScreenCoordinator({
-  welcomePending = false,
-}: {
-  readonly welcomePending?: boolean;
-}) {
+function SplashScreenCoordinator({ welcomePending }: { readonly welcomePending: boolean }) {
   const { isReady } = useAppearancePreferences();
   const shellCachesRead = useAtomValue(shellCachesReadAtom);
   const homeRowsPending = useLaunchSplashHomeRowsPending();
@@ -387,7 +393,11 @@ function AppContent() {
 
   return (
     <>
-      {hasCloudPublicConfig() ? <ConnectLaunch /> : <SplashScreenCoordinator />}
+      {hasCloudPublicConfig() ? (
+        <CloudWelcomeLaunch />
+      ) : (
+        <WelcomeLaunch isLoaded isSignedIn={false} />
+      )}
       <QuickActionsLanguage />
       <SubscriptionUsageCoordinator />
       <ConnectDeviceApprovalCoordinator />

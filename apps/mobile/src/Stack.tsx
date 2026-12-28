@@ -923,7 +923,7 @@ const RootStackConfig = createWorkspaceStackNavigator({
       screen: ConnectionsNewRouteScreen,
       linking: "connections/new",
       options: ({ route }) =>
-        route.params?.mode === "direct"
+        route.params?.mode === "direct" || route.params?.mode === "join"
           ? sheetRoute({ detent: "full" })
           : sheetRoute({ detent: 0.55, maxDetent: 0.7 }),
     }),

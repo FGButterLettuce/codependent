@@ -2140,9 +2140,6 @@
   "01b45ad6a6f25940": "無効な QR コード",
   "67fd501fd7aa6a46": "スキャンした QR コードを認識できませんでした。",
   "43f4881f5172b3f8": "タップしてスキャン",
-  "c7cdc09400dfe9c4": [["product"], " へようこそ"],
-  "c6dc5a0c83a29571": "一度のサインインですべてのコンピュータに接続できます。",
-  "7359ca37864018a9": "代わりにローカルで接続",
   "099277a4acd415fa": "QR コードまたはアドレスでペアリング",
   "51152091b17b1cf2": "すべてのコンピュータに自動で接続します。",
   "f98291ef4a631feb": [
@@ -2153,7 +2150,7 @@
   "be83fe1c42b81898": "またはアドレスとコードを入力",
   "85a52700c61c0ced": "アドレス",
   "0c883e0c85fa0dc2": "コード",
-  "1beaf4a85d23f37b": "ペアリングコード",
+  "1beaf4a85c14844b": "ペアリングコード",
   "db241d2806290873": "ローカルネットワークや tailnet 上のマシン向けです。マシンはプロバイダーの認証情報を自身で保持します。",
   "28bf693bf7f84961": "または管理対象のリレーを使用",
   "52e33943213027a8": [["product"], " にサインイン"],
@@ -2908,6 +2905,9 @@
   "776b57ff6b80a04d": "設定を検索",
   "a2e7c3bdcb180f43": ["「", ["query"], "」に一致する設定はありません。"],
   "92d06a062c5b5236": "環境を追加",
+  "533ef790ca799f0a": "友だちとコーディングするためのグループチャット",
+  "4d957f52a56e7308": "誰かに参加する",
+  "0f6cd3409398a9a4": "自分のコンピューターを接続",
   "fe315230bfb476ef": "文字起こしモデル",
   "5dcbe777fa8e5518": "クラウドプロバイダー",
   "0fbd3d602ac34d33": "プロバイダー",
@@ -10731,6 +10731,7 @@
   "ce40c21be0818962": "トレース ID をコピーします",
   "c084c4ddc415080e": ["トレース ID ", ["traceId"], " をコピー"],
   "5cfe84c84ebab779": [["environment"], " に接続"],
+  "5c245ed5ad518193": "送られてきたリンクを貼り付けてください",
   "063bcb497a48e505": [
     ["environment"],
     " の設定 → 共有とアクセス、または `t3 auth pairing create` でペアリングコードを作成し、ここに入力してください。"
@@ -11454,6 +11455,112 @@
   "2c5bf0d0534bc852": "差分を読み込めませんでした。再試行するにはファイルを選択してください。",
   "8787cd7cbc42d9c9": "差分を選択",
   "96e7eff0afd7ffac": "現在の差分を更新",
+  "11820f2cc734e9c8": "Clap",
+  "aca8a0b2ae64d517": ["Clap for ", ["name"]],
+  "fea86985d5ed8a87": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " typing…"
+  ],
+  "49f14de54b945642": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " is out of the room"
+  ],
+  "5ce233ac52d4edb8": "The room",
+  "8b97b0b0ea97da6c": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " clapped for ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
+  "34b9b56dee7361b5": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " sent ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " away"
+  ],
+  "b32b65fa2a092bf0": "Red",
+  "2df2a81364669977": "Orange",
+  "74a0be10c11e3bb7": "Amber",
+  "5608a94dd87ebbae": "Lime",
+  "4765c26f3c0df655": "Green",
+  "6fbe0780b2d1dc2e": "Teal",
+  "4d86edd4ce20df89": "Sky",
+  "d1d0ebcf77183062": "Indigo",
+  "f08ca0f6d84097e7": "Violet",
+  "bafa61aa4a1ae84c": "Pink",
+  "774120466c8c49ac": "Here",
+  "5efba4b2fe51bd96": "Wallpaper",
+  "66e56cac6d9f518a": "Send away",
+  "641ea531050c065c": "Call back",
+  "1ea6d3bd70ed8f65": "In this thread",
+  "b700919b0b439148": "Online",
+  "14e6f605cede9894": "Not here right now",
+  "60b91bf2b1272173": "That picture could not be used",
+  "c7fca784130a8f27": "Try another one.",
+  "a2885c41e59a34e7": "Your color",
+  "d7c9723cfff3b7f7": "Your picture",
+  "96d974227883a904": "Add a picture",
+  "2aada8a80d5062fe": "Change picture",
+  "418b319790539d66": "Look",
+  "774e4403e3d9f74c": "Personality",
+  "4266cb8861dbea3c": "Name color",
+  "b1d30b485dc7fa69": "Picture",
+  "6f64aee035b642f4": "Use a picture instead",
+  "88444a47ed743c5b": "Doodles",
+  "3a7a75d316c6e712": "Plain",
+  "6e6bf48ccbec878e": "Everyone's here",
+  "4007f4c53e964d62": [["name"], " is out"],
+  "b240f565ae741130": "Pattern",
+  "67f884de4844e433": "Your own picture",
+  "42c550438a206e01": "Color",
+  "b876faab1b8cf7cf": "No color",
+  "ece9c1c635b2a7ad": [
+    "Sent away by ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "c4c06908a41356f0": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " (you)"
+  ],
+  "5a5b08e47da60660": "who touched the config",
+  "bd35e73742a271ea": "Butler",
+  "d124b40faef464b3": "Very good. I shall be in the pantry.",
+  "bfb659be50a279f5": "You clapped?",
+  "7ccfd2b0360187c4": "Intern",
+  "befc52f47fa04ddf": "Oh! Okay. I'll be at my desk.",
+  "282bee88663670c4": "Hi! I ran here.",
+  "8260faae3c3a2f15": "Grump",
+  "9ea73cc30522e2d4": "Finally. Some quiet.",
+  "ea6ec941e9224e93": "What now.",
+  "d9ee875a8a9106c8": "Hype friend",
+  "b791c036e32234ad": "Have the best chat ever!",
+  "769a5aa4902f9f32": "I missed you all!",
+  "635798f7c94bac39": "Stepping out.",
+  "67197484a5c4df3a": "Back.",
+  "4067508b38d68228": "That did not go through",
   "9c239cd8bbce4799": "アカウント名",
   "58e26374ba52ebca": [["provider"], " の設定フォルダー"],
   "2ba0f280f63fb82d": [["provider"], " のモデルを検索"],
@@ -12220,6 +12327,7 @@
   "95954cda3130bded": "承認のフィードバックは、添付ファイルや追加のコンテキストなしで送信してください。",
   "3dc87739c7bec663": "メッセージを編集できませんでした",
   "2d70e3b344c65591": "会話を表示できませんでした",
+  "67a9b5dc416f88dc": "Message",
   "3931dd33281646aa": "タスクを開始しています…",
   "1e4799a24780496c": "プロンプトのリンクをコピー",
   "c8b554791f39f200": [["title"], " ", ["before"], " → ", ["after"], " トークン"],
