@@ -153,7 +153,7 @@ export function SidebarAddProjectButton({ onAddProject }: { onAddProject: () => 
       render={
         <Button
           type="button"
-          size="xl"
+          size="icon-xl"
           variant="soft"
           aria-label={gt`Add project`}
           onClick={onAddProject}
@@ -163,10 +163,6 @@ export function SidebarAddProjectButton({ onAddProject }: { onAddProject: () => 
       label={gt`Add project`}
     >
       <FolderPlusIcon aria-hidden />
-      {/* A narrow sidebar keeps its room for "New thread". */}
-      <span className="hidden @min-[13.5rem]:inline">
-        <T>Project</T>
-      </span>
     </SharedTooltipTrigger>
   );
 }
