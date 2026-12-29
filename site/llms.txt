@@ -7,7 +7,7 @@ Unofficial fork based on the T3 Code source code. Not affiliated with, endorsed 
 - Platform: macOS 13 or later, Apple silicon and Intel. Friends can join from a browser on any system.
 - Price: free, MIT licensed
 - Agents: Claude Code and Codex, using the account signed in on each computer
-- Network: Tailscale, a private network between the computers
+- Network: sign in with an email and invite up to three friends, or use Tailscale
 - Download: https://github.com/FGButterLettuce/codependent/releases/latest
 - Source: https://github.com/FGButterLettuce/codependent
 
@@ -27,7 +27,7 @@ The download is only for Macs right now. Someone on Windows or Linux can still j
 
 ### Do I need a server or API keys?
 
-No. Each person runs it on their own computer and uses the Claude Code or Codex they're already signed in to. Tailscale connects the computers, so you don't have to open any ports.
+No. Each person runs it on their own computer and uses the Claude Code or Codex they're already signed in to. You sign in with your email to link up with friends, and you don't have to open any ports.
 
 ### Can the agent tell who's talking?
 

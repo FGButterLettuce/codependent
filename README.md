@@ -44,30 +44,34 @@ You need macOS 13 or later, and Claude Code or Codex signed in on your Mac.
    Take `arm64` if your Mac has an M chip, or `x64` if it has an Intel one.
 2. Open it and drag Codependent into Applications.
 3. Open Codependent.
-4. Install [Tailscale](https://tailscale.com/download) and sign in. It's a free private network
-   between your computers, and it's how your friends' computers find yours.
 
 You can keep T3 Code installed too. Codependent has its own data in `~/.codependent` and doesn't pick
 up your T3 Code threads.
 
 ## Link up with your friends
 
-1. Click **Invite people** at the bottom of the sidebar. If it asks, turn on sharing.
-2. Type their name. You get a message to paste to them, and the link in it works once and lasts an
-   hour.
-3. They open the link in a browser. If they have the app, they paste it under **Join someone**.
+1. Click **Invite people** at the bottom of the sidebar and sign in with your email.
+2. Type their name and their email. You get a message to paste to them, and the link in it works once
+   and lasts an hour.
+3. They open the link and sign in with that same email.
 4. They invite you back the same way, so you can run threads on their computer too.
 
-If you and your friend have separate Tailscale accounts,
-[share your computer](https://tailscale.com/kb/1084/sharing) with them in Tailscale as well. Someone
-with two devices needs two invites.
+You can have three friends linked to you at a time. Someone with two devices needs two invites.
+
+### Use Tailscale instead
+
+If you'd rather not sign in, install [Tailscale](https://tailscale.com/download) on your computers and
+pick **Use Tailscale instead** when you invite someone. It's a free private network, and it doesn't
+have the three friend limit. If your friend has their own Tailscale account,
+[share your computer](https://tailscale.com/kb/1084/sharing) with them there too.
 
 ### Remove someone
 
-1. In **Settings → Sharing & access**, revoke each of their devices and any invite they haven't used.
-2. In **Settings → Environments**, unlink their computers.
-3. Delete scheduled tasks and webhooks they made. Those keep running after the person is gone.
-4. Stop sharing your computer with them in Tailscale.
+1. Click **Invite people** and press **Remove** next to their name.
+2. In **Settings → Sharing & access**, revoke any of their devices and invites that are still there.
+3. In **Settings → Environments**, unlink their computers.
+4. Delete scheduled tasks and webhooks they made. Those keep running after the person is gone.
+5. If you used Tailscale, stop sharing your computer with them there.
 
 They could run commands as you, so the app can't prove they left nothing behind. If you stop trusting
 someone, change the passwords and keys that account could reach.
@@ -88,8 +92,12 @@ Download the new version and drag it over the old one. Your threads stay where t
 
 ## Good to know
 
-- There's no Codependent account and it doesn't send me any usage data. The agents still talk to
-  Anthropic or OpenAI the way they normally do.
+- You only need an account to invite people by email. I keep your email, your computer's name, and
+  the names and emails of the friends you invite. Sign-in runs on [Clerk](https://clerk.com).
+- When a friend is linked by email, the connection goes through Cloudflare, which can technically see
+  what passes through it. With Tailscale it's encrypted all the way between your computers.
+- The app doesn't send me your threads or any usage data. The agents still talk to Anthropic or
+  OpenAI the way they normally do.
 - The app checks two public lists on GitHub for AI models and their prices.
 - Your links to friends' computers and the built-in browser's logins are saved in files only your
   Mac user can read. They aren't in the macOS keychain.

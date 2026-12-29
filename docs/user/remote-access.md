@@ -2,6 +2,18 @@
 
 Drive Codependent from your phone, browser, or another desktop app while your agents run on a host computer or server. The host must stay awake and running while you work.
 
+## Invite a friend by email
+
+Your friend's computer reaches yours through a Codependent address, so neither of you sets up a network.
+
+1. Choose **Invite people** at the bottom of the sidebar and sign in. Check that the page shows the same code as the app.
+2. Type your friend's name and email, then send them the message.
+3. They open the link within an hour and sign in with that email. Nobody else can use the invite.
+
+You can have three friends linked at a time. **Remove** ends a friend's access right away. **Sign out** closes the address for everyone, and a restart keeps it.
+
+The connection goes through Cloudflare, which can technically see what passes through it. Choose **Use Tailscale instead** for a connection that is encrypted all the way between your computers.
+
 ## Pair over a LAN or private network
 
 - **Desktop host**: Enable **Settings → Sharing & access → Network access** (restarts desktop) and create a one-time pairing link.
