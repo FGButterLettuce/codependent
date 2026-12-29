@@ -1,5 +1,5 @@
 import { T, useGT } from "gt-react";
-import { PlusIcon, SearchIcon, XIcon } from "lucide-react";
+import { FolderPlusIcon, PlusIcon, SearchIcon, XIcon } from "lucide-react";
 import {
   type ComponentProps,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -142,6 +142,20 @@ export function SidebarNewThreadButton({
       <PlusIcon aria-hidden />
       <T>New thread</T>
     </SharedTooltipTrigger>
+  );
+}
+
+export function SidebarAddProjectButton({ onAddProject }: { onAddProject: () => void }) {
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      onClick={onAddProject}
+      className="w-full [-webkit-app-region:no-drag]"
+    >
+      <FolderPlusIcon aria-hidden />
+      <T>Add project</T>
+    </Button>
   );
 }
 

@@ -277,7 +277,11 @@ import {
   useSidebarListFilter,
   type SidebarListFilter,
 } from "./sidebar/SidebarListFilter";
-import { SidebarNewThreadButton, SidebarThreadHeader } from "./sidebar/SidebarThreadHeader";
+import {
+  SidebarAddProjectButton,
+  SidebarNewThreadButton,
+  SidebarThreadHeader,
+} from "./sidebar/SidebarThreadHeader";
 import { SidebarProjectScopeMenu } from "./sidebar/SidebarProjectScopeMenu";
 import {
   composerDraftHasUserContent,
@@ -4560,13 +4564,19 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       <SidebarChromeFooter
         isElectron={isElectron}
         newThread={
-          <SidebarNewThreadButton
-            onNewThread={handleNewThreadClick}
-            disabled={projects.length === 0}
-            shortcutLabel={newThreadShortcutLabel}
-            inProjectShortcutLabel={newThreadInProjectShortcutLabel}
-            showInProjectHint={!canReuseCurrentProject}
-          />
+          <div className="flex flex-col gap-1">
+            <SidebarNewThreadButton
+              onNewThread={handleNewThreadClick}
+              disabled={projects.length === 0}
+              shortcutLabel={newThreadShortcutLabel}
+              inProjectShortcutLabel={newThreadInProjectShortcutLabel}
+              showInProjectHint={!canReuseCurrentProject}
+            />
+            {/* The empty list already offers this button. */}
+            {projects.length > 0 && operableEnvironments.size > 0 ? (
+              <SidebarAddProjectButton onAddProject={openAddProjectCommandPalette} />
+            ) : null}
+          </div>
         }
       />
     </SidebarFolderDrop>
