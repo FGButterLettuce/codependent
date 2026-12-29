@@ -26,7 +26,12 @@ function viewAfterRestart(): PeopleDialogView | null {
   }
 }
 
-export const peopleDialogAtom = Atom.make<PeopleDialogView | null>(viewAfterRestart()).pipe(
+const initialView = viewAfterRestart();
+
+/** They were partway through the Tailscale way, so the dialog has to return to it. */
+export const cameBackFromTailscaleRestart = initialView !== null;
+
+export const peopleDialogAtom = Atom.make<PeopleDialogView | null>(initialView).pipe(
   Atom.keepAlive,
   Atom.withLabel("people:dialog"),
 );

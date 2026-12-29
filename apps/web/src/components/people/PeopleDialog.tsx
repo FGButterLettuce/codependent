@@ -51,6 +51,7 @@ import {
   tunnelInviteMessage,
 } from "./inviteReach";
 import {
+  cameBackFromTailscaleRestart,
   closePeopleDialog,
   openPeopleDialog,
   peopleDialogAtom,
@@ -179,13 +180,8 @@ function InviteSomeone({
     reportFailure: false,
   });
   const explainTunnel = useTunnelProblem();
-  const [chosenWay, setChosenWay] = useState<"tunnel" | "tailscale" | null>(null);
-  // Someone already set up on Tailscale keeps it until they pick the other way.
-  const viaTunnel =
-    tunnel !== null &&
-    (chosenWay === null
-      ? tunnel.status !== "off" || reach.kind !== "ready"
-      : chosenWay === "tunnel");
+  const [tailscaleChosen, setTailscaleChosen] = useState(cameBackFromTailscaleRestart);
+  const viaTunnel = tunnel !== null && !tailscaleChosen;
   const canReach = viaTunnel ? tunnel.status === "on" : reach.kind === "ready";
   const [email, setEmail] = useState("");
   const [ownName, setOwnName] = useState<string | null>(null);
@@ -296,17 +292,19 @@ function InviteSomeone({
               <Reach reach={reach} onChanged={refreshDesktopNetworkAccessState} />
             )}
             {tunnel === null || tunnel.status === "linking" ? null : (
-              <Button
-                size="xs"
-                variant="ghost"
-                className="-ms-2"
-                onClick={() => {
-                  setError(null);
-                  setChosenWay(viaTunnel ? "tailscale" : "tunnel");
-                }}
-              >
-                {viaTunnel ? gt`Use Tailscale instead` : gt`Invite by email instead`}
-              </Button>
+              <div>
+                <Button
+                  size="xs"
+                  variant="ghost"
+                  className="-ms-2"
+                  onClick={() => {
+                    setError(null);
+                    setTailscaleChosen(viaTunnel);
+                  }}
+                >
+                  {viaTunnel ? gt`Use Tailscale instead` : gt`Invite by email instead`}
+                </Button>
+              </div>
             )}
           </Step>
           <Step step={2} title={gt`Say who is who`}>
