@@ -4564,7 +4564,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       <SidebarChromeFooter
         isElectron={isElectron}
         newThread={
-          <div className="flex flex-col gap-1">
+          <div className="flex gap-1.5">
             <SidebarNewThreadButton
               onNewThread={handleNewThreadClick}
               disabled={projects.length === 0}

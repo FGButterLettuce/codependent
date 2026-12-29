@@ -121,7 +121,7 @@ export function SidebarNewThreadButton({
           aria-label={gt`New thread`}
           disabled={disabled}
           onClick={onNewThread}
-          className="w-full [-webkit-app-region:no-drag]"
+          className="min-w-0 flex-1 [-webkit-app-region:no-drag]"
         />
       }
       label={
@@ -146,16 +146,28 @@ export function SidebarNewThreadButton({
 }
 
 export function SidebarAddProjectButton({ onAddProject }: { onAddProject: () => void }) {
+  const gt = useGT();
   return (
-    <Button
-      type="button"
-      variant="ghost"
-      onClick={onAddProject}
-      className="w-full [-webkit-app-region:no-drag]"
+    <SharedTooltipTrigger
+      side="top"
+      render={
+        <Button
+          type="button"
+          size="xl"
+          variant="soft"
+          aria-label={gt`Add project`}
+          onClick={onAddProject}
+          className="[-webkit-app-region:no-drag]"
+        />
+      }
+      label={gt`Add project`}
     >
       <FolderPlusIcon aria-hidden />
-      <T>Add project</T>
-    </Button>
+      {/* A narrow sidebar keeps its room for "New thread". */}
+      <span className="hidden @min-[13.5rem]:inline">
+        <T>Project</T>
+      </span>
+    </SharedTooltipTrigger>
   );
 }
 
